@@ -639,22 +639,23 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
   // 讓手動改過的讀音也能沿用原文的分詞位置。
   async function romajiFromTokens(text, readingAt) {
     const tokens = await kuro._analyzer.parse(text);
-    const words = [];
+    const words = [];   // 每個詞：{ kana } 或固定拼音 { fixed }
     let pos = 0, prevPos = '';
     for (const tk of tokens) {
       const s = tk.surface_form, start = text.indexOf(s, pos), st = start < 0 ? pos : start, en = st + s.length;
       pos = en;
       if (!s.trim()) continue;
-      let r;
-      if (tk.pos === '助詞' && (s === 'は' || s === 'へ' || s === 'を') && !readingAt.overridden(st, en)) r = { 'は': 'wa', 'へ': 'e', 'を': 'o' }[s];
-      else r = toRomaji(readingAt(st, en, tk)) || s;
-      // 助動詞與接續助詞（て、で…）接在前一個詞後面，例如 mite、ikou
+      let w;
+      if (tk.pos === '助詞' && (s === 'は' || s === 'へ' || s === 'を') && !readingAt.overridden(st, en)) w = { fixed: { 'は': 'wa', 'へ': 'e', 'を': 'o' }[s] };
+      else w = { kana: readingAt(st, en, tk) || s };
+      // 助動詞與接續助詞（て、で…）接在前一個詞後面，例如 mite、yokatta；先合併假名再轉換，促音っ才會正確
       const afterInflecting = ['動詞', '形容詞', '助動詞'].includes(prevPos);
-      const attach = words.length && ((tk.pos === '助動詞' && afterInflecting) || (tk.pos === '助詞' && tk.pos_detail_1 === '接続助詞'));
-      if (attach) words[words.length - 1] += r; else words.push(r);
+      const last = words[words.length - 1];
+      const attach = last && last.kana !== undefined && w.kana !== undefined && ((tk.pos === '助動詞' && afterInflecting) || (tk.pos === '助詞' && tk.pos_detail_1 === '接続助詞'));
+      if (attach) last.kana += w.kana; else words.push(w);
       prevPos = tk.pos;
     }
-    return words.join(' ').replace(/\s+/g, ' ').trim();
+    return words.map(w => w.fixed || toRomaji(w.kana) || w.kana).join(' ').replace(/\s+/g, ' ').trim();
   }
   // 由《》標註建立「原文每個字的讀音」：ruby 的讀音整段放在第一個漢字上
   function charReadings(okuri) {
