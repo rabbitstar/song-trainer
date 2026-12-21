@@ -87,6 +87,7 @@
   .songs { max-height: 380px; overflow: auto; margin-top: 8px; }
   .song { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; padding: 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .song:hover { background: #20242c; }
+  .libTag { font-size: 11px; color: var(--good); border: 1px solid var(--good); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
   .song img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: #2a3040; }
   .song .nm { font-size: 15px; } .song .sub { font-size: 12px; color: var(--muted); }
   .speakBox { margin: 8px auto 0; max-width: 760px; text-align: center; font-size: 15px; }
@@ -157,11 +158,6 @@
       <div class="row"><a id="ytSearch" href="https://www.youtube.com/results?search_query=" target="_blank" rel="noopener" style="color:var(--accent);font-size:13px">在 YouTube 搜尋這首歌 ↗</a></div>
       <div id="ytWarn" class="muted" style="color:var(--warn);display:none">⚠ 目前是用點兩下開啟的本機檔案。YouTube 播放器要求網頁有網址才能播放（否則會出現 Error 153），請改用網址開啟這個頁面，或改選本機音檔。</div>
       <div id="ytBox" style="aspect-ratio:16/9;width:100%;display:none;margin:6px 0;border-radius:8px;overflow:hidden"><div id="ytPlayer"></div></div>
-      <details style="margin-top:6px">
-        <summary class="muted">進階：自動找 MV（需要自己的 YouTube API 金鑰）</summary>
-        <div class="muted">設定後，選歌時會自動搜尋 MV。金鑰只存在這台裝置的瀏覽器，不會上傳。免費額度每天約 100 次搜尋。</div>
-        <div class="row"><input id="ytKey" type="password" class="grow" placeholder="YouTube Data API v3 金鑰" autocomplete="off"><button id="ytKeySave">儲存</button><button id="ytKeyClear">清除</button></div>
-      </details>
       <details style="margin-top:6px">
         <summary class="muted">或選擇電腦裡的音檔</summary>
         <input type="file" id="audioFile" accept="audio/*,video/*">
@@ -476,6 +472,24 @@ JSL.align = function (exp, got) {
 JSL.kanaOnly = s => String(s || '').normalize('NFKC').replace(/[^\u3041-\u3096\u30A1-\u30FAー]/g, '');
 JSL.plainChars = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
 
+// YouTube 影片長度（ISO 8601，例如 PT4M15S）→ 秒
+JSL.isoDur = s => { const m = String(s || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+// 挑最適合練唱的影片：官方音源（- Topic）> 歌手頻道 > 其他；長度越接近歌曲越好；排除翻唱、伴奏、現場版
+// 名稱比對：短名稱（2 個字以內，例如 IU、A）只在開頭或結尾出現才算
+JSL.hasName = (hay, needle) => !!needle && (hay === needle || (needle.length >= 3 ? hay.includes(needle) : (hay.startsWith(needle) || hay.endsWith(needle))));
+JSL.scoreVideo = function (v, ctx) {
+  const ch = JSL.normName(v.channel), ti = JSL.normName(v.title), an = JSL.normName(ctx.artist), tn = JSL.normName(JSL.baseTrack(ctx.title));
+  let s = 0;
+  if (/topic$/i.test(String(v.channel || '').trim()) && JSL.hasName(ch.replace(/topic$/, ''), an)) s += 4;
+  else if (JSL.hasName(ch, an)) s += 2;
+  if (JSL.hasName(ti, tn)) s += 2;
+  if (JSL.hasName(ti, an)) s += 1;
+  if (s === 0) return -5;   // 歌名、歌手都沒對上：長度再接近也不採用
+  if (/cover|歌ってみた|翻唱|karaoke|カラオケ|instrumental|伴奏|reaction|nightcore|8d audio|1 ?hour|live|ライブ/i.test(v.title) && !/cover|live/i.test(ctx.title)) s -= 4;
+  if (ctx.duration > 0 && v.duration > 0) { const d = Math.abs(v.duration - ctx.duration); s += d <= 3 ? 3 : d <= 10 ? 1 : d <= 60 ? 0 : -2; }
+  return s;
+};
+
 JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(artist || '').trim()).toLowerCase();
 </script>
 
@@ -634,7 +648,8 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
   }
   // 羅馬拼音：逐詞由假名轉換，保留「一個假名對一組字母」的對應（kyou、unmei，不用長音符號），
   // 單獨的助詞 は／へ／を 依實際發音拼成 wa／e／o。
-  const toRomaji = kana => KuroUtil ? KuroUtil.kanaToRomaji(kana, 'hepburn').replace(/m(?=[bmp])/g, 'n') : '';
+  const MACRON = { 'ā': 'aa', 'ī': 'ii', 'ū': 'uu', 'ē': 'ee', 'ō': 'oo' };
+  const toRomaji = kana => KuroUtil ? KuroUtil.kanaToRomaji(kana, 'hepburn').replace(/m(?=[bmp])/g, 'n').replace(/[āīūēō]/g, c => MACRON[c]) : '';
   // 用斷詞器的詞（含詞性）產生羅馬拼音。readingAt(start, end) 傳回該段原文的讀音，
   // 讓手動改過的讀音也能沿用原文的分詞位置。
   async function romajiFromTokens(text, readingAt) {
@@ -782,7 +797,20 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
     if (!id) { toast('看不懂這個 YouTube 連結，請貼上影片網址。'); return; }
     await loadYouTube(id, false);
     if (song && song.catalog && (!song.youtubeId || song.youtubeId !== id) && !findSavedByVideo(id)) {
-      song.youtubeId = id; saveSong(); updateMvUi('已把這部影片配對到「' + song.title + '」。'); return;
+      const s0 = song;
+      Object.assign(s0, { youtubeId: id, youtubeSrc: 'manual' });
+      delete s0.youtubeTitle; delete s0.youtubeCheckedAt;
+      saveSong();
+      updateMvUi('已把這部影片配對到「' + s0.title + '」。');
+      if (MUSIC_API) {
+        try {
+          const d = await musicApi('/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track: s0.title, artist: s0.artist, videoId: id }) });
+          if (song === s0) updateMvUi('已把這部影片配對到「' + s0.title + '」' + (d.saved ? '，並分享到共用歌曲庫。' : '。'));
+        } catch (e) {
+          if (song === s0) updateMvUi('已把這部影片配對到「' + s0.title + '」（只存在你的瀏覽器：' + e.message + '）。');
+        }
+      }
+      return;
     }
     const saved = findSavedByVideo(id);
     if (saved) { song = saved; $('autoStatus').textContent = '已載入你之前存的這首歌。'; afterSongLoaded(); return; }
@@ -862,11 +890,28 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
     return ok.flatMap(r => r.value);
   }
   let lastList = [];
+  let findBusy = false;
   async function findSongs(q) {
     q = String(q || '').trim();
     if (!q) { toast('請輸入歌手或歌名。'); return; }
+    if (findBusy) return;
+    findBusy = true; $('findBtn').disabled = true;
+    try { await findSongsInner(q); } finally { findBusy = false; $('findBtn').disabled = false; }
+  }
+  // 自己練過、已有音樂的歌
+  function localLibrary(q) {
+    const nq = JSL.normName(q), out = [];
+    for (const x of store.get('jsl.index', [])) {
+      const s0 = store.get('jsl.song.' + x.key, null);
+      if (!s0 || !s0.catalog || !s0.youtubeId) continue;
+      if (JSL.normName(s0.title).includes(nq) || JSL.normName(s0.artist).includes(nq)) out.push({ trackName: s0.title, artistName: s0.artist, trackTimeMillis: (s0.duration || 0) * 1000, _lib: 'mine' });
+    }
+    return out;
+  }
+  async function findSongsInner(q) {
     const st = $('findStatus'), box = $('songList');
     st.textContent = '搜尋中…'; box.innerHTML = '';
+    const libPromise = MUSIC_API ? musicApi('/library?' + new URLSearchParams({ q })).then(d => (d.songs || []).map(x => ({ trackName: x.track, artistName: x.artist, trackTimeMillis: (x.duration || 0) * 1000, _lib: 'shared' }))).catch(() => []) : Promise.resolve([]);
     let list;
     try {
       list = await itunesAll({ term: q, limit: 50 });
@@ -883,13 +928,19 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
         list = more.filter(it => it.artistId === artist.artistId).concat(list.filter(it => it.artistId === artist.artistId));
       } catch (e) {}
     }
-    list = JSL.dedupeSongs(list);
+    // 歌曲庫的歌排在最前面（已有音樂，不花額度）
+    const libList = localLibrary(q).concat(await libPromise);
+    const keyOf = it => JSL.normName(JSL.baseTrack(it.trackName)) + '|' + JSL.normName(it.artistName);
+    const libKeys = new Set(libList.map(keyOf));
+    list = JSL.dedupeSongs(libList.map(it => Object.assign({ kind: 'song' }, it)).concat(list));
+    for (const it of list) if (!it._lib && libKeys.has(keyOf(it))) it._lib = 'shared';
+    list.sort((a, b) => (b._lib ? 1 : 0) - (a._lib ? 1 : 0));
     lastList = list;
     if (!list.length) { st.textContent = `找不到「${q}」。可以試試原文名稱或英文名（例如 Kenshi Yonezu）。`; return; }
     st.textContent = artist ? `${artist.artistName} 的歌曲（${list.length} 首），點一首開始練習：` : `找到 ${list.length} 首，點一首開始練習：`;
     box.innerHTML = list.map((it, i) => `<div class="song" data-k="${i}">
       <img alt="" loading="lazy" src="${JSL.esc(it.artworkUrl60 || '')}">
-      <div><div class="nm">${JSL.esc(it.trackName)}</div><div class="sub">${JSL.esc(it.artistName)}　${JSL.esc(it.collectionName || '')}</div></div>
+      <div><div class="nm">${JSL.esc(it.trackName)}${it._lib ? ' <span class="libTag">▶ 有音樂</span>' : ''}</div><div class="sub">${JSL.esc(it.artistName)}　${JSL.esc(it.collectionName || '')}</div></div>
       <div class="sub">${JSL.fmt((it.trackTimeMillis || 0) / 1000).slice(0, 5)}</div></div>`).join('');
   }
   async function fetchLyricsFor(track, artist, duration) {
@@ -922,7 +973,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
     if (saved) {
       song = saved; st.textContent = `已載入你之前練過的「${track}」。`;
       await afterSongLoaded();
-      if (!song.youtubeId) await findMV(); else updateMvUi();
+      await findMV();
       return;
     }
     st.textContent = `正在找「${track}」的歌詞…`;
@@ -966,24 +1017,50 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
     else if (song && song.youtubeId) $('mvStatus').textContent = '已配對 MV。如果歌詞和影片對不上，請調整「時間偏移」。';
     else if (song) $('mvStatus').textContent = '還沒有 MV：按「在 YouTube 找 MV」，複製影片連結貼到下面再按「載入」，就會配對到這首歌。';
   }
+  // ---------- 音樂搜尋後端（YouTube 金鑰只在後端，前端完全不碰） ----------
+  // 部署後端後把網址填在 MUSIC_API_DEFAULT；測試時可用 ?api= 指定
+  const MUSIC_API_DEFAULT = 'https://song-trainer-api.kellt85362.workers.dev';
+  const MUSIC_API = String(params.get('api') || MUSIC_API_DEFAULT).replace(/\/+$/, '');
+  const API_FRESH_MS = 30 * 86400000;   // YouTube 規範：API 取得的資料最多保存 30 天
+  let mvBusy = null;
+  async function musicApi(path, opts) {
+    const r = await fetch(MUSIC_API + path, opts);
+    let d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) { const err = new Error(d.message || ('HTTP ' + r.status)); err.code = d.error || ''; throw err; }
+    return d;
+  }
+  function clearApiVideo(s0) {
+    delete s0.youtubeId; delete s0.youtubeTitle; delete s0.youtubeCheckedAt; delete s0.youtubeSrc;
+    store.set('jsl.song.' + s0.key, s0);
+  }
   async function findMV() {
     if (!song) return;
-    if (song.youtubeId) { await loadYouTube(song.youtubeId, false); updateMvUi(); return; }
-    const key = store.get('jsl.ytkey', '');
-    if (!key) { updateMvUi(); return; }
-    updateMvUi('自動搜尋 MV 中…');
+    const s0 = song;
+    const isApi = s0.youtubeSrc === 'api';
+    const fresh = s0.youtubeId && (!isApi || Date.now() - (s0.youtubeCheckedAt || 0) < API_FRESH_MS);
+    if (fresh) { await loadYouTube(s0.youtubeId, false); updateMvUi(); return; }
+    if (!MUSIC_API) {
+      if (isApi) clearApiVideo(s0);   // 超過 30 天又無法向後端確認 → 依規範刪除
+      updateMvUi('自動找音樂還沒啟用。可以按「在 YouTube 找 MV」，把影片連結貼到下面再按「載入」。');
+      return;
+    }
+    if (mvBusy === s0) return;            // 避免重複點擊造成重複呼叫
+    mvBusy = s0;
+    updateMvUi(s0.youtubeId ? '確認音樂是否仍可播放…' : '自動找音樂中…');
     try {
-      const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '5', q: mvQuery(), key }));
-      const d = await r.json();
-      if (!r.ok) throw new Error((d.error && d.error.message) || ('HTTP ' + r.status));
-      const items = (d.items || []).filter(x => x.id && x.id.videoId);
-      if (!items.length) { updateMvUi('找不到可以嵌入播放的 MV，可以手動找。'); return; }
-      const an = JSL.normName(song.artist);
-      const pick = items.find(x => JSL.normName(x.snippet.channelTitle).includes(an) || JSL.normName(x.snippet.title).includes(an)) || items[0];
-      song.youtubeId = pick.id.videoId; saveSong();
-      await loadYouTube(song.youtubeId, false);
-      updateMvUi(`已自動配對 MV：${pick.snippet.title}。不對的話可以貼上別的連結。`);
-    } catch (e) { updateMvUi('自動找 MV 失敗（' + e.message + '），可以手動找。'); }
+      const d = await musicApi('/song?' + new URLSearchParams({ track: s0.title, artist: s0.artist, duration: String(Math.round(s0.duration || 0)) }));
+      Object.assign(s0, { youtubeId: d.videoId, youtubeTitle: d.title, youtubeSrc: 'api', youtubeCheckedAt: Date.now() });
+      store.set('jsl.song.' + s0.key, s0);
+      if (song !== s0) return;            // 已經換歌了
+      await loadYouTube(d.videoId, false);
+      updateMvUi(`${d.from === 'library' ? '已從共用歌曲庫載入' : '已自動配對'}：${d.title}（${d.channel}）。不對的話可以貼上別的連結。`);
+    } catch (e) {
+      if (isApi) clearApiVideo(s0);
+      if (song !== s0) return;
+      const why = { quota: '今天的自動找歌額度用完了，明天會恢復。', rate: (e.message || '請求太頻繁') + '。', not_found: '自動找不到這首歌的影片。', no_key: '後端還沒設定金鑰。' }[e.code] || ('自動找音樂失敗（' + e.message + '）。');
+      updateMvUi(why + '可以按「在 YouTube 找 MV」，把影片連結貼到下面再按「載入」。');
+    } finally { if (mvBusy === s0) mvBusy = null; }
   }
 
   // ---------- 中文翻譯：Chrome 內建翻譯（電腦）→ MyMemory（手機或不支援時） ----------
@@ -1411,9 +1488,8 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
   $('findBtn').onclick = () => findSongs($('findQ').value);
   $('findQ').onkeydown = e => { if (e.key === 'Enter') $('findBtn').click(); };
   $('songList').onclick = e => { const el = e.target.closest('.song'); if (el) { document.querySelectorAll('.song.cur').forEach(x => x.classList.remove('cur')); pickSong(lastList[+el.dataset.k]); } };
-  $('ytKey').value = store.get('jsl.ytkey', '') ? '••••••••' : '';
-  $('ytKeySave').onclick = () => { const v = $('ytKey').value.trim(); if (!v || /^•+$/.test(v)) return; store.set('jsl.ytkey', v); $('ytKey').value = '••••••••'; toast('已儲存金鑰（只存在這台裝置）。'); if (song && !song.youtubeId) findMV(); };
-  $('ytKeyClear').onclick = () => { try { localStorage.removeItem('jsl.ytkey'); } catch (e) {} $('ytKey').value = ''; toast('已清除金鑰。'); };
+  // 金鑰一律只放在後端：清除舊版可能存在瀏覽器裡的金鑰
+  try { localStorage.removeItem('jsl.ytkey'); } catch (e) {}
   const updateYtSearch = () => { $('ytSearch').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(($('qTitle').value + ' ' + $('qArtist').value).trim()); };
   $('qTitle').addEventListener('input', updateYtSearch); $('qArtist').addEventListener('input', updateYtSearch);
   audio.onratechange = () => { audio.preservesPitch = true; };
@@ -1512,7 +1588,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       else pickSong({ trackName: params.get('t'), artistName: params.get('a') || '', trackTimeMillis: 0 });
     })();
   } else if (params.get('v')) { $('ytUrl').value = 'https://www.youtube.com/watch?v=' + params.get('v'); openVideo(parseYouTubeId(params.get('v'))); }
-  window.__jsl = { get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL };
+  window.__jsl = { get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; } };
 })();
 </script>
 </body>
