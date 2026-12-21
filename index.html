@@ -387,13 +387,35 @@ JSL.scoreCandidate = function (it, ctx) {
   const hay = JSL.normName((ctx.title || '') + ' ' + (ctx.author || ''));
   let s = 0;
   const tn = JSL.normName(it.trackName), an = JSL.normName(it.artistName);
+  const nt = JSL.normName(JSL.baseTrack ? JSL.baseTrack(ctx.title || '') : ctx.title);
   if (tn && hay.includes(tn)) s += 3;
+  else if (nt && tn.includes(nt)) s += 2;          // 例如「米津玄師 - Lemon」
   if (an && hay.includes(an)) s += 2;
   if (ctx.duration > 0 && it.duration > 0) {
     const d = Math.abs(it.duration - ctx.duration);
     s += d <= 3 ? 2 : d <= 10 ? 1 : d <= 45 ? 0 : -1;
   }
-  return s;
+  if (it.__q === undefined) it.__q = JSL.lyricQuality(it.syncedLyrics);
+  return s + it.__q;
+};
+// 製作人員行（作詞：、作曲：…）
+JSL.isCredit = l => /^\s*(作[词詞曲]|编曲|編曲|词|曲|監製|监制|制作人|製作人|lyrics|music|composer|arrange[rd]?|written by)\s*[:：]/i.test(l);
+// 歌詞品質：混入翻譯（越南文、箭頭、交錯的中文或拼音句）或製作人員行就扣分
+JSL.lyricQuality = function (lrc) {
+  const lines = JSL.parseLRC(lrc).map(x => x.text).filter(Boolean);
+  if (!lines.length) return -10;
+  const all = lines.join('\n');
+  let q = 0;
+  if (/→/.test(all)) q -= 5;
+  if ((all.match(/[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).length > 10) q -= 5;
+  if (JSL.detectLang(lines) === 'ja') {
+    const hanOnly = lines.filter(l => !/[\u3041-\u3096\u30A1-\u30FA]/.test(l) && /[\u4E00-\u9FFF]{4,}/.test(l)).length;
+    if (hanOnly / lines.length > 0.25) q -= 4;
+    const latinOnly = lines.filter(l => /^[\x20-\x7E]+$/.test(l) && /[a-z]{3,}/i.test(l)).length;
+    if (latinOnly / lines.length > 0.35) q -= 3;
+  }
+  if (lines.some(JSL.isCredit)) q -= 1;
+  return q;
 };
 
 // iTunes 結果去重：同歌名（去掉括號版本說明）同歌手只留一首
@@ -675,7 +697,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
 
   // ---------- 載入歌詞 ----------
   async function loadSongFromLRC(raw, title, artist, extra, opts) {
-    const parsed = JSL.parseLRC(raw);
+    const parsed = JSL.parseLRC(raw).filter(p => !JSL.isCredit(p.text));
     if (!parsed.length) { toast('找不到有時間標記的歌詞（LRC 格式為 [分:秒.百分秒] 歌詞）。'); return; }
     extra = extra || {};
     const key = extra.key || (P.mode === 'yt' && parseYouTubeId($('ytUrl').value) ? 'yt:' + parseYouTubeId($('ytUrl').value) : JSL.songKey(title, artist));
@@ -870,16 +892,15 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       <div class="sub">${JSL.fmt((it.trackTimeMillis || 0) / 1000).slice(0, 5)}</div></div>`).join('');
   }
   async function fetchLyricsFor(track, artist, duration) {
-    // 1) 精確查詢（長度 ±2 秒）
+    // 精確查詢（長度 ±2 秒）＋關鍵字搜尋，全部放在一起依名稱、歌手、長度、歌詞品質打分
+    const ctx = { title: track, author: artist, duration };
+    const seen = new Map();
     try {
       const qp = { track_name: track, artist_name: artist };
       if (duration > 0) qp.duration = Math.round(duration);
       const r = await fetch(LRCLIB + '/api/get?' + new URLSearchParams(qp));
-      if (r.ok) { const it = await r.json(); if (it && it.syncedLyrics) return { best: it, list: [it] }; }
+      if (r.ok) { const it = await r.json(); if (it && it.syncedLyrics) seen.set(it.id, it); }
     } catch (e) {}
-    // 2) 關鍵字搜尋，再依名稱、歌手、長度打分
-    const ctx = { title: track, author: artist, duration };
-    const seen = new Map();
     for (const q of [track + ' ' + artist, JSL.baseTrack(track) + ' ' + artist, JSL.baseTrack(track)]) {
       try {
         const r = await fetch(LRCLIB + '/api/search?' + new URLSearchParams({ q }));
