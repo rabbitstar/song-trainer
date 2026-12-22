@@ -94,7 +94,7 @@
   .opts button.right { background: #1f5a33; border-color: var(--good); }
   .opts button.wrong { background: #5a1f1f; border-color: var(--bad); }
   .songs { max-height: 380px; overflow: auto; margin-top: 8px; }
-  .song { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; padding: 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .song { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; overflow-wrap: anywhere; gap: 8px; align-items: center; padding: 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .song:hover { background: #20242c; }
   .song.cur { background: #1f3346; }
   .libTag { font-size: 11px; color: var(--good); border: 1px solid var(--good); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
@@ -692,7 +692,7 @@ JSL.YOMI = (() => {
     ['(?<=[こそどあ]んな|ういう|という|いった)風(?=に|な|で|だ|じゃ|[ 　]|$)', 'ふう'], ['愛(?=し(?:方|て|た|合|続|抜|ま[すし]|な[いけ]|ちゃ|つ))', 'あい'], ['終(?=い)', 'しま'],
     ['(?<=[時分]|昼|この|近|日|年)頃', 'ごろ'], ['(?<=いつも|普段|予定|想像|期待|今まで)通(?=り)', 'どお'], ['居(?=ら)', 'い'], ['抱(?=か)', 'だ'], [NK + '我(?=を|に|は|と|も|こそ|思)', 'われ'], ['(?<=道[はがも]|視界[はがも]|未来[はがも])開(?=け)', 'ひら'],
     [NK + '夜(?=[がを](?:明|更))', 'よ'], [NK + '紅(?=の|に染)', 'くれない'], ['御手(?=を)', 'おて'], ['流(?=るる)', 'なが'], ['溢(?=るる)', 'あふ'],
-    ['随(?=に)', 'まにま'], ['鱈腹', 'たらふく'], [NK + '唱(?![一-龠々ぁ-ん])', 'しょう'], ['人気(?=の(?:ない|無い|なく|しない))', 'ひとけ'], ['(?<=[鐘虫笛鈴弦琴]の)音', 'ね'], ['何時(?=か(?:[ 　はのまき]|$))', 'いつ'], ['解(?=け(?:た|そうな)靴)', 'ほど'],
+    ['熱(?=っ)', 'あ'], ['随(?=に)', 'まにま'], ['鱈腹', 'たらふく'], [NK + '唱(?![一-龠々ぁ-ん])', 'しょう'], ['人気(?=の(?:ない|無い|なく|しない))', 'ひとけ'], ['(?<=[鐘虫笛鈴弦琴]の)音', 'ね'], ['何時(?=か(?:[ 　はのまき]|$))', 'いつ'], ['解(?=け(?:た|そうな)靴)', 'ほど'],
     [NK + '現(?=[のにとをもへ]|$)', 'うつつ'], [NK + '理(?=[のにをとがは]|$)', 'ことわり'], ['一片(?=の)', 'ひとひら'], [NK + '此(?=の)', 'こ'], ['頑(?=な)', 'かたく'], ['瞬(?=[くいかけこ])', 'またた'],
     ['呪(?=い)', 'のろ'], ['微(?=か)', 'かす'], [NK + '今' + KN, 'いま'], ['熱(?=い|く|さ|か|っい)', 'あつ'], ['紛(?=れ|う|ら|い)', 'まぎ'], ['磊々', 'らいらい'], ['落々', 'らくらく'], ['昏(?=い|く|き)', 'くら'], ['此所', 'ここ'], ['屹度', 'きっと'], ['嗚呼', 'ああ'], ['隘路', 'あいろ'], ['掻(?=き|く|い|っ|か|け)', 'か'], ['憂(?=う|え)', 'うれ'], ['(?<=真っ)新', 'さら'], ['君(?=が|の|は|を|に|と|も|へ|だ|で|よ|$)(?<![一-龠]君)', 'きみ'],
   ].map(([a, b]) => { try { return [new RegExp(a, 'gu'), b]; } catch (e) { return null; } }).filter(Boolean);   // 太舊的瀏覽器不支援前後條件，就略過
@@ -1365,7 +1365,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     const tokens = await kuro._analyzer.parse(text.replace(/失(?=[くき])/g, '無'));   // 「失くす」工具切不開，借同音的「無くす」來切
     { let q = 0; for (const t of tokens) { t.surface_form = text.slice(q, q + t.surface_form.length); q += t.surface_form.length; } }
     const words = [], said = [];   // 每個詞：{ kana } 或固定拼音 { fixed }；said：給發音判斷用的 { s 原文, k 讀音 }
-    let pos = 0, prevPos = '', prevRare = false, prevS = '';
+    let pos = 0, prevPos = '', prevRare = false, prevS = '', prevEnd = -1;   // 促音「っ」後面緊接著的詞要連在一起唸（知っ｜てる → shitteru）
     for (const tk of tokens) {
       const s = tk.surface_form, start = text.indexOf(s, pos), st = start < 0 ? pos : start, en = st + s.length;
       pos = en;
@@ -1382,13 +1382,13 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       if (w.kana && s.length > 1 && /は$/.test(s) && /は$/.test(w.kana) && ['副詞', '接続詞', '感動詞', '助詞', '助動詞'].includes(tk.pos)) w.kana = w.kana.slice(0, -1) + 'わ';
       const afterInflecting = ['動詞', '形容詞', '助動詞'].includes(prevPos);
       const last = words[words.length - 1];
-      const attach = last && last.kana !== undefined && w.kana !== undefined && ((tk.pos === '助動詞' && afterInflecting) || (tk.pos === '助詞' && tk.pos_detail_1 === '接続助詞') || (prevS === '随' && s === 'に') || (/[0-9０-９]$/.test(prevS) && (s === 'つ' || /っ$/.test(last.kana))) || (prevRare && /^(?:[ぁ-ん]+|[ァ-ヶ])$/.test(s) && !/^[をにはがのともへでやヲニハガノトモヘデヤ]$/.test(s)));   // 最後一種：字典沒收的漢字，後面的送假名會被切開（紛｜れ）
+      const attach = last && last.kana !== undefined && w.kana !== undefined && ((tk.pos === '助動詞' && afterInflecting) || (tk.pos === '助詞' && tk.pos_detail_1 === '接続助詞') || (prevS === '随' && s === 'に') || (/[っッ]$/.test(last.kana) && st === prevEnd && !/感動詞|フィラー/.test(prevPos) && /^[かきくけこさしすせそたちつてとぱぴぷぺぽカキクケコサシスセソタチツテトパピプペポ]/.test(w.kana)) || (/[0-9０-９]$/.test(prevS) && (s === 'つ' || /っ$/.test(last.kana))) || (prevRare && /^(?:[ぁ-ん]+|[ァ-ヶ])$/.test(s) && !/^[をにはがのともへでやヲニハガノトモヘデヤ]$/.test(s)));   // 最後一種：字典沒收的漢字，後面的送假名會被切開（紛｜れ）
       const k = JSL.kanaOnly(w.fixed ? s : w.kana);
       if (attach && said.length) { said[said.length - 1].s += shown ? shown.slice(st, en) : s; said[said.length - 1].k += k; } else said.push({ s: shown ? shown.slice(st, en) : s, k, b: tk.basic_form && tk.basic_form !== '*' ? tk.basic_form : s, p: tk.pos });
       if (attach) last.kana += w.kana; else words.push(w);
-      prevPos = tk.pos; prevS = s; prevRare = !tk.reading && /^[一-龠]$/.test(s);
+      prevPos = tk.pos; prevS = s; prevEnd = en; prevRare = !tk.reading && /^[一-龠]$/.test(s);
     }
-    return { said, romaji: words.map(w => w.fixed || toRomaji(w.kana) || w.kana).join(' ').replace(/\s+/g, ' ').trim() };
+    return { said, romaji: words.map(w => w.fixed || toRomaji(w.kana.replace(/([ぁ-ゖァ-ヶー])[っッ]+$/, '$1')) || w.kana).join(' ').replace(/\s+/g, ' ').trim() };
   }
   // 由《》標註建立「原文每個字的讀音」：ruby 的讀音整段放在第一個漢字上
   function charReadings(okuri) {
