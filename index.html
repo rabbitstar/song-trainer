@@ -11,6 +11,7 @@
   重用的開源元件（皆從 jsDelivr CDN 載入，本檔不內含任何歌詞或音檔）：
   - kuroshiro 1.2.0（MIT）：假名標註、羅馬拼音
   - kuroshiro-analyzer-kuromoji 1.1.0（MIT）＋ kuromoji 0.1.2（Apache-2.0）：日文斷詞與讀音
+  - taibun（MIT；詞典 CC BY-SA 4.0，來自 ChhoeTaigi 的 iTaigi 華台對照典、台文華文線頂辭典）：台語的台羅拼音
   - Huninn 粉圓體、M PLUS Rounded 1c（皆 SIL OFL 1.1，經 Fontsource）：字型
   - LRCLIB（lrclib.net）：同步歌詞資料庫（歌詞版權屬原作者，僅供個人學習）
 -->
@@ -130,7 +131,10 @@
   .pline .jp { font-family: var(--song); font-weight: 700; font-size: calc(var(--lyric) * var(--fs)); line-height: 1.75; text-wrap: balance; }
   .pline .romaji { font-size: calc(max(15px, var(--lyric) * .48) * var(--fs)); line-height: 1.4; margin-top: -.12em; color: #d5dbf7; }
   .pline .trans { font-size: calc(max(14px, var(--lyric) * .42) * var(--fs)); line-height: 1.5; margin-top: .35em; } #pageBox .tag { display: none; }
-  body[data-lang=zh] .jp { font-family: var(--ui); font-weight: 400; }
+  body[data-lang=zh] .jp, body[data-lang=nan] .jp { font-family: var(--ui); font-weight: 400; }
+  body[data-lang=nan] .romaji { font-family: "Huninn", "Segoe UI", "Noto Sans", system-ui, sans-serif; }   /* 粉圓體有完整的台羅調號；其他字型的 o̍ 會變方框 */
+  body[data-lang=nan] #singMode { display: none; }   /* 台語歌只錄音 */
+  body:not([data-lang=nan]):not([data-lang=zh]) #langRow { display: none; }
   /* 唱過的字變色：正在唱的那個字由左往右染色，整頁唱完換下一頁就恢復 */
   .u.on, .pline.done .u { color: var(--sung); }
   .u.now { background: linear-gradient(90deg, var(--sung) var(--p, 0%), currentColor var(--p, 0%)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -343,6 +347,7 @@
           <div class="row"><label for="fSize">字體大小</label><input id="fSize" type="range" min="0.7" max="1.6" step="0.05" style="flex:1"></div>
           <div class="row"><label>每頁句數</label><div id="pageSeg" class="seg"><button data-n="0">自動</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div></div>
           <div class="row"><button id="tFuri" class="on">假名</button><button id="tRomaji" class="on">羅馬拼音</button><button id="tTrans" class="on">中文</button></div>
+          <div class="row" id="langRow"><label>這首歌是</label><div id="langSeg" class="seg"><button data-l="zh">國語</button><button data-l="nan">台語</button></div></div>
           <div class="row adv"><button id="tHide">隱藏歌詞</button><label>遮蔽 <input id="maskRange" type="range" min="0" max="100" step="10" value="0" style="vertical-align:middle"> <span id="maskVal">0%</span></label></div>
         </div>
         <div>
@@ -775,6 +780,53 @@ JSL.detectArtist = function (q, list) {
   return n >= 2 ? list.find(it => it.artistId === best) : null;
 };
 
+// ---------- 台語（台羅拼音） ----------
+// 詞典：taibun 1.1.3（程式 MIT；資料 CC BY-SA 4.0，來自 iTaigi 華台對照典、台文華文線頂辭典），執行時從 jsDelivr 載入，不放進本檔
+// TG：歌詞常見的通俗寫法，和單字的口語讀音（詞典單字常給文讀音，例如 說 sueh、命 bīng）。優先於詞典
+JSL.TG = Object.fromEntries(`妳 lí|你 lí|我 guá|阮 guán|咱 lán|恁 lín|伊 i|他 i|她 i|它 i|我們 guán|你們 lín|他們 in|們 lâng|人 lâng|個人 ê lâng|一個人 tsi̍t ê lâng|个人 ê lâng|誰 siáng|啥 siánn|啥人 siánn-lâng
+的 ê|个 ê|兮 ê|個 ê|一個 tsi̍t ê|這個 tsit ê|彼個 hit ê|那個 hit ê|每個 muí ê|這 tsit|這是 tse sī|這攏 tse lóng|這就 tse tō|彼 hit|彼是 he sī|那 ná|那是 nā-sī|那無 nā-bô|那年 hit nî|那時 hit-sî|那一 hit tsi̍t|那天 hit kang|那會 ná-ē|哪會 ná-ē|那通 ná-thang|哪通 ná-thang|哪 ná|這呢 tsiah-nī|這爾 tsiah-nī|遮爾 tsiah-nī|這麼 tsiah|這樣 án-ne|那樣 hiah
+啊 ah|呀 ah|啦 lah|喔 ooh|哦 ooh|喲 ioh|唷 ioh|呦 ioh|呢 neh|嗎 mah|吧 pah|矣 ah|欸 eh|喂 eh|嘿 heh|諾 hioh|哎 ai
+是 sī|不 m̄|毋 m̄|不是 m̄-sī|不知 m̄-tsai|不知影 m̄-tsai-iánn|不要 m̄-ài|不愛 m̄-ài|不會 bē|不想 m̄-siūnn|不願 m̄-guān|不敢 m̄-kánn|不通 m̄-thang|不可 m̄-thang|不好 m̄-hó|不免 m̄-bián|不甘 m̄-kam|不驚 m̄-kiann|不講 m̄-kóng|不來 m̄-lâi|不過 m̄-koh|毋過 m̄-koh|不管 m̄-kuán|不對 m̄-tio̍h|不值 m̄-ta̍t|不信 m̄-sìn|不曾 m̄-bat|不識 m̄-bat|不捨 m̄-kam|不怕 m̄-kiann|不肯 m̄-khíng|不使 m̄-sái
+嘸 bô|沒 bô|沒有 bô|嘸知 m̄-tsai|嘸知影 m̄-tsai-iánn|嘸通 m̄-thang|嘸免 m̄-bián|嘸是 m̄-sī|嘸驚 m̄-kiann|嘸甘 m̄-kam|嘸願 m̄-guān|無法度 bô-huat-tōo|沒法度 bô-huat-tōo|嘸法度 bô-huat-tōo|沒辦法 bô-pān-huat|沒人 bô-lâng|嘸人 bô-lâng|無通 bô-thang
+袂 bē|繪 bē|未 buē|未當 bē-tàng|繪當 bē-tàng|袂當 bē-tàng|未記 bē-kì|繪記 bē-kì|未曉 bē-hiáu|繪曉 bē-hiáu|未赴 bē-hù|繪赴 bē-hù|會 ē|會當 ē-tàng|能 ē-tàng|能夠 ē-tàng
+要 beh|欲 beh|麥 mài|嘜 mài|莫 mài|需要 su-iàu|重要 tiōng-iàu|只要 tsí-iàu|愛 ài|想要 siūnn-beh|若要 nā-beh|就要 tō beh
+安怎 án-tsuánn|按怎 án-tsuánn|怎樣 án-tsuánn|怎麼 án-tsuánn|安捏 án-ne|安呢 án-ne|按呢 án-ne|按捏 án-ne|安乃 án-ne|為何 uī-hô|為什麼 uī-siánn-mih|為啥物 uī-siánn-mih|為啥咪 uī-siánn-mih|為啥 uī-siánn|什麼 siánn-mih|甚麼 siánn-mih|什咪 siánn-mih|啥麼 siánn-mih|啥物 siánn-mih|啥咪 siánn-mih|啥米 siánn-mih|什物 siánn-mih|啥款 siánn-khuán
+攏 lóng|隴 lóng|擱 koh|閣 koh|擱再 koh-tsài|閣再 koh-tsài|擱卡 koh-khah|擱較 koh-khah|閣較 koh-khah|再擱 tsài-koh|麥擱 mài-koh|嘜擱 mài-koh|莫閣 mài-koh|也 iā|嘛 mā|就 tō|才 tsiah|卡 khah|較 khah|尚 siōng|上 siōng|最 siōng|最後 tsuè-āu|很 tsin|真 tsin|太 siunn|一直 it-ti̍t|定定 tiānn-tiānn
+甲 kah|佮 kah|跟 kap|和 kap|與 kap|甲你 kā lí|甲妳 kā lí|甲我 kā guá|甲伊 kā i|甲咱 kā lán|甲阮 kā guán|共 kā|給 hōo|予 hōo|乎 hōo|互 hōo|被 hōo|乎你 hōo lí|為 uī|為著 uī-tio̍h|為了 uī-tio̍h|對 tuì|從 tuì|因為 in-uī
+在 tī|佇 tī|咧 leh|底叨 tī-tó|佇叨 tī-tó|佇佗 tī-tó|叨位 tó-uī|佗位 tó-uī|倒位 tó-uī|叨 tó|佗 tó|哪裡 tó-uī|那裡 hia|這裡 tsia|遮 tsia|遐 hia|所在 sóo-tsāi|自在 tsū-tsāi
+敢 kám|甘 kám|咁 kám|敢有 kám ū|甘有 kám ū|咁有 kám ū|甘會 kám ē|咁會 kám ē|敢會 kám ē|甘是 kám sī|咁是 kám sī|敢是 kám sī|甘講 kám-kóng|敢講 kám-kóng|甘知 kám tsai|咁知 kám tsai|敢知 kám tsai|甘願 kam-guān|甘苦 kan-khóo|毋甘 m̄-kam|勇敢 ióng-kám
+今嘛 tsit-má|即馬 tsit-má|這馬 tsit-má|這嘛 tsit-má|現在 tsit-má|今仔日 kin-á-ji̍t|今日 kin-á-ji̍t|今天 kin-á-ji̍t|明仔載 bîn-á-tsài|明天 bîn-á-tsài|昨昏 tsa-hng|昨天 tsa-hng|今夜 kim-iā|今晚 kim-àm|暗暝 àm-mî|半暝 puànn-mî|暝日 mî-ji̍t|暝 mî|夜 iā|日 ji̍t|年 nî|時 sî|一世人 tsi̍t-sì-lâng|這世人 tsit-sì-lâng|後世人 āu-sì-lâng|少年時 siàu-liân-sî|當時 tong-sî|彼當時 hit-tong-sî|時陣 sî-tsūn|時候 sî-tsūn|一擺 tsi̍t-pái
+囝仔 gín-á|囡仔 gín-á|囝 kiánn|子 kiánn|孩子 gín-á|查某 tsa-bóo|查埔 tsa-poo|阿母 a-bú|阿嬤 a-má|阿爸 a-pah|阿公 a-kong|阿 a|嬤 má|媽媽 ma-mah|爸爸 pa-pah|爸 pah|媽 má|某 bóo|翁 ang|代誌 tāi-tsì|代志 tāi-tsì|事 sū|事情 tāi-tsì
+目睭 ba̍k-tsiu|眼睛 ba̍k-tsiu|目眶 ba̍k-khoo|眼眶 ba̍k-khoo|目屎 ba̍k-sái|眼淚 ba̍k-sái|淚 luī|嘴 tshuì|腳 kha|跤 kha|手 tshiú|頭 thâu|心內 sim-lāi|心中 sim-tiong|塊心肝 tè sim-kuann|塊 tè|一塊 tsi̍t-tè|厝 tshù|家 ke|回家 tńg tshù|轉 tńg|轉來 tńg-lâi|轉去 tńg-khì|倒轉 tò-tńg|回來 tńg-lâi|回去 tńg-khì|回頭 huê-thâu|返來 tńg-lâi
+說 kóng|講 kóng|說話 kóng-uē|話 uē|叫 kiò|問 mn̄g|找 tshuē|揣 tshuē|尋 tshuē|走 tsáu|跑 tsáu|行 kiânn|過 kuè|落 lo̍h|落雨 lo̍h-hōo|打 phah|拍 phah|打拼 phah-piànn|打拚 phah-piànn|拍拚 phah-piànn|拼 piànn|拚 piànn|作 tsò|做 tsò|做伙 tsò-hué|作伙 tsò-hué|吃 tsia̍h|呷 tsia̍h|食 tsia̍h|喝 lim|飲 lim|啉 lim|看 khuànn|想 siūnn|哭 khàu|笑 tshiò|牽 khan|攬 lám|抱 phō|惦 tiàm|踮 tiàm|蹛 tuà|住 tuà|放 pàng|放棄 hòng-khì|解放 kái-hòng|等 tán|讓 niū|帶 tuà|送 sàng|知 tsai|知道 tsai-iánn|了解 liáu-kái|會記 ē-kì|記得 kì-tit|煞 suah|結束 kiat-sok|愛著 ài-tio̍h
+一 tsi̍t|兩 nn̄g|二 jī|三 sann|四 sì|五 gōo|六 la̍k|七 tshit|八 peh|九 káu|十 tsa̍p|三更 sann-kenn|多 tsē|濟 tsē|多少 guā-tsē|外多 guā-tsē|大 tuā|小 sió|老 lāu|好 hó|歹 pháinn|憨 gōng|癡 tshi|痴 tshi|空 khang|難 lân|水 tsuí|媠 suí|尾 bué|外 guā|下 ē|前 tsîng|後 āu|中 tiong|底 té|邊 pinn|陣 tīn|逗陣 tàu-tīn|鬥陣 tàu-tīn|一陣 tsi̍t-tīn|情 tsîng|命 miā|話語 uē-gí|風 hong|雨 hōo|雪 seh|花 hue|月 gue̍h|星 tshenn|天 thinn|天頂 thinn-tíng|海 hái|山 suann|路 lōo|夢 bāng|聲 siann|歌 kua|酒 tsiú|菸 hun|煙 ian|書 tsheh|字 jī|名 miâ|錢 tsînn|車 tshia|門 mn̂g|窗 thang|窗外 thang-guā|衫 sann|針 tsiam|線 suànn|火 hué|燈 ting|親像 tshin-tshiūnn|像 tshiūnn|同款 kāng-khuán|仝款 kāng-khuán|相同 sio-kâng|相 sio|隨 suî|為你 uī lí|為妳 uī lí|無較詛 bô-khah-tsuā|咒詛 tsiù-tsuā|歎 thàn|嘆 thàn|眶 khoo|湊 tàu|偎 uá|稍 sió|條 tiâu|一條 tsi̍t tiâu|還 iáu|還有 iáu-ū|還是 iáu-sī|沈 tîm|沉 tîm|狠 hún|倔 ku̍t|蹧蹋 tsau-that|蹋 that|叼 tó|躲 bih|趴 phak|但 tān|但是 tān-sī|何 hô|彈 tuânn|餵 eh|恰 kap|目屎流 ba̍k-sái lâu|一日 tsi̍t ji̍t|一年 tsi̍t nî|一句 tsi̍t kù|一首 tsi̍t siú|一杯 tsi̍t pue|一步 tsi̍t pōo|一聲 tsi̍t siann|一人 tsi̍t lâng|一暝 tsi̍t mî|一夜 tsi̍t iā|一段 tsi̍t tuānn|一場 tsi̍t tiûnn|一點 tsi̍t tiám|一蕊 tsi̍t luí|一支 tsi̍t ki|一張 tsi̍t tiunn|一封 tsi̍t hong|一滴 tsi̍t tih|一領 tsi̍t niá|一間 tsi̍t king`.split(/[|\n]/).map(x => { const i = x.indexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; }));
+// 是不是台語歌：看台語專用的詞。實測 25 首台語、27 首國語、12 首粵語歌都分得開
+JSL.isTaigi = function (texts) {
+  const S = /阮(?!咸)|袂|佇(?!立)|佮|嘸|啥物|啥咪|啥米|啥人|囡仔|囝仔|查某|查埔|攏|予(?!以)|今仔|今嘛|這馬|逐家|逐工|代誌|代志|目屎|目睭|歹勢|歹命|按怎|要安怎|安捏|安呢|按呢|哪通|那會這|敢會|甘會|擱再|閣再|閣較|[逗鬥]陣|叨位|佗位|找無|無彩|無閒|親像|有影|頭殼|厝|暗暝|半暝|月娘|一世人|即馬|ê|轉來|呷|恁|咧|甲[你妳我伊恁阮]|無法度|嘛是|嘛會|毋通|免驚|免講|知影|猶原|打[拼拚]|拍拚|想欲|塊心肝|燒酒|伊|暝/g;
+  const L = texts.map(x => String(x || '').replace(/[^\u3400-\u9fffê]/g, '')).filter(x => x.length > 1); if (!L.length) return false;
+  const hit = L.filter(l => l.match(S)).length / L.length, kinds = new Set(L.join('|').match(S) || []).size;
+  return (hit >= 0.08 && kinds >= 2) || hit >= 0.2;
+};
+// 切詞：詞數最少的切法優先（詞典＋上面的表）
+JSL.taigi = function (text, words, trad) {
+  const look = w => JSL.TG[w] || (words[w] || '').split('/')[0];
+  const conv = s => { const c = [...s]; let o = ''; for (let i = 0; i < c.length;) { let l = Math.min(4, c.length - i); while (l > 1 && !trad[c.slice(i, i + l).join('')]) l--; const w = c.slice(i, i + l).join(''); o += trad[w] || w; i += l; } return o; };
+  return String(text || '').replace(/[\u3400-\u9fff]+/g, run => {
+    const keep = [...run], c0 = [...conv(run)], c = c0.length === keep.length ? c0 : keep, n = c.length, best = Array(n + 1); best[n] = [0, []];
+    for (let i = n - 1; i >= 0; i--) for (let l = Math.min(6, n - i); l >= 1; l--) {
+      const w = c.slice(i, i + l).join(''), r = look(w) || (l === 1 ? c[i] : ''); if (!r) continue;
+      const cost = best[i + l][0] + 1 - (JSL.TG[w] && l > 1 ? 0.1 : 0); if (!best[i] || cost < best[i][0] - 1e-9) best[i] = [cost, [[w, r], ...best[i + l][1]]];
+    }
+    const out = best[0][1].map(x => x[1]);
+    best[0][1].forEach(([w], k, a) => {           // 看前後文的單字
+      const nx = (a[k + 1] || [''])[0];
+      if (w === '乎' && !nx) out[k] = 'honnh'; if (w === '這' && !nx) out[k] = 'tse'; if (w === '彼' && !nx) out[k] = 'he'; if (w === '過' && !nx) out[k] = 'kuè';
+    });
+    return ' ' + out.join(' ') + ' ';
+  }).replace(/--/g, '-').replace(/(^|\s)-/g, '$1').replace(/[，。、！？；：「」『』（）《》〈〉…]/g, ' ').replace(/\s+/g, ' ').trim();
+};
+// 台羅一個音節一拍（字母帶調號，不能照英文字母算）：回傳每個字元的拍數
+JSL.sylBeats = text => String(text || '').split(/([\s-]+)/).flatMap(p => { const c = [...p]; return c.map(() => /^[\s-]*$/.test(p) ? 0 : 1 / c.length); });
 // 歌詞語言：有假名→日文；韓文字→韓文；只有漢字→中文；英文字母→英文（其他拉丁語系之後再細分）
 JSL.detectLang = function (texts) {
   const t = texts.join('\n');
@@ -782,7 +834,7 @@ JSL.detectLang = function (texts) {
   const kana = c(/[\u3041-\u3096\u30A1-\u30FA]/g), hangul = c(/[\uAC00-\uD7AF]/g), han = c(/[\u4E00-\u9FFF]/g), latin = c(/[A-Za-z]/g);
   if (kana >= 5 && kana >= hangul) return 'ja';
   if (hangul >= 5) return 'ko';
-  if (han >= 5 && han * 3 >= latin) return 'zh';
+  if (han >= 5 && han * 3 >= latin) return JSL.isTaigi(texts) ? 'nan' : 'zh';
   if (latin > 0) return JSL.latinLang(t);
   return 'ja';
 };
@@ -1463,7 +1515,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   // 頁首的歌名封面、背景的色光
   function paintSong() {
     document.body.classList.toggle('hasSong', !!song); if (!song) return;
-    document.body.dataset.lang = songLang();
+    document.body.dataset.lang = songLang(); document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === songLang()));
     const u = /^(https:|data:image\/)/.test(song.art || '') ? song.art : '';
     $('nowArt').innerHTML = u ? `<img alt="" src="${JSL.esc(bigArt(u, 120))}">` : '♪'; const im = $('nowArt').querySelector('img'); if (im) im.onerror = () => { $('nowArt').textContent = '♪'; };
     $('bgArt').classList.toggle('on', !!u); if (u) $('bgArt').style.backgroundImage = `url("${bigArt(u, 200).replace(/["\\\n]/g, '')}")`;
@@ -1675,6 +1727,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   async function computeLine(i, s0 = song, out = derived) {
     const ln = s0.lines[i];
     const d = { okuri: ln.text, romaji: '', kana: ln.text };
+    if (ln.text && songLang() === 'nan' && taigiDict) d.romaji = JSL.taigi(ln.text, taigiDict[0], taigiDict[1]);
     if (!ln.text || songLang() !== 'ja') { out[i] = d; return; }
     try {
       if (kuro) {
@@ -1699,6 +1752,14 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     } catch (e) { console.warn('轉換失敗', ln.text, e); }
     out[i] = d;
   }
+  // 台語詞典：唱台語歌時才下載（約 0.5 MB）
+  let taigiDict = null;
+  async function prepTaigi() {
+    const s0 = song; if (songLang() !== 'nan') return;
+    try { if (!taigiDict) { const get = async f => { const x = await fetch(libUrl('taibun', '1.1.3', 'taibun/data/' + f)); if (!x.ok) throw new Error('HTTP ' + x.status); return x.json(); }; taigiDict = await Promise.all([get('words.json'), get('traditional.json')]); } }
+    catch (e) { console.warn('台語詞典載入失敗', e); toast('台羅拼音沒有載入成功，歌詞還是可以照唱。'); return; }
+    if (song === s0) await computeAll();
+  }
   async function computeAll() {
     const s0 = song, out = song.lines.map((l, i) => derived[i] || { okuri: l.text, romaji: '', kana: l.text }), run = computeAll.run = {};
     for (let i = 0; i < s0.lines.length; i++) { await computeLine(i, s0, out); if (song !== s0 || computeAll.run !== run) return; }
@@ -1718,6 +1779,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
         lines: parsed.map((p, k) => ({ t: extra.times && extra.times.length === parsed.length ? extra.times[k] : p.t, text: p.text, okuri: '', trans: '', transOk: false })),
         stage: 2, stageLog: [], offset: 0, drills: [], lang: JSL.detectLang(parsed.map(x => x.text)) }, extra || {});
       delete song.times;
+      if (existing && existing.langSet && song.lang !== 'ja') { song.lang = existing.lang; song.langSet = true; }      // 換一版歌詞，自己選過的語言照舊
       if (existing && !(opts && opts.silent)) toast('這首歌的舊資料已被新的歌詞取代（舊資料可先用匯出備份保存）。');
     }
     afterSongLoaded();
@@ -1725,6 +1787,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   async function afterSongLoaded() {
     const s0 = song; stopTranslate(); P.want = null; $('transStatus').textContent = ''; $('transGo').style.display = 'none'; $('singLive').textContent = '';
     if (sing) stopSing(true);
+    if (song.lang === 'zh' && !song.langSet && JSL.isTaigi(song.lines.map(l => l.text))) song.lang = 'nan';      // 以前存的台語歌
     curIdx = -1; loopIdx = -1; ab = { a: null, b: null }; updateABBtn(); setLoop(false);
     setView('sing'); paintSong(); pageMin = 0;
     $('songTitle').textContent = song.title + (song.artist ? ' — ' + song.artist : '') + ``;
@@ -1746,7 +1809,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     if (isPhone || !SR) Cloud.check();
     if (!$('earMsg')) Ear.ui();          // 選了歌才顯示辨識包按鈕（下載中不打斷進度）
     remember();
-    loadWords();
+    loadWords(); prepTaigi();
     if (kuro) await computeAll();
   }
 
@@ -2274,7 +2337,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     updateMvUi('自動找伴唱中…');
     try {
       if (!MUSIC_API) throw Object.assign(new Error('自動找伴唱還沒啟用'), { code: 'off' });
-      const d = await musicApi(songQuery(s0, { kind: 'inst', lang: songLang() }));
+      const d = await musicApi(songQuery(s0, { kind: 'inst', lang: apiLang() }));
       if (d.kind !== 'inst') throw Object.assign(new Error('後端還沒更新'), { code: 'old' });
       Object.assign(v, { id: d.videoId, title: d.title, channel: d.channel, src: 'api', at: Date.now(), algo: JSL.ALGO, alts: d.alts || [], bad: [] }); if (v.offset === undefined && Math.abs((d.duration || 0) - (s0.duration || -99)) <= 2) v.offset = s0.offset || 0;   // 長度一樣，多半是同一個編曲
       s0.inst = v; store.set('jsl.song.' + s0.key, s0); if (song !== s0 || !instOn()) return;
@@ -2302,7 +2365,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       const inst = instOn(), v = inst ? (s0.inst = s0.inst || {}) : s0, F = inst ? { id: 'id', t: 'title', alts: 'alts', bad: 'bad' } : { id: 'youtubeId', t: 'youtubeTitle', alts: 'youtubeAlts', bad: 'youtubeBad' };
       let alts = (v[F.alts] || []).slice(); const bad = v[F.bad] = v[F.bad] || [], cur = v[F.id];
       if (auto && cur && !bad.includes(cur)) bad.push(cur);
-      if (!alts.length && MUSIC_API && !v.asked) { v.asked = Date.now(); updateMvUi('找其他版本中…'); try { const d = await musicApi(songQuery(s0, Object.assign({ more: 1 }, inst ? { kind: 'inst', lang: songLang() } : {}))); alts = (d.alts || []).slice(); if (d.videoId && d.videoId !== cur) alts.unshift({ videoId: d.videoId, title: d.title }); } catch (e) {} if (song !== s0) return false; }
+      if (!alts.length && MUSIC_API && !v.asked) { v.asked = Date.now(); updateMvUi('找其他版本中…'); try { const d = await musicApi(songQuery(s0, Object.assign({ more: 1 }, inst ? { kind: 'inst', lang: apiLang() } : {}))); alts = (d.alts || []).slice(); if (d.videoId && d.videoId !== cur) alts.unshift({ videoId: d.videoId, title: d.title }); } catch (e) {} if (song !== s0) return false; }
       // 原唱：跳過現場、翻唱、廣播、訪談等不是原曲的影片；自動換時，標題還要看得到歌名
       const tn = JSL.normName(JSL.baseTrack(s0.title)), usable = x => inst || (!JSL.isAltVersion(x.title, s0.title + ' ' + s0.artist) && (!auto || (x.title && (!tn || JSL.hasWord(x.title, tn)))));
       const swapKey = s0.key + (inst ? '|inst' : ''); if (!auto) autoSwaps.delete(swapKey); if (auto) { const n = (autoSwaps.get(swapKey) || 0) + 1; autoSwaps.set(swapKey, n); if (n > 2) { updateMvUi('連續幾部影片都播不出來，可能是這台裝置或網路擋了 YouTube 嵌入播放。可以按「換一個版本」，或把想用的影片連結貼到下面。'); needManual(true); return false; } }
@@ -2346,7 +2409,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     return String(d.responseData.translatedText || '').trim();
   }
   // 中文歌不用翻譯
-  const untranslated = s0 => (s0.lang || JSL.detectLang(s0.lines.map(l => l.text))) === 'zh' ? [] : s0.lines.map((l, i) => i).filter(i => s0.lines[i].text && !s0.lines[i].trans);
+  const untranslated = s0 => /^(zh|nan)$/.test(s0.lang || JSL.detectLang(s0.lines.map(l => l.text))) ? [] : s0.lines.map((l, i) => i).filter(i => s0.lines[i].text && !s0.lines[i].trans);
   async function translateSong(opts) {
     if (!song || (transJob && transJob.song === song)) return;
     const s0 = song, todo = untranslated(s0);
@@ -2402,6 +2465,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
 
   // ---------- 聲音判斷（瀏覽器語音辨識） ----------
   const SR = self.SpeechRecognition || self.webkitSpeechRecognition;
+  const apiLang = () => songLang() === 'nan' ? 'zh' : songLang();      // 找伴唱時，台語和國語用同一套關鍵字
   const SR_LANG = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', zh: 'zh-TW', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pt: 'pt-BR' };
   let srActive = null;
   // 聽一句。中間可以停頓換氣：唸的長度夠了，安靜 0.9 秒就結束；還沒唸完最多等 3 秒。
@@ -2447,6 +2511,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   }
   // 唸一句並比對；回傳分數（0～100），失敗回傳 null
   async function checkSpeech(i, box, btn) {
+    if (songLang() === 'nan') { toast('目前沒有可靠的台語辨識，這首歌不能判斷唸得對不對。'); return; }
     if (!song || !song.lines[i] || !song.lines[i].text) return null;
     if (srActive) { srActive.stop(); return null; }
     const expectedRaw = songLang() === 'ja' ? ((derived[i] || {}).kana || song.lines[i].text) : song.lines[i].text;
@@ -2527,7 +2592,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   async function startSing() {
     if (!song) { toast('請先選一首歌。'); return; }
     if (!P.ready()) { toast('音樂還沒載入好，請等一下再按。'); return; }
-    const mode = $('singMode').value;
+    const nan = songLang() === 'nan', mode = nan ? (canRec ? 'rec' : '') : $('singMode').value;      // 台語沒有可靠的辨識：只錄音，不給不準的分數
     if (!mode) { toast('這個瀏覽器不支援麥克風功能，請用 Chrome。'); return; }
     if (mode !== 'rec' && Cloud.need() && await Cloud.check() && !Cloud.agreed()) { if (sing) return; if (await Cloud.ask() === 1 && store.get('jsl.singMode', '') === '') $('singMode').value = 'both'; startSing(); return; }
     const cloud = mode !== 'rec' && Cloud.need() && Cloud.ready();
@@ -2563,7 +2628,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     if (me.live) hearLoop(me);
     P.play();
     $('singBtn').textContent = '⏹ 結束，看成績'; $('singBtn').classList.add('rec'); $('singMode').disabled = true;
-    live((cloud ? '🔴 錄音中，唱完再判斷成績。' : '跟著唱就好，唱錯不會停。') + '建議戴耳機，才不會把原唱也收進去。');
+    live((nan ? '🔴 錄音中，台語歌不打分數，唱完可以聽錄音。' : cloud ? '🔴 錄音中，唱完再判斷成績。' : '跟著唱就好，唱錯不會停。') + '建議戴耳機，才不會把原唱也收進去。');
     me.timer = setInterval(() => singTick(me), 200);
   }
   // 手機常常只讓一個功能收得到音，而且不會報錯。這裡實際檢查，收不到就停掉錄音，把麥克風讓給判斷（成績優先）
@@ -2724,7 +2789,8 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       const b = $('earBar'); if (!b) return;
       if (!('caches' in self) || !self.WebAssembly) { b.innerHTML = ''; return; }
       if (msg) { if (!$('earMsg')) { b.innerHTML = '<span id="earMsg"></span> <button id="earStop" style="padding:4px 10px">取消</button>'; $('earStop').onclick = () => this.stopDl.abort(); } $('earMsg').textContent = '📥 ' + msg; return; }
-      if (this.has.sv && this.has.wh) b.innerHTML = '✅ 裝置辨識包已就緒：唱完在這台裝置上辨識，不花額度、錄音不外傳 <button id="earDel">刪除（417 MB）</button>';
+      if (song && songLang() === 'nan') b.innerHTML = '🎤 台語歌：按「開始跟唱」會錄音，不打分數';
+      else if (this.has.sv && this.has.wh) b.innerHTML = '✅ 裝置辨識包已就緒：唱完在這台裝置上辨識，不花額度、錄音不外傳 <button id="earDel">刪除（417 MB）</button>';
       else if (this.has.sv) b.innerHTML = '✅ 裝置辨識包（基本） <button id="earAll" style="padding:4px 10px">加裝互相確認（161 MB，更準）</button> <button id="earDel" style="padding:4px 10px">刪除</button>';
       else if (song && Cloud.on && Cloud.need() && Cloud.agreed() >= 0) {
         b.innerHTML = Cloud.agreed() === 1 ? '☁️ 唱完用雲端判斷成績，錄音判斷完不保存 <button id="clOff">不要用雲端</button><br>想完全在手機上判斷：<button id="earLite">下載基本版辨識包（256 MB）</button>' : '☁️ 不用下載也有成績：按「開始跟唱」，唱完用雲端判斷<br>想完全在手機上判斷：<button id="earLite">下載基本版辨識包（256 MB）</button>';
@@ -2981,8 +3047,8 @@ onmessage = async e => { const d = e.data; try {
       (soft.length || blurry.length) && ['📶 辨識不穩或對不上的句子（不扣分）', soft.map(row).join('') + blurry.map(l => `<div class="pl"><div class="jp un">${JSL.esc(l.text)}</div><div class="muted"><b class="tg un">${l.heard ? '對不上' : '辨識不穩'}</b>${l.heard ? '聽到的是「' + JSL.esc(l.heard) + '」，和歌詞差很多' : '整句沒聽清楚'}</div></div>`).join('')],
     ].filter(Boolean).map(x => `<div class="sec"><div class="h">${x[0]}</div>${x[1]}</div>`).join('');
     openPrac(id, `${e.title}　${new Date(e.ts).toLocaleDateString('zh-TW')}`, (scores ? `<div class="scs">${scores}</div>` : '')
-      + `<div class="muted" style="text-align:center">${e.score === null ? (e.mode === 'rec' ? '這次只有錄音，沒有判斷對錯，所以沒有成績。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚或對不上` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　（這次比較像用唸的）' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
-      + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}${e.rec && e.score === null && (Ear.has.sv || Cloud.ready()) ? '<button id="goJudge" class="primary big">🔍 判斷這段錄音</button>' : ''}${e.mode === 'rec' && e.score === null && !Ear.has.sv && (SR || Cloud.ready()) ? '<button id="goScore" class="primary big">改成有成績的模式</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
+      + `<div class="muted" style="text-align:center">${e.score === null ? (e.lang === 'nan' ? '台語歌只錄音，不打分數：目前沒有可靠的台語辨識，打了也不準。' : e.mode === 'rec' ? '這次只有錄音，沒有判斷對錯，所以沒有成績。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚或對不上` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　（這次比較像用唸的）' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
+      + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}${e.rec && e.score === null && e.lang !== 'nan' && (Ear.has.sv || Cloud.ready()) ? '<button id="goJudge" class="primary big">🔍 判斷這段錄音</button>' : ''}${e.mode === 'rec' && e.score === null && e.lang !== 'nan' && !Ear.has.sv && (SR || Cloud.ready()) ? '<button id="goScore" class="primary big">改成有成績的模式</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
       <div class="muted" style="text-align:center">已存到「練習紀錄」，想練的時候再點進去。</div>${secs}`);
     if ($('goLearn')) $('goLearn').onclick = () => learn(id, 0);
     if ($('goTape')) $('goTape').onclick = () => Tape.open(id);
@@ -3257,7 +3323,9 @@ onmessage = async e => { const d = e.data; try {
     for (const t of ns) {
       const ruby = t.parentElement.closest('ruby');
       if (ruby) { const rt = ruby.querySelector('rt'); t.replaceWith(rt.contains(t) ? mk(t.data, 0, 'u rtu') : mk(t.data, JSL.beats(rt.textContent) || 1)); continue; }
-      const b = JSL.charBeats(t.data), f = document.createDocumentFragment();
+      const f = document.createDocumentFragment();
+      if (songLang() === 'nan' && el.classList.contains('romaji')) { for (const x of t.data.split(/([\s-]+)/)) if (x) f.appendChild(/^[\s-]+$/.test(x) ? document.createTextNode(x) : mk(x, 1)); t.replaceWith(f); continue; }
+      const b = JSL.charBeats(t.data);
       [...t.data].forEach((c, k) => f.appendChild(/\s/.test(c) ? document.createTextNode(c) : mk(c, b[k])));
       t.replaceWith(f);
     }
@@ -3713,6 +3781,7 @@ onmessage = async e => { const d = e.data; try {
   $('mvSeg').onclick = e => { const b = e.target.closest('[data-mv]'); if (b) { UI.mv = b.dataset.mv === '1'; applyUi(true); } };
   $('pageSeg').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { UI.page = +b.dataset.n; applyUi(true); } };
   $('sungSw').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { UI.sung = b.dataset.c; applyUi(true); } };
+  $('langSeg').onclick = async e => { const b = e.target.closest('[data-l]'); if (!b || !song || b.dataset.l === songLang()) return; song.lang = b.dataset.l; song.langSet = true; saveSong(); paintSong(); Ear.ui(); derived = song.lines.map(l => ({ okuri: l.text, romaji: '', kana: l.text })); renderList(); renderStage(true); await prepTaigi(); };
   $('fSize').oninput = () => { UI.fs = +$('fSize').value; applyUi(true); };
   $('tFill').onclick = () => { UI.fill = !UI.fill; applyUi(true); if (UI.fill && song) loadWords(); };
   $('setBtn').onclick = () => { const on = $('sheet').hidden; $('sheet').hidden = !on; $('setBtn').classList.toggle('on', on); $('setBtn').setAttribute('aria-expanded', on); };
@@ -3876,7 +3945,7 @@ onmessage = async e => { const d = e.data; try {
       else pickSong({ trackName: params.get('t'), artistName: params.get('a') || '', trackTimeMillis: 0 });
     })();
   } else if (params.get('v')) { $('ytUrl').value = 'https://www.youtube.com/watch?v=' + params.get('v'); openVideo(parseYouTubeId(params.get('v'))); }
-  window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, store, songLang, setVer, nextVideo, vidOf, offNow, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
+  window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, prepTaigi, store, songLang, setVer, nextVideo, vidOf, offNow, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
 })();
 </script>
 </body>
