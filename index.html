@@ -1743,6 +1743,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     if (song !== s0) return;                     // 載入期間又換了一首
     updateTransUi();
     autoTranslate();
+    if (isPhone || !SR) Cloud.check();
     if (!$('earMsg')) Ear.ui();          // 選了歌才顯示辨識包按鈕（下載中不打斷進度）
     remember();
     loadWords();
@@ -2528,13 +2529,15 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     if (!P.ready()) { toast('音樂還沒載入好，請等一下再按。'); return; }
     const mode = $('singMode').value;
     if (!mode) { toast('這個瀏覽器不支援麥克風功能，請用 Chrome。'); return; }
-    if (mode !== 'rec' && !SR && !Ear.ready()) { toast('這個瀏覽器沒有內建語音辨識，請先下載「裝置辨識包」。'); return; }
+    if (mode !== 'rec' && Cloud.need() && await Cloud.check() && !Cloud.agreed()) { if (sing) return; if (await Cloud.ask() === 1 && store.get('jsl.singMode', '') === '') $('singMode').value = 'both'; startSing(); return; }
+    const cloud = mode !== 'rec' && Cloud.need() && Cloud.ready();
+    if (mode !== 'rec' && !SR && !Ear.ready() && !cloud) { toast('這個瀏覽器沒有內建語音辨識，請先下載「裝置辨識包」。'); return; }
     if (mode !== 'rec' && songLang() === 'ja' && !kuro) { toast('讀音引擎還在載入，等上方顯示「已就緒」再開始。'); return; }
     closePrac(); setLoop(false); ab = { a: null, b: null }; updateABBtn(); segEnd = null;
-    const me = sing = { mode, key: song.key, chunks: [], gaps: [], takes: [], marks: [], pitch: [], zero: 0, voice: 0, judge: mode !== 'rec', on: true, stream: null, last: null, err: 0, parts: [] };
+    const me = sing = { mode, cloud, key: song.key, chunks: [], gaps: [], takes: [], marks: [], pitch: [], zero: 0, voice: 0, judge: mode !== 'rec', on: true, stream: null, last: null, err: 0, parts: [] };
     $('singBtn').disabled = true; live('正在開啟麥克風…');
     try {
-      if (mode !== 'judge' || ((!isPhone || Ear.ready()) && canRec)) {
+      if (mode !== 'judge' || ((!isPhone || Ear.ready() || cloud) && canRec)) {
         me.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
       }
     } catch (e) {
@@ -2556,11 +2559,11 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       const c = me.ac = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(); an.fftSize = 4096; c.createMediaStreamSource(me.stream).connect(an); c.resume().catch(() => {});
       const buf = new Float32Array(4096); me.ptimer = setInterval(() => { if (!me.on || P.paused() || c.state !== 'running') return; an.getFloatTimeDomainData(buf); const x = JSL.pitchOf(buf, c.sampleRate); x.t = P.time() - 0.045; me.pitch.push(x); hearCheck(me, x); }, isPhone ? 50 : 200);
     } catch (e) { console.warn(e); }
-    me.live = me.judge && !!SR && !(isPhone && Ear.ready());      // 手機有辨識包時只錄音，唱完再判斷，不搶麥克風
+    me.live = me.judge && !!SR && !cloud && !(isPhone && Ear.ready());      // 手機有辨識包時只錄音，唱完再判斷，不搶麥克風
     if (me.live) hearLoop(me);
     P.play();
     $('singBtn').textContent = '⏹ 結束，看成績'; $('singBtn').classList.add('rec'); $('singMode').disabled = true;
-    live('跟著唱就好，唱錯不會停。建議戴耳機，才不會把原唱也收進去。');
+    live((cloud ? '🔴 錄音中，唱完再判斷成績。' : '跟著唱就好，唱錯不會停。') + '建議戴耳機，才不會把原唱也收進去。');
     me.timer = setInterval(() => singTick(me), 200);
   }
   // 手機常常只讓一個功能收得到音，而且不會報錯。這裡實際檢查，收不到就停掉錄音，把麥克風讓給判斷（成績優先）
@@ -2649,11 +2652,11 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     if (cancel || !song || song.key !== me.key) { live(''); return; }
     let e;
     try { e = await makeReport(me, blob); } catch (x) { console.error(x); live('整理成績時出錯：' + x.message); return; }
-    if (me.mode !== 'judge' && blob && blob.size > 1000 && me.marks.length) {
+    if ((me.mode !== 'judge' || me.keep) && blob && blob.size > 1000 && me.marks.length) {
       try { await recDb('put', { id: e.id, blob, dur: me.dur, marks: me.marks, ts: e.ts, title: e.title }); e.rec = me.dur; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
       catch (x) { toast('錄音存不進去（空間可能不夠）：' + (x.message || x.name)); }
     }
-    live(me.judgeErr ? '⚠ 這次沒辦法判斷：' + me.judgeErr : me.note ? '⚠ ' + me.note : '');
+    live(me.judgeErr ? '⚠ 這次沒辦法判斷：' + me.judgeErr + (e.rec ? '。錄音有留著，之後可以從「練習紀錄」點進去，按「判斷這段錄音」。' : '') : me.note ? '⚠ ' + me.note : '');
     if (!e.sung && !e.rec && !e.voiced) { live(me.judgeErr ? '⚠ 沒辦法判斷：' + me.judgeErr : '⚠ 這次沒有成績，因為語音辨識什麼都沒聽到' + (me.srErr ? '（代碼 ' + me.srErr + '）' : '') + '。請靠近麥克風、把音樂關小聲或戴耳機，再唱一次。' + (isPhone && !Ear.ready() ? '如果還是一樣，可以下載下面的「基本版」辨識包：唱的時候只錄音，唱完才在手機上判斷，不會互搶麥克風。' : '也請檢查麥克風權限。')); toast('這次沒有聽到你的聲音，沒有成績。原因和做法寫在播放鍵下面。'); return; }
     store.set('jsl.prac', [e, ...listOf('prac')].slice(0, PRAC_MAX));
     if (tab === 'prac') renderPrac();
@@ -2723,12 +2726,58 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       if (msg) { if (!$('earMsg')) { b.innerHTML = '<span id="earMsg"></span> <button id="earStop" style="padding:4px 10px">取消</button>'; $('earStop').onclick = () => this.stopDl.abort(); } $('earMsg').textContent = '📥 ' + msg; return; }
       if (this.has.sv && this.has.wh) b.innerHTML = '✅ 裝置辨識包已就緒：唱完在這台裝置上辨識，不花額度、錄音不外傳 <button id="earDel">刪除（417 MB）</button>';
       else if (this.has.sv) b.innerHTML = '✅ 裝置辨識包（基本） <button id="earAll" style="padding:4px 10px">加裝互相確認（161 MB，更準）</button> <button id="earDel" style="padding:4px 10px">刪除</button>';
+      else if (song && Cloud.on && Cloud.need() && Cloud.agreed() >= 0) {
+        b.innerHTML = Cloud.agreed() === 1 ? '☁️ 唱完用雲端判斷成績，錄音判斷完不保存 <button id="clOff">不要用雲端</button><br>想完全在手機上判斷：<button id="earLite">下載基本版辨識包（256 MB）</button>' : '☁️ 不用下載也有成績：按「開始跟唱」，唱完用雲端判斷<br>想完全在手機上判斷：<button id="earLite">下載基本版辨識包（256 MB）</button>';
+        if ($('clOff')) $('clOff').onclick = () => { store.set('jsl.cloudOk', -1); this.ui(); toast('已停用雲端判斷，錄音不會傳出去。'); };
+      }
       else if (!song) b.innerHTML = '';      // 還沒選歌：先不顯示下載按鈕
-      else b.innerHTML = `<button id="earAll" style="padding:4px 10px">📥 下載裝置辨識包（417 MB）</button> <button id="earLite" style="padding:4px 10px">只要基本版（256 MB）</button><br>${isPhone ? '裝了之後，手機就能同時判斷和錄音' : '裝了之後，唱歌判斷更準'}；支援中、英、日、韓文歌，建議用 Wi-Fi，只要下載一次`;
+      else b.innerHTML = `<button id="earAll" style="padding:4px 10px">📥 下載裝置辨識包（417 MB）</button> <button id="earLite" style="padding:4px 10px">只要基本版（256 MB）</button><br>${isPhone ? '裝了之後，手機就能同時判斷和錄音' : '裝了之後，唱歌判斷更準'}；支援中、英、日、韓文歌，建議用 Wi-Fi，只要下載一次${Cloud.on && Cloud.need() ? '<br><button id="clOn">不想下載：改用雲端判斷</button>' : ''}`;
+      if ($('clOn')) $('clOn').onclick = () => Cloud.ask();
       if ($('earAll')) $('earAll').onclick = () => this.download(['run', 'sv', 'wh']); if ($('earLite')) $('earLite').onclick = () => this.download(['run', 'sv']);
       if ($('earDel')) $('earDel').onclick = e => { const d = e.target; if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = '再按一次確定刪除'; setTimeout(() => { if (d.isConnected) this.ui(); }, 3000); return; } this.remove(); };
     },
   };
+  // ---------- 雲端判斷：手機沒裝辨識包時，唱的時候只錄音，唱完把歌聲分段傳給自己的後端（Cloudflare Workers AI） ----------
+  // 瀏覽器內建的語音辨識在手機上一放音樂就常常收不到聲音，所以手機不靠它
+  const Cloud = {
+    on: null, busy: null,
+    async check() {
+      if (!MUSIC_API || !canRec) return this.on = false; if (this.on !== null) return this.on;
+      this.busy = this.busy || musicApi('/health').then(d => { this.on = !!d.hear; }).catch(() => {}).then(() => { this.busy = null; });
+      await this.busy; if (this.on && isPhone && this.agreed() === 1 && store.get('jsl.singMode', '') === '') $('singMode').value = 'both';
+      Ear.ui(); return !!this.on;
+    },
+    agreed: () => store.get('jsl.cloudOk', 0),            // 0 還沒問、1 同意、-1 不要
+    need: () => !Ear.ready() && (isPhone || !SR) && !!Ear.LANGS[songLang()],
+    ready() { return this.on === true && this.agreed() === 1; },
+    // 第一次用：說清楚錄音會傳到哪裡，同意才用
+    ask() {
+      return new Promise(res => {
+        $('modalBox').innerHTML = `<h2 style="margin:0 0 10px;font-weight:400;font-size:20px">要用雲端判斷成績嗎？</h2>
+          <p style="margin:0 0 10px">手機一邊放音樂一邊聽你唱，常常會聽不到。改成先錄音，唱完再判斷，就會有成績。</p>
+          <p class="muted" style="margin:0 0 16px">唱完會把這次的歌聲傳到這個網站的 Cloudflare 後端判斷，判斷完不保存。每天的免費額度大家共用，用完就要等隔天。</p>
+          <div class="row"><button id="clYes" class="primary big">同意，開始唱</button><button id="clNo" class="big">不要，用手機內建的</button></div>`;
+        const done = v => { store.set('jsl.cloudOk', v); closeModal(); Ear.ui(); res(v); };
+        $('clYes').onclick = () => done(1); $('clNo').onclick = () => done(-1); $('modal').classList.add('show');
+      });
+    },
+    // 16 kHz 單聲道 WAV → base64
+    pack(x) {
+      const b = new DataView(new ArrayBuffer(44 + x.length * 2)), w = (i, t) => [...t].forEach((c, k) => b.setUint8(i + k, c.charCodeAt(0)));
+      w(0, 'RIFF'); b.setUint32(4, 36 + x.length * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, x.length * 2, true);
+      for (let i = 0; i < x.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+      return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => rej(f.error); f.readAsDataURL(new Blob([b.buffer])); });
+    },
+    async open() {
+      const t = (await musicApi('/hear/new', { method: 'POST' })).token, lang = songLang();
+      return { close() {}, hear: async x => {
+        const body = await this.pack(x);
+        for (let k = 0; ; k++) try { return (await musicApi(`/hear?t=${t}&lang=${lang}`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body })).text || ''; }
+        catch (e) { if (k >= 3 || !['rate', 'ai_error'].includes(e.code)) throw e; await sleep(e.code === 'rate' ? 9000 : 1500); }      // 太頻繁就等一下再送
+      } };
+    },
+  };
+  const CLOUD_WHY = e => e.code === 'ai_quota' ? '免費判斷額度用完了，台灣時間早上 8 點恢復' : e.code === 'no_ai' ? '後端還沒開啟雲端判斷' : '雲端判斷連不上（' + (e.message || e.name) + '）';
   // 把句子分成 8～14 秒一段：太短模型沒有上下文，會聽錯
   function earWindows(lines, max) {
     const out = []; let g = [];
@@ -2741,22 +2790,25 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     const oc = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000), n = oc.createBufferSource(); n.buffer = buf; n.connect(oc.destination); n.start(); const pcm = (await oc.startRendering()).getChannelData(0);
     const votes = new Map(lines.map(l => [l.i, []])); let eng = null, used = false; me.skip = false;
     if (me.live) for (const [i, l] of best) if (votes.has(i) && l.words) votes.get(i).push({ e: 'go', r: l.words });
-    const doubt = l => { const v = votes.get(l.i); return !v.length || l.words.some((w, q) => w.k && !v.some(x => x.r[q].ok)); };
+    const cloud = !Ear.ready(), doubt = l => { const v = votes.get(l.i); return !v.length || l.words.some((w, q) => w.k && !v.some(x => x.r[q].ok)); };
     const pass = async (e, ws, name) => {
-      for (let q = 0; q < ws.length && !me.skip; q++) {
-        const g = ws[q], r0 = JSL.songToRec(me.marks, g[0].t0 - 0.4), r1 = JSL.songToRec(me.marks, g[g.length - 1].t1 + 0.7); if (r0 === null || r1 === null || r1 - r0 < 0.6 || r1 - r0 > 29) continue;
-        $('singLive').innerHTML = `📱 在這台裝置上辨識（${name}）… ${Math.round(q / ws.length * 100)}% <button id="singSkip" style="padding:4px 10px">略過</button>`; $('singSkip').onclick = () => { me.skip = true; };
+      let at = 0, done = 0, bad = null;
+      const lane = async () => { while (at < ws.length && !me.skip && !bad) {
+        const g = ws[at++], r0 = JSL.songToRec(me.marks, g[0].t0 - 0.4), r1 = JSL.songToRec(me.marks, g[g.length - 1].t1 + 0.7); if (r0 === null || r1 === null || r1 - r0 < 0.6 || r1 - r0 > 29) { done++; continue; }
+        $('singLive').innerHTML = `${cloud ? '☁️ 雲端判斷中' : '📱 在這台裝置上辨識'}（${name}）… ${Math.round(done / ws.length * 100)}% <button id="singSkip" style="padding:4px 10px">略過</button>`; $('singSkip').onclick = () => { me.skip = true; };
         const text = await eng.hear(pcm.subarray(Math.round(r0 * 16000), Math.round(r1 * 16000))); used = true;
         const toks = await heardToks(text), r = JSL.judgeSong(g, toks.length ? [{ a: g[0].t0, b: g[g.length - 1].t1, toks }] : [], { lead: 99, lag: 99, same });
-        for (const l of r.lines) votes.get(l.i).push({ e, r: l.words });
-      }
+        for (const l of r.lines) votes.get(l.i).push({ e, r: l.words }); done++;
+      } };
+      await Promise.all(Array.from({ length: cloud ? 3 : 1 }, () => lane().catch(e => { bad = bad || e; })));      // 雲端可以同時送三段。有一段失敗就停，已經判斷好的照算
+      if (bad) throw bad;
     };
     try {
-      live('📱 準備辨識…'); eng = await Ear.open('sv'); await pass('sv', earWindows(lines, 13), '第 1 次');
+      live(cloud ? '☁️ 準備雲端判斷…' : '📱 準備辨識…'); eng = await (cloud ? Cloud : Ear).open('sv'); await pass('sv', earWindows(lines, cloud ? 20 : 13), '第 1 次');      // 雲端的模型大、照長度算額度：切長一點，段數少一半
       // 沒聽清楚的，換一種切法再聽一次
-      const again = lines.filter((l, q) => doubt(l) || (lines[q + 1] && doubt(lines[q + 1]))); if (again.length && !me.skip) await pass('sv', earWindows(again, 7), '第 2 次'); eng.close(); eng = null;
-      if (Ear.has.wh && !me.skip) { const ws = earWindows(lines, 13).filter(g => g.some(doubt)); if (ws.length) { live('📱 準備互相確認…'); eng = await Ear.open('wh'); await pass('wh', ws, '互相確認'); } }
-    } catch (e) { console.warn('裝置辨識失敗', e); me.note = '裝置辨識中途停止：' + e.message; }
+      const again = lines.filter((l, q) => doubt(l) || (lines[q + 1] && doubt(lines[q + 1]))); if (again.length && !me.skip) await pass('sv', earWindows(again, 7).slice(0, cloud ? 24 : 99), '第 2 次'); eng.close(); eng = null;
+      if (!cloud && Ear.has.wh && !me.skip) { const ws = earWindows(lines, 13).filter(g => g.some(doubt)); if (ws.length) { live('📱 準備互相確認…'); eng = await Ear.open('wh'); await pass('wh', ws, '互相確認'); } }
+    } catch (e) { console.warn('辨識失敗', e); if (cloud) { me.cloudErr = CLOUD_WHY(e); me.note = me.cloudErr + '，後面的句子沒有判斷'; } else me.note = '裝置辨識中途停止：' + e.message; }
     if (eng) eng.close(); live('整理成績中…');
     // 只有日文，同一個引擎聽兩次一致就可信（實測真人歌聲冤枉率 1.6%）；其他語言要兩個引擎都同意。只裝基本版時沒有第二個引擎，就用聽兩次
     for (const l of lines) { const v = votes.get(l.i); if (v.length) best.set(l.i, Object.assign({ i: l.i }, JSL.mergeVotes(v, ja, ja || !Ear.has.wh))); }
@@ -2848,7 +2900,7 @@ onmessage = async e => { const d = e.data; try {
       for (const l of r.lines) if (!best.has(l.i) || l.state !== 'unheard') best.set(l.i, l);     // 重唱的以最後一次為準
     }
     const pit = me.pitch.length > 40 ? JSL.pitchReport(me.pitch, [...all.values()]) : null, pl = i => (pit && pit.lines[i]) || null;
-    if (me.judge && buf && Ear.ready()) { if (await earJudge(me, best, all, pit, buf)) me.judgeErr = ''; } else if (me.judge && buf && !isPhone && me.chunks.length) await secondEar(me, best, all, pit, buf);
+    if (me.judge && buf && (Ear.ready() || me.cloud)) { if (await earJudge(me, best, all, pit, buf)) me.judgeErr = ''; else if (me.cloudErr) { me.judge = false; me.judgeErr = me.cloudErr; me.keep = true; } } else if (me.judge && buf && !isPhone && me.chunks.length) await secondEar(me, best, all, pit, buf);
     const ls = [...best.values()].sort((a, b) => a.i - b.i), info = l => ({ i: l.i, text: song.lines[l.i].text, trans: song.lines[l.i].trans || '' });
     let hits = 0, count = 0, vague = 0, silent = 0; const wrongs = [], blurry = []; let good = 0, sung = 0;
     for (const l of ls) {
@@ -2930,7 +2982,7 @@ onmessage = async e => { const d = e.data; try {
     ].filter(Boolean).map(x => `<div class="sec"><div class="h">${x[0]}</div>${x[1]}</div>`).join('');
     openPrac(id, `${e.title}　${new Date(e.ts).toLocaleDateString('zh-TW')}`, (scores ? `<div class="scs">${scores}</div>` : '')
       + `<div class="muted" style="text-align:center">${e.score === null ? (e.mode === 'rec' ? '這次只有錄音，沒有判斷對錯，所以沒有成績。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚或對不上` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　（這次比較像用唸的）' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
-      + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}${e.rec && e.score === null && Ear.has.sv ? '<button id="goJudge" class="primary big">🔍 判斷這段錄音</button>' : ''}${e.mode === 'rec' && e.score === null && !Ear.has.sv && SR ? '<button id="goScore" class="primary big">改成有成績的模式</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
+      + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}${e.rec && e.score === null && (Ear.has.sv || Cloud.ready()) ? '<button id="goJudge" class="primary big">🔍 判斷這段錄音</button>' : ''}${e.mode === 'rec' && e.score === null && !Ear.has.sv && (SR || Cloud.ready()) ? '<button id="goScore" class="primary big">改成有成績的模式</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
       <div class="muted" style="text-align:center">已存到「練習紀錄」，想練的時候再點進去。</div>${secs}`);
     if ($('goLearn')) $('goLearn').onclick = () => learn(id, 0);
     if ($('goTape')) $('goTape').onclick = () => Tape.open(id);
@@ -3152,11 +3204,11 @@ onmessage = async e => { const d = e.data; try {
   // 之前只錄音的練習，裝了辨識包之後可以補判斷
   async function rejudge(id) {
     const e = pracGet(id), rec = await recDb('get', id).catch(() => null); if (!e || !rec) { toast('找不到這段錄音。'); return; }
-    if (!await ensureSong(e)) return; if (!Ear.ready()) { toast('請先下載「裝置辨識包」。'); return; }
-    const mk = rec.marks, me = { judge: true, mode: e.mode === 'rec' ? 'both' : e.mode, chunks: [], gaps: [], pitch: [], marks: mk, takes: mk.map((m, k) => ({ start: m.s, end: m.s + ((mk[k + 1] ? mk[k + 1].r : rec.dur) - m.r) * m.v })) };
+    if (!await ensureSong(e)) return; if (!Ear.ready() && !(await Cloud.check() && Cloud.ready())) { toast('請先下載「裝置辨識包」。'); return; }
+    const mk = rec.marks, me = { judge: true, cloud: !Ear.ready(), mode: e.mode === 'rec' ? 'both' : e.mode, chunks: [], gaps: [], pitch: [], marks: mk, takes: mk.map((m, k) => ({ start: m.s, end: m.s + ((mk[k + 1] ? mk[k + 1].r : rec.dur) - m.r) * m.v })) };
     // 很短的跳動合併成同一段
     me.takes = me.takes.reduce((a, t) => { const p = a[a.length - 1]; if (p && Math.abs(t.start - p.end) < 1.5) p.end = Math.max(p.end, t.end); else a.push({ ...t }); return a; }, []);
-    closePrac(); try { const r = await makeReport(me, rec.blob); Object.assign(r, { id: e.id, ts: e.ts, rec: e.rec, art: e.art || r.art }); pracSave(r); live(me.note ? '⚠ ' + me.note : ''); if (tab === 'prac') renderPrac(); showReport(id); } catch (x) { console.error(x); live('判斷時出錯：' + x.message); }
+    closePrac(); try { const r = await makeReport(me, rec.blob); Object.assign(r, { id: e.id, ts: e.ts, rec: e.rec, art: e.art || r.art }); pracSave(r); live(me.judgeErr ? '⚠ 這次沒辦法判斷：' + me.judgeErr : me.note ? '⚠ ' + me.note : ''); if (tab === 'prac') renderPrac(); showReport(id); } catch (x) { console.error(x); live('判斷時出錯：' + x.message); }
   }
 
   // ---------- 顯示 ----------
@@ -3824,7 +3876,7 @@ onmessage = async e => { const d = e.data; try {
       else pickSong({ trackName: params.get('t'), artistName: params.get('a') || '', trackTimeMillis: 0 });
     })();
   } else if (params.get('v')) { $('ytUrl').value = 'https://www.youtube.com/watch?v=' + params.get('v'); openVideo(parseYouTubeId(params.get('v'))); }
-  window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, store, songLang, setVer, nextVideo, vidOf, offNow, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
+  window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, store, songLang, setVer, nextVideo, vidOf, offNow, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
 })();
 </script>
 </body>
