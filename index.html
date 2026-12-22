@@ -1505,11 +1505,21 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     if (!idx.find(x => x.key === song.key)) { idx.push({ key: song.key, title: song.title, artist: song.artist }); store.set('jsl.index', idx); }
     refreshLibrary();
   }
+  // 使用者有沒有在這份資料上改過東西（讀音、歌詞、翻譯、練習進度）
+  function hasEdits(s0) {
+    const raw = JSL.parseLRC(s0.lrcRaw || '').filter(p => !JSL.isCredit(p.text)).map(p => p.text).join('\n');
+    return s0.lines.some(l => l.okuri || l.transOk || l.transSrc === 'paste') || (s0.stageLog || []).length > 0 || (s0.drills || []).length > 0 || raw !== s0.lines.map(l => l.text).join('\n');
+  }
   function refreshLibrary() {
-    const sel = $('library');
-    const idx = store.get('jsl.index', []);
+    const sel = $('library'), as = x => ({ trackName: x.title, artistName: x.artist || '' }), all = store.get('jsl.index', []), old = new Set(), hide = new Set();
+    // 同一首歌有兩份（舊版存法不同）：舊的那份沒改過就不列，改過的標「舊資料」。資料本身不刪
+    all.forEach((x, i) => {
+      if (/^(song|yt):/.test(x.key) || !all.some((y, k) => k !== i && /^song:/.test(y.key) && sameSong(as(x), as(y)))) return;
+      const s0 = store.get('jsl.song.' + x.key, null);
+      if (s0 && (hasEdits(s0) || (song && song.key === x.key))) old.add(x.key); else hide.add(x.key);
+    });
     sel.innerHTML = '<option value="">— 已儲存的歌曲 —</option>' +
-      idx.map(x => `<option value="${JSL.esc(x.key)}">${JSL.esc(x.title)}${x.artist ? ' — ' + JSL.esc(x.artist) : ''}</option>`).join('');
+      all.filter(x => !hide.has(x.key)).map(x => `<option value="${JSL.esc(x.key)}">${JSL.esc(x.title)}${x.artist ? ' — ' + JSL.esc(x.artist) : ''}${old.has(x.key) ? '（舊資料）' : ''}</option>`).join('');
     if (song) sel.value = song.key;
   }
 
@@ -2475,7 +2485,9 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const SING_MODES = [canRec && ['both', '判斷對錯＋錄音'], (SR || canRec) && ['judge', '只判斷對錯'], canRec && ['rec', '只錄音']].filter(Boolean);
   $('singMode').innerHTML = SING_MODES.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('');
-  { const m = store.get('jsl.singMode', 'both'); $('singMode').value = SING_MODES.some(x => x[0] === m) ? m : (SING_MODES[0] || [''])[0]; }
+  // 手機沒裝辨識包時，多半不能同時判斷和錄音：預設先給成績。以前自動被改成「只錄音」的，也改回有成績的模式（只改一次，之後照自己選的）
+  if (isPhone && !store.get('jsl.singFix', 0)) { if (store.get('jsl.singMode', '') === 'rec') store.set('jsl.singMode', 'judge'); store.set('jsl.singFix', 1); }
+  { const m = store.get('jsl.singMode', isPhone ? 'judge' : 'both'); $('singMode').value = SING_MODES.some(x => x[0] === m) ? m : (SING_MODES[0] || [''])[0]; }
   $('singMode').onchange = () => store.set('jsl.singMode', $('singMode').value);
   const live = t => { $('singLive').textContent = t; };
   const PRAC_MAX = 60, clock = t => JSL.fmt(Math.max(0, t || 0)).slice(0, 5);
@@ -2551,17 +2563,21 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     live('跟著唱就好，唱錯不會停。建議戴耳機，才不會把原唱也收進去。');
     me.timer = setInterval(() => singTick(me), 200);
   }
-  // 手機常常只讓一個功能收得到音，而且不會報錯。這裡實際檢查，壞掉的那個就關掉，保留能用的。
+  // 手機常常只讓一個功能收得到音，而且不會報錯。這裡實際檢查，收不到就停掉錄音，把麥克風讓給判斷（成績優先）
+  function dropRec(me) {
+    try { me.mr.stop(); } catch (e) {} me.mr = null; me.parts = []; me.marks = []; me.pitch = []; clearInterval(me.ptimer); me.stream.getTracks().forEach(t => t.stop()); me.stream = null;
+    phoneMode('judge'); me.noteAt = performance.now();
+  }
   function hearCheck(me, x) {
     if (!isPhone || !me.live || !me.mr) return;
     if (x.rms < 1e-5) me.zero++; else me.zero = 0;
     if (x.rms > 0.01 && x.clarity > 0.6 && song && curIdx >= 0 && song.lines[curIdx].text) me.voice++;   // 只算有歌詞的時候，前奏不算
     if (me.zero > 100) {                                   // 連續 5 秒完全沒有訊號＝錄音被系統切掉
-      try { me.mr.stop(); } catch (e) {} me.mr = null; me.parts = []; me.marks = []; me.pitch = []; clearInterval(me.ptimer); me.stream.getTracks().forEach(t => t.stop()); me.stream = null;
-      me.note = '這支手機不能同時判斷和錄音，這次已改成只判斷對錯（沒有錄音）。'; phoneMode('judge');
-    } else if (me.voice > 140 && !me.chunks.length) {      // 有聲音的時間滿 7 秒，辨識卻什麼都沒聽到
-      me.judge = false; try { me.sr.abort(); } catch (e) {}
-      me.note = '這支手機不能同時判斷和錄音，這次已改成只錄音（沒有判斷對錯）。'; phoneMode('rec');
+      dropRec(me); me.note = '這支手機不能同時判斷和錄音，這次改成只判斷對錯（沒有錄音）。';
+    } else if (me.voice > 140 && !me.chunks.length) {      // 有聲音的時間滿 7 秒，辨識卻什麼都沒聽到＝麥克風被錄音占住
+      dropRec(me); me.gaps.push([0, P.time() + 1]);        // 前面這段沒在聽，不算沒唱
+      me.note = '這支手機不能同時判斷和錄音，這次改成只判斷對錯。剛才那幾句沒聽到，不會扣分，繼續唱就好。';
+      try { me.sr.abort(); } catch (e) {}                  // 停掉後會自動重新接上
     } else return;
     live('⚠ ' + me.note);
   }
@@ -2583,6 +2599,8 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
         if (!m || m.v !== v || Math.abs(JSL.recToSong(me.marks, r) - t) > 0.12) me.marks.push({ r, s: t, v });
       }
     }
+    // 有歌詞的地方已經過了 12 秒，還是什麼都沒聽到：先提醒，不要唱完才發現沒有成績
+    if (playing && me.live && me.judge && !me.chunks.length && !me.warned && !me.note && curIdx >= 0 && song.lines[curIdx].text) { me.wait = (me.wait || 0) + 0.2; if (me.wait > 12) { me.warned = true; live('⚠ 還沒聽到你的聲音。請靠近麥克風、把音樂關小聲或戴耳機。'); } }
     if (P.duration() > 0 && t >= P.duration() - 0.7) stopSing();
   }
   // 連續收音：瀏覽器每隔一段時間會自己停，停了就馬上接上
@@ -2602,11 +2620,12 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
         if (x.isFinal) { for (const q of [...x].slice(1)) if (q.transcript.trim()) c.seen.add(q.transcript.trim()); c.conf = x[0].confidence || 0; }
         // Android 會把前面的內容重複放進下一段
         if (isPhone && x.isFinal && k > 0) { const q = mine.get(k - 1); if (q && q.text && text.startsWith(q.text)) { c.a = q.a; q.text = ''; } }
-        if (text.trim() && !me.note) live('聽到：' + text.trim().slice(-30));
+        if (text.trim() && !(me.note && performance.now() - me.noteAt < 6000)) live('聽到：' + text.trim().slice(-30));
       }
       for (const [k, c] of mine) if (k >= e.results.length) { c.text = ''; mine.delete(k); }   // 被引擎合併掉的片段
     };
     r.onerror = e => {
+      me.srErr = e.error;
       if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error) || (e.error === 'network' && ++me.err >= 3)) {
         me.judge = false; me.judgeErr = { 'not-allowed': '麥克風權限被拒絕', 'service-not-allowed': '這個瀏覽器不允許語音辨識', 'audio-capture': '麥克風被別的程式占用', network: '語音辨識連不上網路' }[e.error] || e.error;
         live('⚠ 沒辦法判斷：' + me.judgeErr + (me.mr ? '。錄音會繼續。' : ''));
@@ -2635,7 +2654,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       catch (x) { toast('錄音存不進去（空間可能不夠）：' + (x.message || x.name)); }
     }
     live(me.judgeErr ? '⚠ 這次沒辦法判斷：' + me.judgeErr : me.note ? '⚠ ' + me.note : '');
-    if (!e.sung && !e.rec && !e.voiced) { live(me.judgeErr ? '⚠ 沒辦法判斷：' + me.judgeErr : '這次沒有聽到你的聲音，所以沒有存成績。請靠近麥克風，或檢查麥克風權限。'); return; }
+    if (!e.sung && !e.rec && !e.voiced) { live(me.judgeErr ? '⚠ 沒辦法判斷：' + me.judgeErr : '⚠ 這次沒有成績，因為語音辨識什麼都沒聽到' + (me.srErr ? '（代碼 ' + me.srErr + '）' : '') + '。請靠近麥克風、把音樂關小聲或戴耳機，再唱一次。' + (isPhone && !Ear.ready() ? '如果還是一樣，可以下載下面的「基本版」辨識包：唱的時候只錄音，唱完才在手機上判斷，不會互搶麥克風。' : '也請檢查麥克風權限。')); toast('這次沒有聽到你的聲音，沒有成績。原因和做法寫在播放鍵下面。'); return; }
     store.set('jsl.prac', [e, ...listOf('prac')].slice(0, PRAC_MAX));
     if (tab === 'prac') renderPrac();
     showReport(e.id);
@@ -2678,7 +2697,8 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
           await c.put(f.u + f.n, new Response(b)); done += f.mb;
         }
       } catch (e) { this.err = e.name === 'AbortError' ? '已取消下載，已完成的部分會保留。' : e.name === 'QuotaExceededError' ? '空間不夠，請先清出一些空間。' : e.message; }
-      this.busy = false; await this.check(); if (this.err) { toast(this.err); this.err = null; }
+      this.busy = false; await this.check(); if (isPhone && this.has.sv && $('singMode').value === 'judge') phoneMode('both');      // 裝好後，手機也能同時有成績和錄音
+      if (this.err) { toast(this.err); this.err = null; }
     },
     async sha(b) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join(''); },
     async get(f) { const r = await (await caches.open(this.CACHE)).match(f.u + f.n); if (!r) throw new Error('辨識包不完整，請重新下載'); return r.arrayBuffer(); },
@@ -2909,11 +2929,12 @@ onmessage = async e => { const d = e.data; try {
       (soft.length || blurry.length) && ['📶 辨識不穩或對不上的句子（不扣分）', soft.map(row).join('') + blurry.map(l => `<div class="pl"><div class="jp un">${JSL.esc(l.text)}</div><div class="muted"><b class="tg un">${l.heard ? '對不上' : '辨識不穩'}</b>${l.heard ? '聽到的是「' + JSL.esc(l.heard) + '」，和歌詞差很多' : '整句沒聽清楚'}</div></div>`).join('')],
     ].filter(Boolean).map(x => `<div class="sec"><div class="h">${x[0]}</div>${x[1]}</div>`).join('');
     openPrac(id, `${e.title}　${new Date(e.ts).toLocaleDateString('zh-TW')}`, (scores ? `<div class="scs">${scores}</div>` : '')
-      + `<div class="muted" style="text-align:center">${e.score === null ? (e.mode === 'rec' ? '這次沒有判斷對錯。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚或對不上` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　（這次比較像用唸的）' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
-      + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}${e.rec && e.score === null && Ear.has.sv ? '<button id="goJudge" class="primary big">🔍 判斷這段錄音</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
+      + `<div class="muted" style="text-align:center">${e.score === null ? (e.mode === 'rec' ? '這次只有錄音，沒有判斷對錯，所以沒有成績。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚或對不上` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　（這次比較像用唸的）' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
+      + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}${e.rec && e.score === null && Ear.has.sv ? '<button id="goJudge" class="primary big">🔍 判斷這段錄音</button>' : ''}${e.mode === 'rec' && e.score === null && !Ear.has.sv && SR ? '<button id="goScore" class="primary big">改成有成績的模式</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
       <div class="muted" style="text-align:center">已存到「練習紀錄」，想練的時候再點進去。</div>${secs}`);
     if ($('goLearn')) $('goLearn').onclick = () => learn(id, 0);
     if ($('goTape')) $('goTape').onclick = () => Tape.open(id);
+    if ($('goScore')) $('goScore').onclick = () => { phoneMode(isPhone ? 'judge' : 'both'); leavePrac(); toast('改好了。再按「開始跟唱」唱一次，結束後就會有成績。'); };
     $('goLater').onclick = leavePrac; if ($('goJudge')) $('goJudge').onclick = () => rejudge(id);
   }
 
@@ -3127,7 +3148,7 @@ onmessage = async e => { const d = e.data; try {
     close() { const me = this.cur; if (!me) return; this.stop(); this.cur = null; URL.revokeObjectURL(me.url); if (me.ctx) me.ctx.close().catch(() => {}); applyRateSoon(); applyVolume(); },
   };
   $('singBtn').onclick = () => sing ? stopSing() : startSing();
-  Ear.check();
+  Ear.check().then(() => { if (isPhone && Ear.has.sv && store.get('jsl.singMode', '') === '') $('singMode').value = 'both'; });
   // 之前只錄音的練習，裝了辨識包之後可以補判斷
   async function rejudge(id) {
     const e = pracGet(id), rec = await recDb('get', id).catch(() => null); if (!e || !rec) { toast('找不到這段錄音。'); return; }
