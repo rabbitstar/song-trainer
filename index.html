@@ -2027,7 +2027,9 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       const n = l.words.reduce((a, w) => a + [...w.k].length, 0);
       if (l.state === 'unheard') {                       // 有唱但聽不出來＝辨識不穩；麥克風沒收到聲音＝沒唱
         const p = pl(l.i); if (p && p.voiced < 0.12) { silent++; continue; }
-        vague += n; blurry.push(info(l)); continue;
+        // 有聽到別的內容就照實寫出來
+        const x = all.get(l.i), got = me.chunks.filter(c => c.full && c.full.trim() && c.b >= x.t0 + 0.8 && c.a <= x.t1 + 0.8).map(c => c.full.replace(/\s+/g, '')).join('');
+        vague += n; blurry.push(Object.assign(info(l), { heard: got.length >= 4 && got.length <= 60 ? got : '' })); continue;
       }
       sung++;
       const words = l.words.map(w => {
@@ -2092,14 +2094,14 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
     const sure = e.sure == null ? null : e.sure >= 85 ? '高' : e.sure >= 60 ? '中' : '低', tune = e.tune == null ? null : e.tune;
     const box = (v, t, c) => `<div class="sc"><b class="${c}">${v}</b><small>${t}</small></div>`, col = v => v >= 85 ? 'ok' : v >= 60 ? 'mid' : 'bad';
     const scores = [e.score !== null && box(e.score, '發音', col(e.score)), tune !== null && box(tune, '音準', col(tune)), sure && box(sure, '辨識可信度', { 高: 'ok', 中: 'mid', 低: 'bad' }[sure])].filter(Boolean).join('');
-    const tip = sure === '低' ? '⚠ 這次辨識很不穩，發音分數先不要太在意。戴耳機、靠近麥克風、選安靜的地方會準很多。' : '';
+    const tip = sure === '低' && blurry.filter(l => l.heard).length * 2 > blurry.length ? '⚠ 聽到的內容和歌詞對不上。請確認歌詞是不是這首歌、有沒有慢半拍（可以用「👆 對拍」校正），或有沒有收到別的聲音。' : sure === '低' ? '⚠ 這次辨識很不穩，發音分數先不要太在意。戴耳機、靠近麥克風、選安靜的地方會準很多。' : '';
     const secs = [
       bad.length && ['🗣 說錯或沒唱的句子', bad.map(row).join('')],
       off.length && ['🎵 音準要注意的句子', off.map(l => `<div class="pl"><div class="jp">${JSL.esc(l.text)}</div><div class="muted"><b class="tg un">音準 ${l.score}</b>${Math.abs(l.bias) >= 15 ? `平均偏${l.bias > 0 ? '高' : '低'}約 ${Math.abs(l.bias)} 音分（100 音分＝半個音）` : '忽高忽低，音沒有停穩'}</div></div>`).join('')],
-      (soft.length || blurry.length) && ['📶 辨識不穩的句子（不扣分）', soft.map(row).join('') + blurry.map(l => `<div class="pl"><div class="jp un">${JSL.esc(l.text)}</div><div class="muted"><b class="tg un">辨識不穩</b>整句沒聽清楚</div></div>`).join('')],
+      (soft.length || blurry.length) && ['📶 辨識不穩或對不上的句子（不扣分）', soft.map(row).join('') + blurry.map(l => `<div class="pl"><div class="jp un">${JSL.esc(l.text)}</div><div class="muted"><b class="tg un">${l.heard ? '對不上' : '辨識不穩'}</b>${l.heard ? '聽到的是「' + JSL.esc(l.heard) + '」，和歌詞差很多' : '整句沒聽清楚'}</div></div>`).join('')],
     ].filter(Boolean).map(x => `<div class="sec"><div class="h">${x[0]}</div>${x[1]}</div>`).join('');
     openPrac(id, `${e.title}　${new Date(e.ts).toLocaleDateString('zh-TW')}`, (scores ? `<div class="scs">${scores}</div>` : '')
-      + `<div class="muted" style="text-align:center">${e.score === null ? (e.mode === 'rec' ? '這次沒有判斷對錯。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　這次比較像用唸的，所以沒有音準分。' : e.noisy ? '　雜音或音樂太大聲，量不出音準。' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
+      + `<div class="muted" style="text-align:center">${e.score === null ? (e.mode === 'rec' ? '這次沒有判斷對錯。' : '這次沒有聽清楚任何一句，沒有發音分數。') : `聽到 ${e.sung} 句，${e.good} 句全對${blurry.length ? `，另外 ${e.unheard} 句沒聽清楚或對不上` : ''}${e.silent ? `，${e.silent} 句沒唱` : ''}`}${e.spoken ? '　這次比較像用唸的，所以沒有音準分。' : e.noisy ? '　雜音或音樂太大聲，量不出音準。' : ''}</div>${tip ? `<div style="text-align:center;color:var(--warn)">${tip}</div>` : ''}`
       + `<div class="row" style="justify-content:center">${n ? `<button id="goLearn" class="primary big">📖 進入學習模式（${n} 個詞）</button>` : ''}${e.rec ? '<button id="goTape" class="big">🎧 聽錄音</button>' : ''}<button id="goLater" class="big">${n ? '之後再練' : '關閉'}</button></div>
       <div class="muted" style="text-align:center">已存到「📝 練習」，想練的時候再點進去。</div>${secs}${tune !== null ? '<div class="muted" style="margin-top:8px">音準是看你唱的音有沒有落在音階上；網頁拿不到原唱的旋律，所以「音是準的，但唱成別的音」看不出來。</div>' : ''}`);
     if ($('goLearn')) $('goLearn').onclick = () => learn(id, 0);
