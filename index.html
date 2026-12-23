@@ -2035,7 +2035,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
         playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
           onReady: () => { ytReady = true; done(); ytCreating = null; applyRateSoon(); applyVolume(); if (autoplay) yt.playVideo(); },
-          onStateChange: e => { if (P.cuing && e.data !== 2 && e.data !== 0) { const d = yt.getVideoData && yt.getVideoData(); if (!d || !d.video_id || d.video_id === ytCurrentId || performance.now() - P.cuing > 5000) P.cuing = 0; } if (e.data === 5 && P.onCue && !P.cuing) { P.onCue = false; P.play(); } if (e.data === 1) { if (!P.cuing) P.onCue = false; P.flush(); setTimeout(checkFit, 700); if (song) { autoSwaps.delete(song.key); autoSwaps.delete(song.key + '|inst'); } } setPlayLabel(e.data === 1 || e.data === 3); },      // 直接按影片上的播放鍵，也要從選的那句開始
+          onStateChange: e => { if (P.cuing && e.data !== 2 && e.data !== 0) { const d = yt.getVideoData && yt.getVideoData(); if (!d || !d.video_id || d.video_id === ytCurrentId || performance.now() - P.cuing > 5000) P.cuing = 0; } if (e.data === 5 && P.onCue && !P.cuing) { P.onCue = false; P.play(); } if (e.data === 1) { if (!P.cuing) P.onCue = false; P.flush(); { const d = yt.getVideoData && yt.getVideoData(), id = d && d.video_id; if (!id || id === ytCurrentId) ytPlayed = ytCurrentId; } setTimeout(checkFit, 700); if (song) { autoSwaps.delete(song.key); autoSwaps.delete(song.key + '|inst'); } } setPlayLabel(e.data === 1 || e.data === 3); },      // 直接按影片上的播放鍵，也要從選的那句開始
           onError: e => {
             const why = { 2: '連結參數錯誤', 5: '瀏覽器無法播放', 100: '影片不存在或已設為私人', 101: '影片擁有者不允許嵌入播放', 150: '影片擁有者不允許嵌入播放', 153: '網頁沒有網址（請用網址開啟本頁）' }[e.data] || '未知錯誤';
 if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { if (!ok) toast(`YouTube 無法播放（${why}）。`, true); }); return; }
@@ -3116,11 +3116,15 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   const MUSIC_API = params.get('api') === 'off' ? '' : String(dev('api') || MUSIC_API_DEFAULT).replace(/\/+$/, '');   // ?api=off：測試「後端不可用」
   const API_FRESH_MS = 30 * 86400000;   // YouTube 規範：API 取得的資料最多保存 30 天
   let mvBusy = null;
-  async function musicApi(path, opts) {
+  async function musicApi(path, opts, again = 0) {
     const ms = /^\/(hear\?|translate)/.test(path) ? 60000 : 12000;      // 雲端判斷、整首翻譯本來就要幾秒，等久一點
     let r; try { r = await fetchT(MUSIC_API + path, opts, ms); } catch (e) { if (e.code === 'slow') throw e; await sleep(900); r = await fetchT(MUSIC_API + path, opts, ms); }   // 網路瞬斷：自動再試一次
     let d = {};
     try { d = await r.json(); } catch (e) {}
+    if (r.status === 429 && d.error === 'rate' && /太頻繁/.test(d.message || '') && again < 3) {      // 短時間點太多首：等幾秒自己再試，不用使用者重按
+      if (/^\/song/.test(path) && /中…$/.test($('mvStatus').textContent)) $('mvStatus').textContent = '點得太快了，幾秒後自動再找音樂…';
+      await sleep(LRC_WAIT * 4 * (again + 1)); return musicApi(path, opts, again + 1);
+    }
     if (!r.ok) { const err = new Error(d.message || ('HTTP ' + r.status)); err.code = d.error || ''; throw err; }
     return d;
   }
@@ -3141,8 +3145,8 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
   }
   const tunedNow = () => !!song && (instOn() ? !!(song.inst || {}).tuned : (song.offs || {})[song.youtubeId] !== undefined);
   // 影片比歌長（或短）多少秒。0＝同一個版本或還不知道
-  const vidGap = () => { if (!song || !song.fit || instOn() || P.mode !== 'yt' || !ytOk() || !song.youtubeId || ytCurrentId !== song.youtubeId || P.cuing) return 0; const g = (yt.getDuration() || 0) - song.duration; return yt.getDuration() > 0 && Math.abs(g) > JSL.FIT ? g : 0; };
-  let fitSaid = '';
+  const vidGap = () => { if (!song || !song.fit || instOn() || P.mode !== 'yt' || !ytOk() || !song.youtubeId || ytCurrentId !== song.youtubeId || ytPlayed !== song.youtubeId || P.cuing) return 0; const g = (yt.getDuration() || 0) - song.duration; return yt.getDuration() > 0 && Math.abs(g) > JSL.FIT ? g : 0; };
+  let fitSaid = '', ytPlayed = '';
   function checkFit() {
     const g = vidGap(); if (!g || tunedNow() || sing || fitSaid === song.key + song.youtubeId) return; fitSaid = song.key + song.youtubeId;
     if ($('tapNow').hidden) $('tapNow').hidden = !!Drl.on;
