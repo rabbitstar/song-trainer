@@ -2022,7 +2022,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       const el = (performance.now() - w.at) / 1000, playing = yt.getPlayerState() === 1;
       if (now >= w.t - 0.02 && now < w.t + Math.max(1, el * 2.2 + 0.6)) { this.want = null; return now; }           // 到了
       if (now >= w.t - 0.6 && now < w.t && (!playing || el < 3)) return w.t;                                                          // 差一點點（影片只能跳到附近的畫面）
-      const stale = Math.abs(now - w.from) < 0.7 + (w.playing ? el * 2.2 : 0);
+      const slack = 0.7 + (w.playing ? el * 2.2 : 0), stale = Math.abs(now - w.from) < slack || (w.old || []).some(x => now > x - 0.7 && now < x + slack && el < 3);      // old：前一次還沒跳到就又跳，YouTube 會先到前一次的位置，那不是使用者拖的
       if (!stale && el > 0.3) { this.want = null; return now; }                                                          // 使用者自己拖了影片的進度條
       if (el > 3 && playing && !w.again) { w.again = true; w.at = performance.now(); w.from = now; yt.seekTo(w.t, true); }  // 沒跳成功：再試一次
       else if (el > 6 && playing) { this.want = null; return now; }
@@ -2034,7 +2034,8 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       const st = yt.getPlayerState();
       // 還沒播過：先記著，按播放才跳（這時候叫 YouTube 跳，它會自己開始播）
       if (st === 5 || st === -1 || this.cuing) { this.want = { t, cued: true }; return; }
-      this.want = { t, at: performance.now(), from: yt.getCurrentTime(), playing: st === 1 }; yt.seekTo(t, true);
+      const o = this.want, old = o && !o.cued ? [...(o.old || []), o.t].slice(-4) : [];
+      this.want = { t, at: performance.now(), from: yt.getCurrentTime(), playing: st === 1, old }; yt.seekTo(t, true);
     },
     flush() { const w = this.want; if (w && w.cued && ytOk() && !this.cuing) { this.want = { t: w.t, at: performance.now(), from: yt.getCurrentTime(), playing: true }; yt.seekTo(w.t, true); } },
     // aim：剛下達的指令。跳句子時 YouTube 會短暫回報「沒在播」，按鈕要看我們最後的指令，不看那一瞬間的狀態
@@ -3290,22 +3291,24 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
     })().catch(e => { sbMem.delete(id); return null; }));
     return sbMem.get(id);
   }
-  async function lyricShift(s0, vd, least = 1) {
+  async function lyricShift(s0, vd, least = 1, strict = false) {      // strict：只差 1～3 秒時用。至少兩份不同的歌詞說法一致才採用
     const g = vd - s0.duration, pool = lyricPool.key === s0.key ? lyricPool.list : await lrc('search', { q: JSL.baseTrack(s0.title) + ' ' + s0.artist }, 2, () => song === s0).catch(() => null) || [];
     const k = l => l.filter(x => x.text).map(x => ({ t: x.t, k: JSL.normName(x.text) })).filter(x => x.k), own = k(s0.lines), seen = new Set(), o = [];
     for (const it of pool) {
       if (!it.syncedLyrics || Math.abs(it.duration - vd) > 1.5 || seen.has(it.syncedLyrics) || o.length >= 6) continue; seen.add(it.syncedLyrics);
       const d = JSL.lineGap(k(JSL.parseLRC(await tradLrc(it.syncedLyrics)).filter(x => !JSL.isCredit(x.text))), own);
-      if (d !== null && Math.abs(d) >= least && Math.sign(d) === Math.sign(g) && Math.abs(d) <= Math.abs(g) + 1.5) o.push(d);      // 很多份只是長度標成 MV 的，時間還是專輯版（差 0 秒），不能用
+      if (d !== null && Math.abs(d) >= least && Math.sign(d) === Math.sign(g) && Math.abs(d) <= Math.abs(g) + (strict ? 0.3 : 1.5)) o.push(d);      // 很多份只是長度標成 MV 的，時間還是專輯版（差 0 秒），不能用
     }
-    if (!o.length) return null; const m = JSL.median(o); return o.filter(x => Math.abs(x - m) <= 0.6).length * 2 > o.length ? Math.round(m * 100) / 100 : null;
+    if (!o.length) return null; const m = JSL.median(o); if (strict && o.filter(x => Math.abs(x - m) <= 0.3).length < 2) return null; return o.filter(x => Math.abs(x - m) <= 0.6).length * 2 > o.length ? Math.round(m * 100) / 100 : null;
   }
   let lyricPool = { key: '', list: [] };
   function autoAlign(s0, vd) {      // vd：影片長度；還不知道就先用後端給的，再不然用標註裡記的
     const id = s0 && s0.youtubeId; if (!id || !s0.fit || !(s0.duration > 0) || s0.nolyrics || (s0.offs || {})[id] !== undefined) return Promise.resolve(false);
     if (s0.auto && s0.auto.id === id) { useAuto(s0); return Promise.resolve(true); }
     const info = s0.ytInfo && s0.ytInfo.id === id ? s0.ytInfo : {}; vd = vd || info.d || 0;
-    if (info.art && Math.abs(info.d - s0.duration) <= JSL.FIT) return Promise.resolve(true);      // 官方音源：就是專輯版
+    // 官方音源、長度一樣：就是專輯版。只差 1～3 秒常是單曲版和專輯版（例如 夜に駆ける 4:21／4:19），開頭可能差將近 1 秒，要再查
+    const near = x => Math.abs(x - s0.duration) >= 1 && Math.abs(x - s0.duration) <= JSL.FIT;
+    if (info.art && Math.abs(info.d - s0.duration) <= JSL.FIT && !near(vd)) return Promise.resolve(true);
     const jk = s0.key + id + (vd ? 1 : 0); if (autoJobs.has(jk)) return autoJobs.get(jk);
     const job = (async () => {
       const segs = await nonMusic(id) || [], len = vd || JSL.median(segs.map(x => x.videoDuration).filter(x => x > 0)) || 0, c = JSL.cuts(segs, len, s0.duration);
@@ -3313,6 +3316,7 @@ if ([5, 100, 101, 150].includes(e.data) && song) { nextVideo(true).then(ok => { 
       // 標註記的是「音樂開始」，照 MV 做的歌詞記的是「開口唱」，後者更準：兩邊差不多時用歌詞的
       if (a && a.off >= 0.5 && !a.mids.length) { const d = await lyricShift(s0, len, 0.4); if (d !== null && Math.abs(d - a.off) <= 1.2) a = { id, off: d, mids: [], by: 'sb' }; }
       if (!a && len && Math.abs(len - s0.duration) > JSL.FIT) { const d = await lyricShift(s0, len); if (d !== null) a = { id, off: d, mids: [], by: 'lrc' }; }
+      if (!a && len && near(len)) { const d = await lyricShift(s0, len, 0.4, true); if (d !== null) a = { id, off: d, mids: [], by: 'lrc' }; }
       if (!a || s0.youtubeId !== id || (s0.offs || {})[id] !== undefined) return false;
       s0.auto = a; useAuto(s0); store.set('jsl.song.' + s0.key, s0); return true;
     })().catch(() => false);
@@ -4220,7 +4224,7 @@ onmessage = async e => { const d = e.data; try {
       if (this.swap) return; const my = ++this.seq, live = () => this.on && my === this.seq; this.halt(); if (phone.matches && k !== this.k) { pageMin = 0; stageHtml = ''; } this.k = k; const u = this.units[k], { t0, t1 } = this.span(u); this.clock = null;
       curIdx = u[0]; flipped = false; renderStage(); highlight(curIdx, true); if (phone.matches) window.scrollTo({ top: 0, behavior: 'smooth' });
       try {
-        if (this.listens() && !sing1) { this.ui('hear', '<div class="muted">先聽這一句</div>'); this.skip = false; if (!await this.playSpan(t0 - 0.25, t1 + 0.25, live)) return; if (!live()) return; if (!this.skip) await sleep(250); }
+        if (this.listens() && !sing1) { this.ui('hear', '<div class="muted">先聽這一句</div>'); this.skip = false; if (!await this.playSpan(leadOf(u[0]), t1 + 0.25, live)) return; if (!live()) return; if (!this.skip) await sleep(250); }
         if (!live()) return;
         const music = this.opt.play !== 'none', lead = Math.min(t0, 1.6), got = await this.record(u, t0, t1, lead, music, live); if (!live() || !got) return;
         this.ui('judge', `<div class="muted">${this.eng || this.how === 'sr' || !this.how ? '判斷中…' : '準備辨識，第一次要等幾秒…'}</div>`);
@@ -4563,7 +4567,7 @@ onmessage = async e => { const d = e.data; try {
   async function playLine(i) {
     if (!song || !song.lines[i]) return; if (self.speechSynthesis) speechSynthesis.cancel();
     for (let q = 0; q < 60 && !P.ready(); q++) await sleep(200); if (!P.ready() || !song) { toast('音樂還沒載入好，請等一下再按。'); return; }
-    setLoop(false); P.seek(lineStart(i)); segEnd = lineEnd(i); P.play();
+    setLoop(false); seekLead(i); segEnd = lineEnd(i); P.play();
   }
   // 「聽原唱」：正在用伴唱時先切回原唱，關掉這一頁再切回伴唱。沒有原唱影片就照實說
   let backInst = '';
@@ -5254,10 +5258,19 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // ---------- 播放 ----------
   const lineStart = i => song.lines[i].t + offOf(song.lines[i].t);
   const lineEnd = i => (i + 1 < song.lines.length ? lineStart(i + 1) : Math.min(P.duration() || Infinity, lineStart(i) + 8));
+  // 跳到某一句要早一點開始放：歌詞時間常標得偏晚，YouTube 跳過去後聲音也會慢一點才出來，剛好從 0 秒開始會切掉第一個音。
+  // 前一句已經唱完就多留一點（最多 1 秒），緊接著的句子留 0.6 秒；整首第一句留 1.6 秒
+  const leadOf = i => {
+    const t0 = lineStart(i); let k = i - 1; while (k >= 0 && !song.lines[k].text) k--; if (k < 0) return Math.max(0, t0 - 1.6);
+    const w = (song.lines[k].w || []).filter(x => x >= 0), end = w.length ? Math.max(...w) / 1000 + offOf(song.lines[k].t) : k < i - 1 ? lineStart(k + 1) : t0;
+    return Math.max(0, Math.min(t0 - 0.6, Math.max(t0 - 1, end)));
+  };
+  let pre = null;      // 還在播「提早的那一小段」：畫面先停在要聽的這一句，不跳回上一句
+  const seekLead = i => { const a = leadOf(i); pre = { s: song, i, a, b: lineStart(i) }; P.seek(a); };
   function seekLine(i, play) {
     if (!song || i < 0 || i >= song.lines.length) return;
     if (Drl.on) { Drl.jump(i); return; }
-    P.seek(lineStart(i));
+    seekLead(i);
     if (loopIdx >= 0) loopIdx = i; segEnd = null; segHold = segLine = -1;
     curIdx = i; flipped = false; renderStage(); highlight(i, true);
     if (play) P.play();
@@ -5272,7 +5285,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   function playSegment(i) {
     if (!P.ready()) { toast('請先載入歌曲（YouTube 連結或音檔）。'); return; }
     segEnd = lineEnd(i); segLine = i;
-    P.seek(lineStart(i));
+    seekLead(i);
     P.play();
   }
   // 跟唱圓點：日文一顆、羅馬拼音一顆，同步前進，每個詞跳一下。
@@ -5424,12 +5437,13 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   function step() {
     tickAt = performance.now();
     if (song && P.ready()) {
-      const t = Drl.clock ? Drl.clock() : P.time();      // 不放音樂時，圓點跟著假的時間走，當作節拍參考
+      let t = Drl.clock ? Drl.clock() : P.time();      // 不放音樂時，圓點跟著假的時間走，當作節拍參考
       if (segEnd !== null && t >= segEnd) { P.pause(); segEnd = null; if (segLine >= 0) segHold = segLine; }
       if (segHold >= 0 && P.playing() && segEnd === null && t > lineEnd(segHold) + 0.02) segHold = -1;
-      if (loopIdx >= 0 && t >= lineEnd(loopIdx) - 0.03) P.seek(lineStart(loopIdx));
+      if (loopIdx >= 0 && t >= lineEnd(loopIdx) - 0.03) { seekLead(loopIdx); t = P.time(); }
       if (ab.a !== null && ab.b !== null && t >= ab.b) P.seek(ab.a);
       const u = Drl.on && Drl.units[Drl.k]; let i = JSL.findLine(song.lines, t, offNow(t)); if (u) i = Math.max(u[0], Math.min(u[u.length - 1], i)); else if (segHold >= 0 && !P.playing() && i === segHold + 1) i = segHold;      // 播完一句停下來：畫面留在這一句
+      if (pre && (pre.s !== song || t >= pre.b || t < pre.a - 0.7)) pre = null; if (pre && !u) i = pre.i;
       const same = i === curIdx, fl = !u && same && loopIdx < 0 && segEnd === null && segHold < 0 && (flipped ? t >= flipped - 0.05 && i >= 0 && !!song.lines[i].text : t - offNow(t) >= flipAt);
       if (!same) { curIdx = i; flipped = false; renderStage(); highlight(i, true); if (!srActive) $('speakBox').innerHTML = ''; }
       else if (fl !== !!flipped) { flipped = fl && flipAt + offNow(); renderStage(); }
@@ -5443,6 +5457,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   setInterval(() => { if (performance.now() - tickAt > 200) step(); }, 100);
   function setLoop(on) {
     loopIdx = on ? Math.max(curIdx, 0) : -1;
+    if (on) { segEnd = null; segHold = -1; }      // 正在「只播這一句」時按循環：接著循環，不要播完就停
     $('loopBtn').classList.toggle('on', on);
   }
   function updateABBtn() {
