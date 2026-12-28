@@ -329,7 +329,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   #modalBox { background: var(--panel); border-radius: 20px; padding: 18px; width: min(640px, 94vw); max-height: 90vh; overflow: auto; }
   #studyBtn.dim, #singBtn.dim { opacity: .45; }
   #syncBar:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 8px; } body.drl #syncBar { display: none !important; }
-  #syncGo { flex: 1 1 auto; min-width: 0; max-width: 560px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; } #syncGo span { font-size: 13px; font-weight: 400; } #syncGo b { font-size: 18px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #syncGo, #syncMore { flex: 1 1 auto; min-width: 0; max-width: 560px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; } #syncGo span, #syncMore span { font-size: 13px; font-weight: 400; } #syncGo b, #syncMore b { font-size: 18px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #syncBar.pick { flex-wrap: wrap; } #syncBar.pick > .muted { flex: 1 1 100%; text-align: center; } #syncBar .mb { flex: 1 1 40%; min-width: 0; max-width: 420px; padding: 8px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #syncBar .mb small { display: block; opacity: .7; }
   #syncBack { flex: none; padding: 10px 12px; } #syncBar > .muted { flex: none; font-variant-numeric: tabular-nums; }
   #tapBox a { color: #9fe8ff; text-decoration: underline; } #verNote { margin: 14px 2px 4px; text-align: center; }
@@ -624,7 +624,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.41（2026-12-28）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.42（2026-12-28）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -955,7 +955,16 @@ JSL.foldHan = x => [...String(x || '')].map(c => JSL.FOLD[c] || c).join('');
 JSL.titleVars = t => { const o = []; for (const g of JSL.VARS) for (const c of g) if (t.includes(c)) for (const d of g) if (d !== c) o.push(t.replaceAll(c, d)); return [...new Set(o)].slice(0, 3); };
 // 只有文字、沒有時間的歌詞：一行一句，去掉空行、製作人員、[Verse] 這類標示
 JSL.UNK = 36000;      // 還不知道時間的句子先排在很後面
-JSL.plainLines = raw => String(raw || '').split(/\r?\n/).map(x => x.replace(/^\s*(?:\[[^\]]*\]\s*)+/, '').trim()).filter(x => x && !JSL.isCredit(x) && !/^[（(【\[]?\s*(verse|chorus|bridge|intro|outro|hook|pre-?chorus|music|主歌|副歌|間奏|前奏|尾奏|重複|女|男|合)\s*\d*\s*[)）】\]]?[:：]?$/i.test(x) && /[\p{L}\p{N}]/u.test(x)).slice(0, 400);
+// 台語歌詞常寫「＊第一段 ＃副歌 Repeat ＊,＃」：照記號把後面重複的段落補上。一行擠了好幾句的，照空格拆開
+JSL.unfold = raw => {
+  const S = '＊*＃#△▲☆★※◎', mk = new RegExp(`^[${S}]+`), rep = new RegExp(`^[\\s\\p{P}]*(repeat|重複|重唱|reff?)?[\\s:：.]*((?:[${S}][\\s,，、.]*)+)$`, 'iu'); let L = String(raw || '').split(/\r?\n/);
+  { const t = L.map(x => x.trim()).filter(Boolean), n = t.join('').length; if (t.length && t.length <= 7 && n >= 50) L = t.flatMap(x => /[\u3400-\u9fff]/.test(x) && x.length > 22 && !/^\s*\[/.test(x) ? x.replace(/(repeat|重複)\s*/gi, '\u0001').split(/[\s\u3000]+/).map(y => y.replace('\u0001', 'Repeat ')) : [x]); }
+  const out = [], sec = {}; let cur = '';
+  for (let x of L) { const t = x.trim(), m = rep.exec(t); if (m && t && (m[1] || Object.keys(sec).length)) { const ks = [...m[2]].filter(c => S.includes(c)); if (ks.some(k => sec[k])) { for (const k of ks) out.push(...(sec[k] || [])); cur = ''; continue; } }
+    const h = mk.exec(t); if (h) { cur = h[0][0]; sec[cur] = []; x = t.slice(h[0].length); if (!x.trim()) continue; } if (cur) sec[cur].push(x); out.push(x); }
+  return out.join('\n');
+};
+JSL.plainLines = raw => JSL.unfold(raw).split(/\r?\n/).map(x => x.replace(/^\s*(?:\[[^\]]*\]\s*)+/, '').trim()).filter(x => x && !JSL.isCredit(x) && !/^[（(【\[]?\s*(verse|chorus|bridge|intro|outro|hook|pre-?chorus|music|主歌|副歌|間奏|前奏|尾奏|重複|女|男|合)\s*\d*\s*[)）】\]]?[:：]?$/i.test(x) && /[\p{L}\p{N}]/u.test(x)).slice(0, 400);
 JSL.plainRaw = L => L.map((x, k) => `[${600 + Math.floor(k / 60)}:${String(k % 60).padStart(2, '0')}.00] ${x}`).join('\n');
 // 很像、但不完全一樣的歌名：歌曲目錄偶爾會拼錯（Beliver＝Believer）。英文五個字母以上差一個；中文四個字以上差一個
 JSL.nearName = (a, b) => { if (!a || !b || a === b) return false; const n = Math.min(a.length, b.length); if (/^[a-z0-9\u00c0-\u024f]+$/.test(a + b)) return n >= 5 && Math.abs(a.length - b.length) <= 2 && JSL.editDist(a, b) <= (n >= 10 ? 2 : 1); return n >= 4 && a.length === b.length && [...a].filter((c, i) => c !== b[i]).length === 1; };
@@ -1080,7 +1089,7 @@ JSL.cleanSong = function (o) {
   if (/^(ja|zh|nan|en|ko)$/.test(o.lang)) s.lang = o.lang; else s.lang = JSL.detectLang(s.lines.map(l => l.text));
   for (const k of ['langSet', 'catalog', 'nolyrics', 'fit', 'canto', 'plain', 'byHand']) if (o[k] === true) s[k] = true;
   for (const k of ['duration', 'itunesId', 'lrclibId', 'youtubeCheckedAt', 'youtubeAlgo', 'asked']) if (N(o[k]) !== undefined) s[k] = N(o[k]);
-  if (/^https:\/\//.test(T(o.art))) s.art = T(o.art, 1000); if (T(o.album)) s.album = T(o.album, 300); if (T(o.apiArtist)) s.apiArtist = T(o.apiArtist, 300); if (T(o.cover)) s.cover = T(o.cover, 200);
+  if (/^https:\/\//.test(T(o.art))) s.art = T(o.art, 1000); if (T(o.album)) s.album = T(o.album, 300); if (T(o.apiArtist)) s.apiArtist = T(o.apiArtist, 300); if (T(o.cover)) s.cover = T(o.cover, 200); if (o.desc && typeof o.desc === 'object' && T(o.desc.ch)) s.desc = { ch: T(o.desc.ch, 200), at: Number(o.desc.at) > 0 ? Number(o.desc.at) : 0 }; if (Array.isArray(o.pass)) s.pass = o.pass.filter(x => Number.isInteger(x) && x > 0 && x < 2000).slice(0, 12); if (Array.isArray(o.keepT)) s.keepT = o.keepT.filter(x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[1] >= 0 && x[1] < JSL.UNK * 2).map(x => [x[0], Number(x[1])]).slice(0, 2000);
   if (vid(o.youtubeId)) { s.youtubeId = vid(o.youtubeId); if (src(o.youtubeSrc)) s.youtubeSrc = src(o.youtubeSrc); if (T(o.youtubeTitle)) s.youtubeTitle = T(o.youtubeTitle, 300); }
   s.youtubeAlts = vids(o.youtubeAlts); s.youtubeBad = A(o.youtubeBad).map(vid).filter(Boolean);
   const au = O(o.auto); if (vid(au.id) && Number.isFinite(au.off)) s.auto = { id: vid(au.id), off: au.off, mids: (Array.isArray(au.mids) ? au.mids : []).filter(x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite)).slice(0, 10), by: au.by === 'lrc' ? 'lrc' : 'sb' }; if (o.offAuto === true && s.auto) s.offAuto = true;
@@ -3288,7 +3297,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     const key = it._key || 'song:' + JSL.normName(JSL.baseTrack(track)) + '|' + JSL.normName(artist);
     const st = $('findStatus'); if (/自動再試/.test($('banner').textContent) && !it._again) $('banner').classList.remove('show');
     $('qTitle').value = track; $('qArtist').value = artist;
-    let saved = store.get('jsl.song.' + key, null); if (saved && saved.nolyrics) saved = null;   // 上次沒有歌詞：再找一次
+    let saved = store.get('jsl.song.' + key, null), keepT = saved && saved.keepT; if (saved && saved.nolyrics) saved = null;   // 上次沒有歌詞：再找一次
     st.textContent = `載入「${track}」中…`;
     let got = null;
     if (saved && saved.plain && !saved.byHand && navigator.onLine !== false && Date.now() - (saved.plainAt || 0) > 864e5 && !saved.lines.some(l => l.text && l.t < JSL.UNK)) saved = null;      // 還沒開始對時間：每天再找一次有沒有附時間的
@@ -3296,6 +3305,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       const g = await Promise.race([refit(saved, it, live).catch(() => false), sleep(9000)]); if (!live()) return;
       if (g && g.best) { got = g; saved = null; }
     }
+    if (saved && saved.desc && !await renewDesc(saved)) { saved = null; keepT = (store.get('jsl.song.' + key, null) || {}).keepT; } if (!live()) return;
     if (saved) {
       if (P.mode === 'yt' && ytReady) yt.pauseVideo();      // 切換到新歌時，先停掉上一首的影片，避免配錯（和新歌流程一樣）
       P.mode = 'none'; showYt(false); $('ytUrl').value = '';
@@ -3326,11 +3336,13 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       if (!live()) return; song.plainAt = Date.now(); if (got.cover) { song.cover = got.cover; toast(`歌詞用的是「${got.cover}」唱的版本，不對就按「歌詞不對」。`); } else delete song.cover; saveSong(); Sync.was = ''; Sync.paint(); await findMV(); if (live() && view === 'sing') st.textContent = `可以開始了：${track} — ${artist}`; return;
     }
     if (!got.best) {                          // 沒有同步歌詞：音樂還是照樣自動載入
-      song = { key, title: track, artist, lrcRaw: '', lines: [{ t: 0, text: '' }], stage: 2, stageLog: [], offset: 0, drills: [], lang: JSL.guessLang(track + ' ' + artist), nolyrics: true, itunesId: it.trackId, duration, art: it.artworkUrl60 || '', album: it.collectionName || '', catalog: true }; if (it._api) song.apiArtist = it._api;
+      song = { key, title: track, artist, lrcRaw: '', lines: [{ t: 0, text: '' }], stage: 2, stageLog: [], offset: 0, drills: [], lang: JSL.guessLang(track + ' ' + artist), nolyrics: true, itunesId: it.trackId, duration, art: it.artworkUrl60 || '', album: it.collectionName || '', catalog: true }; if (it._api) song.apiArtist = it._api; if (keepT) song.keepT = keepT;
       await afterSongLoaded(); if (!live()) return; $('curLine').textContent = '這首歌還沒有同步歌詞'; $('results').innerHTML = ''; Sync.maybe = { key, list: got.maybe || [] }; Sync.was = ''; Sync.paint();
       await findMV(); if (!live()) return;
       { // 目錄的歌名拼錯時，官方影片上的歌名是對的：用它再找一次
-        const t2 = JSL.baseTrack(String(song.youtubeTitle || '').replace(/\s*[-–—|].*$/, '')); if (t2 && JSL.nearName(JSL.normName(t2), JSL.normName(JSL.baseTrack(track)))) { let g = null; try { g = await fetchLyricsFor(t2, artist, duration, live, it._alt || []); } catch (e) {} if (!live()) return; if (g && (g.best || g.plain)) { await Sync.use(song, g.best ? g.best.syncedLyrics : g.plain, g.best ? { times: g.times, lrclibId: g.best.id, fit: g.dur > 0 } : { plain: true, plainAt: Date.now(), lrclibId: g.id }); if (live() && view === 'sing') st.textContent = `可以開始了：${track} — ${artist}`; return; } } } if (live() && view === 'sing') st.textContent = `「${track}」還沒有同步歌詞，先載入音樂。`; return;
+        const t2 = JSL.baseTrack(String(song.youtubeTitle || '').replace(/\s*[-–—|].*$/, '')); if (t2 && JSL.nearName(JSL.normName(t2), JSL.normName(JSL.baseTrack(track)))) { let g = null; try { g = await fetchLyricsFor(t2, artist, duration, live, it._alt || []); } catch (e) {} if (!live()) return; if (g && (g.best || g.plain)) { await Sync.use(song, g.best ? g.best.syncedLyrics : g.plain, g.best ? { times: g.times, lrclibId: g.best.id, fit: g.dur > 0 } : { plain: true, plainAt: Date.now(), lrclibId: g.id }); if (live() && view === 'sing') st.textContent = `可以開始了：${track} — ${artist}`; return; } } }
+      { let w = null; try { w = await wordsOf(song); } catch (e) {} if (!live()) return; if (w && song.nolyrics) { await Sync.use(song, w.raw, { plain: true, plainAt: Date.now(), desc: { ch: w.ch, at: Date.now() } }); if (!live()) return; toast(`歌詞來自 YouTube 影片說明（${w.ch}），不對就按「歌詞不對」。`); if (view === 'sing') st.textContent = `可以開始了：${track} — ${artist}`; return; } }
+      if (live() && view === 'sing') st.textContent = `「${track}」還沒有同步歌詞，先載入音樂。`; return;
     }
     await loadSongFromLRC(got.best.syncedLyrics, track, artist, { times: got.times, key, lrclibId: got.best.id, itunesId: it.trackId, duration: got.dur, fit: got.dur > 0, canto: JSL.isCanto([], it.primaryGenreName), art: it.artworkUrl60 || '', album: it.collectionName || '', catalog: true, ...(it._api ? { apiArtist: it._api } : {}) }, { silent: true });
     if (!live()) return; 
@@ -3338,6 +3350,23 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     renderLyricChoices(got.list, got.best.id, key);
     await findMV(); if (!live()) return; 
     if (view === 'sing') st.textContent = vidOf(song) ? `可以開始了：${track} — ${artist}` : `歌詞已載入：${track} — ${artist}（音樂沒有找到）`;
+  }
+  // 歌詞庫沒有的歌：看官方影片的說明裡有沒有寫歌詞（後端用官方 API 讀）。只在自己這台保存，照 YouTube 規定最多 30 天就重新確認
+  const DESC_NEW = 25 * 864e5;
+  async function wordsOf(s0) {
+    if (!MUSIC_API || !s0 || navigator.onLine === false) return null;
+    const v = [vidOf(s0), ...(s0.youtubeAlts || []).map(x => x.videoId)].filter(Boolean).slice(0, 8).join(',');
+    const d = await musicApi('/words?' + new URLSearchParams({ track: s0.title, artist: s0.apiArtist || s0.artist, v })), L = JSL.plainLines((Array.isArray(d.lines) ? d.lines : []).map(x => String(x).slice(0, 300)).join('\n'));
+    return L.length >= 4 ? { raw: await tradLrc(JSL.plainRaw(L)), ch: String(d.channel || '').slice(0, 200) } : null;
+  }
+  // 快滿 30 天：重新讀一次。一樣就照舊（對好的時間都留著）；影片不在了、滿 30 天還確認不到，就把歌詞文字拿掉，時間留著等下次用
+  async function renewDesc(s0) {
+    if (!s0 || !s0.desc || Date.now() - (s0.desc.at || 0) < DESC_NEW) return true;
+    let w = null, gone = false; try { w = await wordsOf(s0); gone = !w; } catch (e) { gone = e.code === 'no_words'; }
+    const a = s0.lines.map(l => l.text).filter(Boolean), b = w ? JSL.parseLRC(w.raw).map(x => x.text) : [];
+    if (w && b.length && b.every((x, k) => JSL.normName(a[k]) === JSL.normName(x))) { s0.desc.at = Date.now(); store.set('jsl.song.' + s0.key, s0); return true; }
+    if (!w && !gone && Date.now() - (s0.desc.at || 0) < 30 * 864e5) return true;
+    store.set('jsl.song.' + s0.key, Object.assign({}, s0, { nolyrics: true, lrcRaw: '', keepT: s0.lines.filter(l => l.text).map(l => [a.indexOf(l.text), l.t]), lines: [{ t: 0, text: '' }] })); return false;
   }
   function renderLyricChoices(list, chosenId, key) {
     lyricPool = { key, list };
@@ -5452,7 +5481,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // 點一句：只播這一句，播完就停；再點一次提早停。正在跟唱、一句一句練、單句循環時照原本的方式
   let segLine = -1, segHold = -1;
   function tapLine(i) {
-    if (!song || !song.lines[i]) return; if (noTime(i)) { study(i); return; } Tour.go(3); if (Drl.on || sing || loopIdx >= 0 || !P.ready()) { seekLine(i, true); return; }
+    if (!song || !song.lines[i]) return; if (noTime(i)) { study(i); return; } if (Sync.past() && P.playing() && Sync.again(i)) return; Tour.go(3); if (Drl.on || sing || loopIdx >= 0 || !P.ready()) { seekLine(i, true); return; }
     if (segEnd !== null && segLine === i && P.playing()) { P.pause(); segEnd = null; segHold = i; return; }
     ab = { a: null, b: null }; updateABBtn(); seekLine(i, false); segLine = i; segHold = -1; segEnd = lineEnd(i) - 0.05; P.play();
   }
@@ -5466,15 +5495,31 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // 記在這首歌裡，按到一半離開也會留著。後面歌詞一樣的段落，照前面按過的間隔自動對
   const Sync = {
     plan: [], autoK: -1, autoAt: 0, was: '', maybe: { key: '', list: [] },
+    // 只寫一遍的歌詞：全部對好了、歌還很長，後面多半會再唱一次。唱到哪一句就按那一句，照前面的間隔接下去
+    tail() { return !!song && !!song.plain && song.lines.some(l => l.text) && this.next() < 0; },
+    lastT() { return song.lines.reduce((m, l) => l.text && l.t < JSL.UNK ? Math.max(m, l.t) : m, 0); },
+    past() { return this.tail() && P.ready() && P.time() > this.lastT() + 1; },
+    again(i) {
+      if (!this.past() || !P.playing()) return false; const L = song.lines, n0 = (song.pass || [])[0] || L.length; if (!L[i] || !L[i].text || i >= n0) return false;
+      const t = P.time() - 0.2 * (parseFloat($('speed').value) || 1), t0 = L[i].t, d = P.duration() || Infinity, add = L.slice(i, n0).filter(l => t + l.t - t0 < d - 1), D = derived.slice(i, i + add.length); if (!add.length) return false;
+      song.pass = [...(song.pass || []), L.length]; const at = L.length; for (const l of add) { const c = Object.assign({}, l, { t: Math.max(0, Math.round((t + l.t - t0) * 1000) / 1000) }); delete c.w; L.push(c); } if (D.length === add.length) derived = derived.slice(0, at).concat(D.map(x => Object.assign({}, x)));
+      saveSong(); renderList(); resetPage(); renderStage(true); this.was = ''; this.paint(); return true;
+    },
+    undo() { const n = (song.pass || []).pop(); if (!n) return; const t = song.lines[n].t; song.lines.length = n; derived.length = n; saveSong(); renderList(); resetPage(); renderStage(true); P.seek(Math.max(0, t - 4)); this.was = ''; this.paint(); },
     next() { return song && song.plain ? song.lines.findIndex(l => l.text && l.t >= JSL.UNK) : -1; },
     paint() {
-      const no = !!song && !song.lines.some(l => l.text), k = this.next(), show = !!song && (no || k >= 0), b = $('syncBar'); if (b.hidden === show) b.hidden = !show; if (!show) { this.was = ''; return; }
-      const run = P.ready() && P.playing(), n = song.lines.filter(l => l.text && l.t < JSL.UNK).length, m = song.lines.filter(l => l.text).length, key = [song.key, no, k, run, this.plan.length > 0].join('|'); if (key === this.was) return; this.was = key;
+      const no = !!song && !song.lines.some(l => l.text), k = this.next(), tail = this.tail(), past = tail && this.past(), show = !!song && (no || k >= 0 || tail), b = $('syncBar'); if (b.hidden === show) b.hidden = !show; if (!show) { this.was = ''; return; }
+      const run = P.ready() && P.playing(), n = song.lines.filter(l => l.text && l.t < JSL.UNK).length, m = song.lines.filter(l => l.text).length, key = [song.key, no, k, run, this.plan.length > 0, tail, past, (song.pass || []).length].join('|'); if (key === this.was) return; this.was = key;
       if (no) {
         const l = this.maybe.key === song.key ? this.maybe.list : [], own = song;
         b.innerHTML = `<span class="muted">${l.length ? '有同名的歌，第一句是這樣嗎？' : '歌詞庫沒有這首'}</span>${l.map((x, i) => `<button class="mb" data-mb="${i}">「${JSL.esc((JSL.parseLRC(x.raw)[0] || {}).text || '')}」<small>${JSL.esc(x.artist)}</small></button>`).join('')}<button id="syncPaste" class="${l.length ? '' : 'primary'}">貼上歌詞</button>`; b.classList.toggle('pick', l.length > 0);
         b.querySelectorAll('[data-mb]').forEach(e => { e.onclick = () => { const x = l[+e.dataset.mb]; pickSeq++; this.use(own, x.raw, { plain: true, plainAt: Date.now(), lrclibId: x.id, cover: x.artist }); }; }); $('syncPaste').onclick = () => this.paste(); return;
-      } b.classList.remove('pick');
+      } b.classList.toggle('pick', tail);
+      if (tail) {
+        const f = song.lines.findIndex(l => l.text), u = (song.pass || []).length;
+        b.innerHTML = (past ? `<button id="syncMore" class="primary"><span>${run ? '又從頭唱就按' : '播放，聽後面還有沒有唱'}</span><b>${JSL.esc(song.lines[f].text)}</b></button>` : `<span class="muted">${u ? '後面照前面的間隔排好了，' : '都對好了，'}唱完如果又唱一次，再按一下</span>`) + (u ? '<button id="syncUndo">剛剛那段不對</button>' : '') + (past && run ? '<span class="muted">從別句唱起，就點那句歌詞</span>' : '') + '<button id="syncDone">沒有了，完成</button>';
+        if (past) $('syncMore').onclick = () => { if (!P.playing()) { P.play(); return; } this.again(f); }; if (u) $('syncUndo').onclick = () => this.undo(); $('syncDone').onclick = () => this.end(true); return;
+      }
       b.innerHTML = `<button id="syncGo" class="primary"><span>${!run ? (n ? '播放，繼續對時間' : '播放，邊聽邊對時間') : this.plan.length ? '這段和前面一樣，自動對好' : '唱到這句就按'}</span><b>${JSL.esc(song.lines[k].text)}</b></button><button id="syncBack">${n ? '退一句' : '歌詞不對'}</button><span class="muted">${n}／${m}</span>`;
       $('syncGo').onclick = () => this.tap(); $('syncBack').onclick = () => n ? this.back() : this.paste();
     },
@@ -5492,12 +5537,13 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
       const L = song.lines; this.plan = []; let best = 1;
       for (let j = 0; j < k; j++) { if (L[j].text !== L[k].text) continue; let q = 1; while (j + q < k && k + q < L.length && L[j + q].text === L[k + q].text && L[k + q].text) q++; if (q > best && q > 2) { best = q; this.plan = Array.from({ length: q - 1 }, (_, x) => [k + x + 1, t + L[j + x + 1].t - L[j].t]); } }
     },
-    tick(t) { const x = this.plan[0]; if (x && P.playing() && t >= x[1] && t < x[1] + 2) { this.plan.shift(); if (noTime(x[0])) { this.autoK = x[0]; this.autoAt = performance.now(); this.put(x[0], x[1]); this.end(); } } else if (x && (t >= x[1] + 2 || t < song.lines[x[0] - 1].t - 3)) this.plan = []; this.paint(); },
+    tick(t) { const x = this.plan[0]; if (x && P.playing() && t >= x[1] && t < x[1] + 2) { this.plan.shift(); if (noTime(x[0])) { this.autoK = x[0]; this.autoAt = performance.now(); this.put(x[0], x[1]); this.end(); } } else if (x && (t >= x[1] + 2 || t < song.lines[x[0] - 1].t - 3)) this.plan = []; if (this.tail() && P.duration() > 0 && t >= P.duration() - 2) { this.end(true); return; } this.paint(); },
     back() { const k0 = this.next(); let k = (k0 < 0 ? song.lines.length : k0) - 1; while (k >= 0 && !song.lines[k].text) k--; if (k < 0) return; const t = song.lines[k].t; this.plan = []; this.autoK = -1; this.put(k, JSL.UNK + k); const e = document.querySelector(`#lineList .ln[data-i="${k}"] .tm`); if (e) e.textContent = ''; P.seek(Math.max(0, t - 4)); this.was = ''; this.paint(); },
-    end() {
-      if (!song.plain || this.next() >= 0) return; this.plan = []; delete song.plain; song.byHand = true; song.offset = 0; delete song.offAuto; delete song.auto;
+    end(sure) {
+      if (!song.plain || this.next() >= 0) return; this.plan = []; if (!sure && P.duration() - P.time() > 40) { this.was = ''; this.paint(); return; }      // 後面還很長：先問有沒有再唱一次
+      delete song.plain; delete song.pass; song.byHand = true; song.offset = 0; delete song.offAuto; delete song.auto;
       const d = P.duration(); if (d > 0) { song.duration = d; song.fit = true; } if (song.youtubeId) { song.offVid = song.youtubeId; song.offs = Object.assign({}, song.offs, { [song.youtubeId]: 0 }); }
-      saveSong(); renderList(); resetPage(); renderStage(); toast('整首的時間都對好了！以後打開就會跟著唱，也能跟唱、一句一句練。');
+      saveSong(); this.was = ''; this.paint(); renderList(); resetPage(); renderStage(); toast('整首的時間都對好了！以後打開就會跟著唱，也能跟唱、一句一句練。');
     },
     // 自己貼：網路上找到的歌詞整段貼上就好。有時間就照時間，沒有就邊聽邊對
     paste() {
@@ -5513,6 +5559,10 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     async use(own, raw, extra) {
       const keep = {}; for (const k of ['youtubeId', 'youtubeSrc', 'youtubeTitle', 'youtubeCheckedAt', 'youtubeAlgo', 'youtubeAlts', 'youtubeBad', 'ytInfo', 'inst', 'itunesId', 'duration', 'art', 'album', 'apiArtist', 'catalog', 'canto']) if (own[k] !== undefined) keep[k] = own[k];
       await loadSongFromLRC(raw, own.title, own.artist, Object.assign({ key: own.key }, extra, keep), { silent: true });
+      const T = own.keepT, N = song.lines.filter(l => l.text), tx = N.map(l => l.text);      // 以前對好的時間：句數一樣就接回去
+      if (T && T.length && song.plain && song.key === own.key && T.every(x => x[0] < N.length) && new Set(T.map(x => x[0])).size === new Set(tx).size) {
+        song.lines = T.map(([k, t]) => Object.assign({}, N[k], { t })); if (song.lines.every(l => l.t < JSL.UNK)) { delete song.plain; song.byHand = true; song.fit = true; } saveSong(); await afterSongLoaded();
+      }
     },
   };
   // 跟唱圓點：日文一顆、羅馬拼音一顆，同步前進，每個詞跳一下。
