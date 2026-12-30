@@ -2614,7 +2614,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       if (w.cued) return w.t;
       const el = (performance.now() - w.at) / 1000, playing = yt.getPlayerState() === 1;
       // 剛換影片：可能先播廣告（狀態是「還沒開始」，回報的是廣告的時間），或跳落空、從頭開始播。這不是使用者拖的：真的開始播以前都算停在那一句，從頭播了就再跳一次
-      if (w.fresh && el < 120) { const st = yt.getPlayerState(); if (st === -1 || st === 3 || st === 5) return w.t; if (st === 1 && w.t > 5 && now < 5 && el > 0.3 && (w.tries || 0) < 3) { w.tries = (w.tries || 0) + 1; w.at = performance.now(); w.from = now; yt.seekTo(w.t, true); return w.t; } }
+      if (w.fresh) { const st = yt.getPlayerState(); if (st === -1 || (el < 120 && (st === 3 || st === 5))) return w.t; if (el < 120 && st === 1 && w.t > 5 && now < 5 && el > 0.3 && (w.tries || 0) < 3) { w.tries = (w.tries || 0) + 1; w.at = performance.now(); w.from = now; yt.seekTo(w.t, true); return w.t; } }
       if (now >= w.t - 0.02 && now < w.t + Math.max(1, el * 2.2 + 0.6)) { this.want = null; return now; }           // 到了
       if (now >= w.t - 0.6 && now < w.t && (!playing || el < 3)) return w.t;                                                          // 差一點點（影片只能跳到附近的畫面）
       const slack = 0.7 + (w.playing ? el * 2.2 : 0), stale = Math.abs(now - w.from) < slack || (w.old || []).some(x => now > x - 0.7 && now < x + slack && el < 3);      // old：前一次還沒跳到就又跳，YouTube 會先到前一次的位置，那不是使用者拖的
