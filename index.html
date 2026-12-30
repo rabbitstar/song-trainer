@@ -173,7 +173,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   body:has(#tapTip) #tour2 { visibility: hidden; }
   #modeSeg { display: flex; width: fit-content; max-width: 100%; margin: 12px auto 0; } #modeSeg button { white-space: nowrap; }
   .modeNote { padding: 2px 4px 8px; } .modeNote button { padding: 4px 10px; margin-left: 6px; }
-  #cFind.quiz > h2, #cFind.quiz #modeSeg, #cFind.quiz .searchBar, #cFind.quiz #findTabs { display: none; }
+  #cFind.quiz > h2, #cFind.quiz #modeSeg, #cFind.quiz .searchBar, #cFind.quiz #findTabs, #cFind.quiz #learnSeg { display: none; }
   #pageBox { display: flex; flex-direction: column; justify-content: center; gap: calc(22px * var(--fs)); }
   .pline { transition: opacity .25s; opacity: .55; cursor: pointer; } .pline > div { transform: scale(.86); }      /* 用縮放不改版面，換句時畫面不會跳 */
   .pline.cur, .pline.soon { opacity: 1; } .pline.cur > div { transform: none; } .pline.done { opacity: .5; }
@@ -301,6 +301,15 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   .wRow .jp { font-family: var(--song); font-size: 21px; } .wRow .rd { color: var(--muted); font-size: 14px; } .wRow .du { grid-row: 1; grid-column: 3; font-size: 13px; } .wRow .du.now { color: var(--accent); } .wRow .mn, .wRow .fr { grid-column: 1 / -1; } .wRow .fr { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wRow .fr b { font-weight: 400; color: var(--mint); margin-right: 8px; }
   .rv { text-align: center; } .rv .blank { border-bottom: 3px solid var(--accent); margin: 0 4px; } .rv mark { background: none; color: var(--accent); } .rv .kOpt button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; } .rv .kOpt b { font-family: var(--song); font-size: 21px; font-weight: 500; } .rv .kOpt small { color: var(--muted); font-size: 14px; } .rvHd { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0; } .rvHd .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rv .kOpt { margin: 10px 0 0; } #rvMsg { min-height: 60px; margin-top: 12px; line-height: 1.7; } #rvMsg button { margin-top: 10px; }
   .vVol { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 6px auto 0; color: var(--muted); font-size: 14px; } .vVol svg.i { width: 18px; height: 18px; } .vVol input { width: 140px; height: 32px; } .vVol b { min-width: 28px; font-weight: 400; text-align: left; } #kInfo .kFoot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; margin-top: 8px; } #kInfo .vVol { margin: 0; } #kInfo .vVol span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #kInfo .vVol input { width: 90px; } #voiceSet .vVol { margin: 0; justify-content: flex-start; }
+  #learnSeg { display: flex; width: fit-content; margin: 0 auto 14px; } #learnBox { max-width: 620px; margin: 0 auto; } #lnLang, #lnWay { display: flex; width: fit-content; margin: 0 auto; } #lnLang button { background: none; color: var(--muted); } #lnLang button.on { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 8px; } #lnLang { background: none; }
+  .lnNow { text-align: center; margin: 10px 0 18px; padding: 18px 14px; border-radius: 20px; background: rgba(38,48,106,.75); } .lnNow small { color: var(--mint); font-size: 14px; } .lnNow h3 { font-size: 23px; font-weight: 400; margin: 2px 0 4px; } .lnNow .jp { font-family: var(--song); font-size: 19px; color: var(--muted); } #lnGo { margin: 14px 0 18px; min-width: 190px; justify-content: center; } .lnNow .seg + .muted { margin-top: 8px; font-size: 14px; } .lk { background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; margin-top: 6px; }
+  .lnSum { text-align: center; color: var(--muted); margin-bottom: 8px; } .lnSum b { color: var(--text); font-weight: 400; } .lnSongs summary { cursor: pointer; text-align: center; min-height: 44px; line-height: 44px; color: var(--accent); }
+  .lnList button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 8px 10px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; } .lnList button:hover { background: rgba(255,255,255,.05); } .lnList .no { width: 30px; text-align: center; font-size: 20px; color: var(--muted); } .lnList .ok .no, .lnList svg.i { color: var(--mint); } .lnList .tx, .lnSong .tx, .lsEx .tx { flex: 1; min-width: 0; } .lnList b, .lnSong b { display: block; font-weight: 400; font-size: 17px; } .lnList small, .lnSong small { display: block; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lnSong { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line); text-align: left; } .lnSong img, .lnSong .noart { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex: none; } .lnSong .noart { display: grid; place-items: center; background: #26306a; color: var(--muted); } .lnSong b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fv.on { color: #ff8fb0; } .fv.on svg { fill: currentColor; } .lnSong .go { min-height: 44px; }
+  .ls h3 { font-size: 20px; font-weight: 400; margin: 14px 0 8px; } .lsW { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding-left: 50px; } .lsW b { font-family: var(--song); font-size: 46px; font-weight: 500; line-height: 1.3; } .lsK { color: var(--muted); font-size: 17px; min-height: 26px; } .lsM { font-size: 21px; color: var(--accent); }
+  .lsEx { display: flex; align-items: center; gap: 6px; margin: 12px auto 0; padding: 8px 6px 8px 16px; max-width: 520px; border-radius: 16px; background: var(--panel); text-align: left; } .lsEx .jp { font-family: var(--song); font-size: 20px; line-height: 1.8; } .lsEx .trans { font-size: 15px; } #lsSong { margin-top: 12px; min-height: 172px; } #lsSong > .muted { padding-top: 30px; } @media (max-width: 760px) { #lsSong { margin-top: 6px; } .lsW { margin-top: 2px; } .lsW b { font-size: 38px; } .lsK { font-size: 16px; min-height: 24px; } .lsM { font-size: 19px; } } #lsSong .row { justify-content: center; margin: 8px 0 4px; } #lsSong mark, #lsLine mark { background: none; color: var(--accent); } #lsSong .romaji { font-size: 16px; } .lsBy { font-size: 14px; } .ls .stNav { grid-template-columns: 1fr 1.6fr; }
+  .lsAll { display: grid; gap: 6px; margin: 0 auto; max-width: 520px; } .lsAll button { display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 0 12px; align-items: center; text-align: left; border-radius: 14px; padding: 6px 16px; background: var(--panel); border-color: transparent; } .lsAll b { grid-row: span 2; font-family: var(--song); font-size: 23px; font-weight: 500; } .lsAll small { color: var(--muted); font-size: 14px; } .lsAll span { grid-column: 2; font-size: 16px; } .lsTip { max-width: 520px; margin: 14px auto 0; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--mint); text-align: left; line-height: 1.75; } .lsTip b { display: block; font-weight: 400; color: var(--mint); font-size: 14px; } .lsNew { margin-top: 22px !important; }
+  body.noDeck #deck { display: none !important; } @media (min-width: 900px) { body.study.noDeck #vSing { grid-template-columns: minmax(0, 760px); } body.study.noDeck #cPrac { grid-column: 1 !important; } } body.lsn header .onSing { display: none !important; } body.lsn header h1.onHome { display: block !important; } body.study.lsDeck #deck { display: block; min-height: 200px; } body.lsHold #deck #ytBox { visibility: hidden; } body.lsHold #deck::before { content: '正在準備這首歌…'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
   #kanaBox { max-width: 620px; margin: 0 auto; } #kanaBox h3 { font-size: 16px; font-weight: 400; margin: 18px 0 8px; } .kTop { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 10px; }
   .kGrid { display: grid; gap: 8px; } .kGrid.c5 { grid-template-columns: repeat(5, 1fr); } .kGrid.c3 { grid-template-columns: repeat(3, 1fr); } .kGrid button { padding: 8px 4px 10px; border-radius: 14px; text-align: center; line-height: 1.3; } .kGrid b { display: block; font-family: var(--song); font-size: 26px; font-weight: 500; } .kGrid small { display: block; color: var(--muted); font-size: 14px; }
   .kGrid i { display: block; height: 4px; border-radius: 2px; margin: 6px 8px 0; background: linear-gradient(to right, var(--mint) calc(var(--n) * 33.4%), var(--line) 0); } .kGrid button.on { border-color: var(--accent); background: #3a4794; }
@@ -441,9 +450,11 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
       <div id="modeSeg" class="seg" role="group" aria-label="想唱哪一種語言"><button data-m="all">全部</button><button data-m="ja">日語</button><button data-m="ko">韓語</button><button data-m="en">英語</button><button data-m="zh">國語</button><button data-m="nan">台語</button></div>
       <div id="tour1" class="tour in" hidden></div>
       <div id="today" hidden><div id="tdRow"><div id="tdMsg"><b></b><small></small></div><button id="tdGo" class="primary">開始</button></div><div id="last" hidden><div id="lastArt"></div><div class="tx"><div id="lastName"></div><div id="lastSub" class="muted"></div></div><button id="resume" aria-label="繼續唱"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button></div><div id="tdFoot"><span id="tdNums"></span><button id="tdSwap">換一首</button></div></div>
-      <div id="findTabs"><button data-tab="find">搜尋<span class="x">結果</span></button><button data-tab="hist">最近<span class="x">唱過</span></button><button data-tab="fav">最愛</button><button data-tab="prac"><span class="x">練習</span>紀錄</button><button data-tab="words">單字</button><button data-tab="kana">五十音</button></div>
+      <div id="findTabs"><button data-tab="find">搜尋<span class="x">結果</span></button><button data-tab="hist">最近<span class="x">唱過</span></button><button data-tab="fav">最愛</button><button data-tab="prac"><span class="x">練習</span>紀錄</button><button data-tab="learn">學習</button></div>
+      <div id="learnSeg" class="seg" role="group" aria-label="學習" hidden><button data-tab="learn">上課</button><button data-tab="words">單字本</button><button data-tab="kana">五十音</button></div>
       <div id="findStatus" class="muted" aria-live="polite"></div>
       <div id="songList" class="songs"></div>
+      <div id="learnBox" hidden></div>
       <div id="kanaBox" hidden></div>
       <div id="wordBox" hidden></div>
     </section>
@@ -626,7 +637,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.44（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.45（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -980,7 +991,9 @@ JSL.shuffle = function (arr) {
 };
 
 // YouTube 標題 → LRCLIB 搜尋關鍵字
-JSL.normName = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+JSL.keyName = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');      // 存檔用的編號：寫法不能再變，不然找不到以前存的歌
+// 比對用：Beyoncé＝Beyonce、Álvaro＝Alvaro（只拿掉英文字母上的符號，假名的濁點照留）
+JSL.normName = s => JSL.keyName(String(s || '').normalize('NFKD').replace(/([a-z])[\u0300-\u036f]+/gi, '$1'));
 JSL.cleanAuthor = a => String(a || '').replace(/\s*-\s*topic$/i, '').replace(/\b(official|vevo|channel)\b|公式|チャンネル|オフィシャル/gi, '').trim();
 JSL.buildQueries = function (title, author) {
   const qs = [];
@@ -1122,7 +1135,7 @@ JSL.ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pad
 JSL.wordId = (lang, w) => lang + '|' + (w.b || w.s) + '|' + (!w.b || w.b === w.s ? w.k : '');
 JSL.nextDue = (box, ok, today) => { const b = ok ? Math.min(box + 1, JSL.GAPS.length - 1) : 0; return { box: b, due: today + JSL.GAPS[b] }; };
 // 會唱的句子用很短的代號記（同一句重複的副歌只算一次）
-JSL.lineId = t => { const x = JSL.normName(t) || String(t || '').trim(); let h = 2166136261; for (const c of x) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return x ? (h >>> 0).toString(36) : ''; };
+JSL.lineId = t => { const x = JSL.keyName(t) || String(t || '').trim(); let h = 2166136261; for (const c of x) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return x ? (h >>> 0).toString(36) : ''; };
 JSL.cleanGot = o => { const out = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {}).slice(0, 2000)) { const l = v && typeof v === 'object' ? Object.keys(v).filter(x => /^[a-z0-9]{1,7}$/.test(x)).slice(0, 1000) : []; if (l.length && k.length <= 400 && k !== '__proto__') out[k] = Object.fromEntries(l.map(x => [x, 1])); } return out; };
 // 歌曲清單的語言：歌名看得出來的照歌名，看不出來的看目錄分類，再看同一位歌手的其他歌
 JSL.genreLang = g => /k-?pop|韓|한국/i.test(g || '') ? 'ko' : /canto|粵|粤|mando|國語|国语|c-?pop|chinese|中国|中國|台語/i.test(g || '') ? 'zh' : /j-?pop|j-?rock|anime|アニメ|日本|ボーカロイド|vocaloid|演歌|歌謡|ジャパニーズ/i.test(g || '') ? 'ja' : '';
@@ -1201,14 +1214,21 @@ JSL.dedupeSongs = function (list, keyOf = JSL.songGroups(list), q = '') {
 JSL.detectArtist = function (q, list) {
   const nq = JSL.normName(q);
   if (!nq) return null;
-  const counts = new Map();
+  const counts = new Map(), show = id => list.filter(it => it.artistId === id).sort((a, b) => (JSL.normName(b.artistName) === nq) - (JSL.normName(a.artistName) === nq) || a.artistName.length - b.artistName.length)[0];
+  // 名字完全一樣的優先：搜「コブクロ」不能變成一起合唱過的「絢香×コブクロ」
+  for (const it of list) if (it.artistId && [it.artistName, ...(it._alt || [])].some(x => JSL.normName(x) === nq)) counts.set(it.artistId, (counts.get(it.artistId) || 0) + 1);
+  { const [x] = [...counts].sort((a, b) => b[1] - a[1]); if (x && x[1] >= 2) return show(x[0]); counts.clear(); }
   for (const it of list.slice(0, 25)) {
     const an = JSL.normName(it.artistName);
     if (an === nq || (nq.length >= 2 && an.includes(nq))) counts.set(it.artistId, (counts.get(it.artistId) || 0) + 1);
   }
   let best = null, n = 0;
   for (const [id, c] of counts) if (c > n) { best = id; n = c; }
-  return n >= 2 ? list.find(it => it.artistId === best) : null;
+  if (n >= 2) return show(best);
+  // 打原文名（성시경），目錄卻登記成別的寫法（Sung Si Kyung、成始璄）：找到的幾乎都是同一位、歌名又和查的字無關，就是他
+  const own = new Map(), T = it => JSL.normName(JSL.baseTrack(it.trackName)); for (const it of list) if (it.artistId) { const e = own.get(it.artistId) || own.set(it.artistId, { n: 0, t: new Set() }).get(it.artistId); e.n++; e.t.add(T(it)); }
+  const [id, e] = [...own].sort((a, b) => b[1].n - a[1].n)[0] || [0, null]; if (!e || nq.length < 2 || e.t.size < 8 || e.n < list.length * 0.6 || list.some(it => { const t = T(it); return t.includes(nq) || (t.length > 1 && nq.includes(t)); })) return null;
+  for (const it of list) if (it.artistId === id) it._alt = [...new Set([q, ...(it._alt || [])])].slice(0, 3); return list.find(it => it.artistId === id);
 };
 
 // ---------- 台語（台羅拼音） ----------
@@ -1297,9 +1317,10 @@ JSL.ttmlLines = function (xml) {
 };
 // 拉丁字母的語言：看常用字，分不出來就當英文
 JSL.latinLang = function (t) {
-  const W = { en: 'the you and i to it my is me of that in your we are for on be don', es: 'que de no la el y en mi un una por con para te lo como más yo tu es se', fr: 'je de la le et les un une que pas est dans tu mon des en pour qui sur moi', de: 'ich und die der das nicht du ist ein zu mich wir es mit dir den auf in so', it: 'che di non la il un una per mi sei con io è ti del ma come più nel', pt: 'que não eu de um uma você meu com para se na no mais do da por é te os' };
+  const W = { en: 'the you and i to it my is me of that in your we are for on be don', es: 'que de no la el y en mi un una por con para te lo como más yo tu es se está qué pero si cuando muy eres soy todo ya mí tú al los las del', fr: "je de la le et les un une que pas est dans tu mon des en pour qui sur moi j c qu où ça ne ce il elle nous vous ai as on si comme avec plus mais au du ma ta ton te me tout es se son sa toi", de: 'ich und die der das nicht du ist ein zu mich wir es mit dir den auf in so', it: 'che di non la il un una per mi sei con io è ti del ma come più nel', pt: 'que não eu de um uma você meu com para se na no mais do da por é te os' };
+  const MARK = { es: /[ñ¿¡]|[áíóú]/gi, fr: /[çœêèàùîôû]|\b(?:j|c|qu|n|d|s|m|t)['’](?=[a-zéêàh])/gi, pt: /[ãõ]/gi, de: /[äöüß]/gi };      // 只有那種語言才常用的字母、縮寫
   const ws = t.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean); let best = 'en', top = 0;
-  for (const k in W) { const set = new Set(W[k].split(' ')), n = ws.filter(x => set.has(x)).length * (k === 'en' ? 1.15 : 1); if (n > top) { top = n; best = k; } }
+  for (const k in W) { const set = new Set(W[k].split(' ')), n = ws.filter(x => set.has(x)).length * (k === 'en' ? 1.15 : 1) + (MARK[k] ? (t.match(MARK[k]) || []).length : 0); if (n > top) { top = n; best = k; } }
   return top >= 3 ? best : 'en';
 };
 // ---------- 讀音校正 ----------
@@ -1845,6 +1866,335 @@ JSL.kanaParts = function (kana) {
   return out.map(x => Object.assign(x, { k: [...x.h].map(c => /[\u3041-\u3096]/.test(c) ? String.fromCharCode(c.charCodeAt(0) + 0x60) : c).join('') }));
 };
 // ---------- 假名與助詞的小教材（逐字學） ----------
+/*LESSON*/
+// ---------- 上課 ----------
+// 日文：統計 675 首歌的歌詞，挑常出現又好懂的（120 個有 100 個是 JLPT N5、N4）；韓文、英文挑歌詞常用的。意思、例句、小重點是自己寫的。
+// 歌只記「哪幾首有這個詞」，不放歌詞：上課時才到歌詞庫載入那首歌，找出那一句。
+// 歌：歌手|歌名|秒數
+JSL.LSONG = { ja: "高橋洋子|残酷な天使のテーゼ|246~スピッツ|チェリー|260~Official髭男dism|Pretender|327~一青窈|ハナミズキ|330~優里|ドライフラワー|286~スピッツ|空も飛べるはず|271~DISH//|猫|276~平井堅|瞳をとじて|343~結束バンド|星座になれたら|258~中島みゆき|糸|307~YOASOBI|夜に駆ける|261~MISIA|Everything|420~森山直太朗|さくら(独唱)|256~Kiroro|未来へ|331~GReeeeN|キセキ|272~松田聖子|赤いスイートピー|221~木村弓|いつも何度でも|216~DREAMS COME TRUE|何度でも|223~秦基博|ひまわりの約束|315~ZARD|負けないで|228~坂本九|上を向いて歩こう|188~Goose house|光るなら|254~中島美嘉|雪の華|342~ヨルシカ|ただ君に晴れ|199~レミオロメン|粉雪|324~夏川りみ|涙そうそう|256~LiSA|炎|274~ゆず|栄光の架橋|327~BUMP OF CHICKEN|天体観測|264~LiSA|紅蓮華|238~レミオロメン|3月9日|263~宇多田ヒカル|First Love|259~米津玄師|Lemon|256~大塚愛|プラネタリウム|308~globe|DEPARTURES|323~スキマスイッチ|奏|329~Kiroro|長い間|282~コブクロ|蕾|364~RADWIMPS|なんでもないや|196~7!!|オレンジ|352~槇原敬之|もう恋なんてしない|273~supercell|君の知らない物語|339~Aimer|カタオモイ|223~いきものがかり|YELL|357~MONGOL800|小さな恋のうた|223~back number|クリスマスソング|340~YOASOBI|群青|248~DREAMS COME TRUE|LOVE LOVE LOVE|204~徳永英明|壊れかけのRadio|366~斉藤和義|歌うたいのバラッド|396~あいみょん|マリーゴールド|307~宇多田ヒカル|花束を君に|280~奥華子|ガーネット|319~手嶌葵|明日への手紙|319", ko: "IU|Through the Night|253~IU|Love wins all|271~TAEYEON|Rain|222~Sung Si Kyung|Every Moment of You|243~BLACKPINK|STAY|230~BTS|Spring Day|275~MAMAMOO|Starry Night|211~IU|Good Day|234~DAY6|You Were Beautiful|283~BOL4|Travel|221~BOL4|Galaxy|214~IU|Palette|217~TAEYEON|Four Seasons|188~BIGBANG|Still Life|188~SEVENTEEN|Don't Wanna Cry|203~2NE1|Missing You|220~Jung Seung Hwan|If It Is You|273~TWICE|What is Love?|208~Girls' Generation|Into The New World|266~Paul Kim|Every day, Every Moment|210~CRUSH|Beautiful|228~IU|eight|168~Davichi|This Love|225~TAEYEON|Fine|209~IU|Strawberry moon|205~AKMU|How can I love the heartbreak, you're the one I love|295~TWICE|TT|213~TWICE|CHEER UP|209~TWICE|Feel Special|207~NewJeans|Hype Boy|179~Busker Busker|Cherry Blossom Ending|261~NewJeans|Ditto|186", en: "Vance Joy|Riptide|202~Adele|Someone Like You|285~Ed Sheeran|Perfect|263~Ed Sheeran|Photograph|259~Carpenters|Yesterday Once More|239~Lukas Graham|7 Years|237~Taylor Swift|Love Story|235~Wiz Khalifa|See You Again|230~Charlie Puth|We Don't Talk Anymore|218~Lewis Capaldi|Someone You Loved|182~Maroon 5|Memories|189~Adele|Hello|296~The Beatles|Yesterday|125~Jason Mraz|I'm Yours|243~Sam Smith|Stay With Me|173~Carpenters|Top of the World|179~Bruno Mars|Talking to the Moon|218~Maroon 5|She Will Be Loved|258~Ed Sheeran|Thinking Out Loud|282~Coldplay|Fix You|295~John Legend|All of Me|270~Bruno Mars|When I Was Your Man|214~OneRepublic|Secrets|225~Westlife|My Love|232~Backstreet Boys|I Want It That Way|213~Oasis|Don't Look Back in Anger|288~Green Day|Wake Me Up When September Ends|286~Harry Styles|As It Was|167~Westlife|I Lay My Love on You|208~Rick Astley|Never Gonna Give You Up|214~Oasis|Wonderwall|259~James Arthur|Say You Won't Let Go|211~Wilson Phillips|Hold On|267~Jason Mraz|I Won't Give Up|240~Daniel Powter|Bad Day|234~Justin Bieber|Lonely|149~Alan Walker|Faded|213~Coldplay|The Scientist|309~Lady Gaga|Shallow|216~Calum Scott|You Are the Reason|204~The Chainsmokers|Something Just Like This|247~Katy Perry|Firework|228~Boyzone|No Matter What|274~Pharrell Williams|Happy|233~Imagine Dragons|Demons|178~Avicii|Wake Me Up|250~Shawn Mendes|Treat You Better|188~The Beatles|Hey Jude|431" };
+// 課：@語言 課名;小重點，下面一行一個詞：詞;讀音;意思;歌詞裡的寫法（! 表示後面不能再接字）;平常的例句;例句中文;哪幾首歌有
+JSL.LESSON = String.raw`@ja 我和你;歌裡的「你」幾乎都用「君」。「僕」是男生的說法，但女歌手唱也很常見。
+私;わたし;我;私|わたし;私《わたし》は台湾人《たいわんじん》です。;我是台灣人。;0 31 9
+君;きみ;你（歌裡最常用）;君|きみ|キミ;君《きみ》の声《こえ》が好《す》き。;我喜歡你的聲音。;1 38 42
+僕;ぼく;我（男生用）;僕|ボク;僕《ぼく》も行《い》く。;我也去。;1 48 38
+あなた;あなた;你（比較正式）;あなた|貴方;あなたの名前《なまえ》は？;你叫什麼名字？;0 31 38
+二人;ふたり;兩個人;二人|ふたり|2人;二人《ふたり》で歌《うた》おう。;兩個人一起唱吧。;0 38 44
+@ja 心情;平常告白說「好きです」就好，「愛してる」很重，多半只在歌裡聽到。
+心;こころ;心;心(?!配)|こころ;心《こころ》から、ありがとう。;打從心裡謝謝你。;2 48 38
+好き;すき;喜歡;好き;この歌《うた》が好《す》きです。;我喜歡這首歌。;2 3 42
+恋;こい;戀愛;恋(?!人);これが恋《こい》かな。;這就是戀愛嗎。;2 31 48
+愛;あい;愛;愛;愛《あい》してるよ。;我愛你。;2 3 42
+気持ち;きもち;心情、感覺;気持ち|きもち;今《いま》の気持《きも》ちは？;現在心情如何？;3 40 46
+@ja 現在和以後;「もう」後面是肯定句就是「已經」，否定句就是「不再」。
+今;いま;現在;今(?![日年夜度更])|いま;今《いま》、何時《なんじ》？;現在幾點？;4 5 31
+いつか;いつか;總有一天;いつか;いつか日本《にほん》に行《い》きたい。;總有一天想去日本。;4 31 38
+ずっと;ずっと;一直;ずっと;ずっと待《ま》っていた。;我一直在等。;4 5 38
+もう;もう;已經；不再;もう(?![少一]);もう大丈夫《だいじょうぶ》。;已經沒事了。;4 38 27
+まだ;まだ;還、還沒;まだ;まだ眠《ねむ》くない。;我還不睏。;4 31 18
+@ja 今天明天;「明日」在歌裡唸 あした 或 あす 都有，看旋律需要幾個音。
+今日;きょう;今天;今日|きょう;今日《きょう》は暑《あつ》いね。;今天好熱喔。;6 38 42
+明日;あした;明天;明日|あした;また明日《あした》。;明天見。;6 31 38
+昨日;きのう;昨天;昨日|きのう;昨日《きのう》、映画《えいが》を見《み》た。;昨天看了電影。;6
+毎日;まいにち;每天;毎日;毎日《まいにち》歌《うた》を聞《き》く。;每天聽歌。;6 7 45
+日々;ひび;每一天、日子;日々;忙《いそが》しい日々《ひび》が続《つづ》く。;忙碌的日子一直持續。;6 27 44
+@ja 夜空;名詞接名詞中間放「の」：夜の空＝夜晚的天空。
+空;そら;天空;空(?![っ虚白気]);空《そら》が青《あお》い。;天空很藍。;8 9 48
+星;ほし;星星;星;星《ほし》がきれいだ。;星星很漂亮。;8 48 38
+月;つき;月亮;月(?!日);月《つき》を見《み》る。;看月亮。;8 38 3
+夜;よる;夜晚;夜(?!明);夜《よる》は静《しず》かだ。;夜晚很安靜。;8 27 11
+光;ひかり;光;光;光《ひかり》が見《み》える。;看得到光。;8 27 32
+@ja 身體;「目」是平常說的眼睛，歌詞常寫成比較詩意的「瞳」。
+手;て;手;手(?!紙);手《て》をつなごう。;我們牽手吧。;10 11 48
+目;め;眼睛;目(?!覚)|瞳;目《め》を閉《と》じて。;閉上眼睛。;10 27 19
+声;こえ;（人的）聲音;声;声《こえ》が聞《き》こえる。;聽得到聲音。;10 38 42
+涙;なみだ;眼淚;涙|なみだ;涙《なみだ》が出《で》る。;流眼淚。;10 38 44
+笑顔;えがお;笑容;笑顔;笑顔《えがお》が素敵《すてき》だ。;笑容很棒。;10 38 18
+@ja 每天做的事;動詞變成「〜て」就能接下一個動作或拜託人：見る → 見て（看、你看）。
+見る;みる;看;見(る|て|た|ない|よう);テレビを見《み》る。;看電視。;13 48 38
+聞く;きく;聽；問;[聞聴][くいかこ];音楽《おんがく》を聞《き》く。;聽音樂。;12 48 6
+言う;いう;說;言[うっわえい];もう一度《いちど》言《い》って。;再說一次。;12 44 18
+行く;いく;去;行[くこっか];学校《がっこう》に行《い》く。;去學校。;13 38 27
+待つ;まつ;等;待[っつちた];ちょっと待《ま》って。;等一下。;12 3 36
+@ja 動起來;動詞的「〜たい」＝想做：会う → 会いたい（想見面）。
+会う;あう;見面;[会逢][いうえっお];友達《ともだち》に会《あ》う。;跟朋友見面。;14 15 42
+歩く;あるく;走路;歩;駅《えき》まで歩《ある》く。;走到車站。;14 27 44
+笑う;わらう;笑;笑[うっいえわお];もっと笑《わら》って。;多笑一點。;14 38 11
+走る;はしる;跑;走;毎朝《まいあさ》走《はし》る。;每天早上跑步。;15 27 9
+泣く;なく;哭;泣;泣《な》かないで。;不要哭。;15 31 38
+@ja 問問題;平常問句在句尾加「か」，歌裡多半省略，只把尾音揚起來。
+何;なに;什麼;何(?!処);何《なに》が食《た》べたい？;想吃什麼？;16 17 48
+誰;だれ;誰;誰;あの人《ひと》は誰《だれ》？;那個人是誰？;17 31 27
+どこ;どこ;哪裡;どこ|何処;トイレはどこですか？;廁所在哪裡？;16 31 38
+いつ;いつ;什麼時候;いつ(?![かもの]);誕生日《たんじょうび》はいつ？;生日是什麼時候？;16 9 44
+どうして;どうして;為什麼;どうして;どうして遅《おく》れたの？;為什麼遲到？;17 18 47
+@ja 這個那個;こ＝靠近我，そ＝靠近你，あ＝離兩個人都遠；想起回憶裡的事也用「あの」。
+この;この;這個（接名詞）;この;この店《みせ》はおいしい。;這家店很好吃。;18 11 6
+その;その;那個（靠近你）;その;その服《ふく》、いいね。;你那件衣服不錯。;18 38 27
+あの;あの;那個（兩人都遠）;あの;あの日《ひ》を覚《おぼ》えてる？;你還記得那一天嗎？;19 38 27
+ここ;ここ;這裡;ここ(?!ろ);ここに座《すわ》って。;坐這裡。;18 39 43
+そこ;そこ;那裡;そこ(?!ら);そこに置《お》いて。;放那裡。;19 8 35
+@ja 四季;日文歌很愛寫季節，春天的歌多半在講離別（日本四月開學）。
+春;はる;春天;春;春《はる》が来《き》た。;春天來了。;20 48 15
+夏;なつ;夏天;夏;夏《なつ》は海《うみ》に行《い》く。;夏天去海邊。;20 38 3
+秋;あき;秋天;秋;秋《あき》は涼《すず》しい。;秋天很涼。;20 43
+冬;ふゆ;冬天;冬;冬《ふゆ》は寒《さむ》い。;冬天很冷。;22 34 49
+花;はな;花;花(?!火);花《はな》が咲《さ》く。;花開了。;21 29 1
+@ja 天氣和海;天氣名詞加「が」再接動詞：雨が降る（下雨）、風が吹く（颳風）。
+雨;あめ;雨;雨;雨《あめ》が降《ふ》っている。;正在下雨。;25 32 39
+風;かぜ;風;風;風《かぜ》が強《つよ》い。;風很大。;24 48 38
+雪;ゆき;雪;雪;雪《ゆき》を見《み》たことがない。;我沒看過雪。;24 34 1
+雲;くも;雲;雲;雲《くも》が白《しろ》い。;雲很白。;23 8 30
+海;うみ;海;海;海《うみ》が見《み》える部屋《へや》。;看得到海的房間。;23 5 15
+@ja 往前看;「夢」可以是晚上做的夢，也可以是夢想，要看前後文。
+夢;ゆめ;夢、夢想;夢;夢《ゆめ》を見《み》た。;做了夢。;26 27 48
+願い;ねがい;願望;願い;願《ねが》いが叶《かな》う。;願望實現。;26 8 7
+未来;みらい;未來;未来;未来《みらい》は明《あか》るい。;未來是光明的。;26 11 18
+約束;やくそく;約定;約束;約束《やくそく》を守《まも》る。;遵守約定。;26 2 43
+希望;きぼう;希望;希望;希望《きぼう》を持《も》とう。;要抱著希望。;27 21 50
+@ja 難過的時候;い形容詞把「い」換成「かった」就是過去：悲しい → 悲しかった。
+悲しい;かなしい;悲傷的;悲し|哀し;悲《かな》しい映画《えいが》だった。;是部悲傷的電影。;28 31 38
+痛い;いたい;痛的;痛;頭《あたま》が痛《いた》い。;頭痛。;28 11 26
+一人;ひとり;一個人;一人|ひとり(?!で)|独り|1人;一人《ひとり》で行《い》く。;一個人去。;28 42 23
+寂しい;さびしい;寂寞的;寂し|淋し|さみし|さびし;一人《ひとり》は寂《さび》しい。;一個人很寂寞。;10 38 32
+怖い;こわい;可怕的;怖;お化《ば》けが怖《こわ》い。;怕鬼。;10 13 46
+@ja 是什麼樣子;い形容詞直接放在名詞前面，不用加「的」：優しい人（溫柔的人）。
+優しい;やさしい;溫柔的;優し|やさし;母《はは》は優《やさ》しい。;媽媽很溫柔。;29 48 38
+強い;つよい;強的、堅強的;強[いくさ];もっと強《つよ》くなりたい。;想變得更強。;29 30 11
+美しい;うつくしい;美麗的;美し;美《うつく》しい景色《けしき》だ。;好美的景色。;29
+綺麗;きれい;漂亮；乾淨;綺麗|きれい|キレイ;部屋《へや》がきれいだ。;房間很乾淨。;30 8 2
+新しい;あたらしい;新的;新し;新《あたら》しい靴《くつ》を買《か》った。;買了新鞋子。;31 35 16
+@ja 回憶;「思い出す」是動作（想起來），「思い出」是東西（回憶）。
+忘れる;わすれる;忘記;忘れ;傘《かさ》を忘《わす》れた。;忘了帶傘。;32 31 42
+覚える;おぼえる;記得、記住;覚え;歌詞《かし》を覚《おぼ》える。;背歌詞。;32 38 19
+思い出;おもいで;回憶;思い出(?![すしせさ])|想い出(?![すしせさ]);いい思《おも》い出《で》になった。;成了美好的回憶。;32 23 6
+思い出す;おもいだす;想起來;思い出[すしせさ]|想い出[すしせさ];昔《むかし》を思《おも》い出《だ》す。;想起以前。;17 27 11
+名前;なまえ;名字;名前;名前《なまえ》を呼《よ》んで。;叫我的名字。;17 38 4
+@ja 變化;「〜ない」是不會、不要的意思：変わらない（不會變）、終わらない（不會結束）。
+変わる;かわる;改變;変わ;色《いろ》が変《か》わる。;顏色改變。;33 48 42
+終わる;おわる;結束;終わ;仕事《しごと》が終《お》わった。;工作結束了。;33 42 27
+消える;きえる;消失、熄滅;消え;電気《でんき》が消《き》えた。;燈熄了。;33 11 39
+始まる;はじまる;開始;始ま;授業《じゅぎょう》が始《はじ》まる。;開始上課。;34 2 51
+続く;つづく;持續;続;雨《あめ》が続《つづ》く。;雨一直下。;34 27 3
+@ja 想傳給你;「〜たい」和「〜てほしい」不同：伝えたい＝我想說，信じてほしい＝希望你相信。
+信じる;しんじる;相信;信じ;私《わたし》を信《しん》じて。;相信我。;36 18 25
+守る;まもる;守護;守;家族《かぞく》を守《まも》る。;保護家人。;35 26 29
+伝える;つたえる;傳達;伝え;気持《きも》ちを伝《つた》える。;傳達心意。;35 26 28
+届く;とどく;送到、傳到;届;荷物《にもつ》が届《とど》いた。;包裹到了。;35 44 18
+抱きしめる;だきしめる;緊緊抱住;抱きしめ|抱き締め;ぎゅっと抱《だ》きしめる。;緊緊抱住。;35 11 44
+@ja 地方;「に」用在目的地或存在的地方，「で」用在做事的地方：部屋にいる／部屋で寝る。
+世界;せかい;世界;世界;世界《せかい》は広《ひろ》い。;世界很大。;38 44 5
+部屋;へや;房間;部屋;部屋《へや》を片付《かたづ》ける。;整理房間。;38 4
+街;まち;城市、街上;街|町;街《まち》を歩《ある》く。;在街上走。;37 48 6
+道;みち;路;道;道《みち》に迷《まよ》った。;迷路了。;37 48 27
+場所;ばしょ;地方;場所;いい場所《ばしょ》を知《し》ってる。;我知道一個好地方。;37 31 11
+@ja 歌裡的小字;這些字拿掉句子也通，但加了語氣就不一樣，歌詞很愛用。
+きっと;きっと;一定（猜測）;きっと;きっとできるよ。;你一定做得到。;1 39 31
+すぐ;すぐ;馬上;すぐ;すぐ行《い》くね。;我馬上去。;1 44 18
+また;また;又、再;また(?!た);また会《あ》おう。;下次再見。;1 31 38
+もっと;もっと;更、再多一點;もっと;もっと食《た》べたい。;還想吃更多。;40 26 2
+そっと;そっと;輕輕地;そっと;そっとドアを閉《し》める。;輕輕關上門。;39 15 0
+@ja 在一起;「〜と一緒に」＝和…一起：君と一緒に（和你一起）。
+一緒;いっしょ;一起;一緒|いっしょ;一緒《いっしょ》に帰《かえ》ろう。;一起回家吧。;42 3 19
+そば;そば;旁邊、身邊;そば|傍;そばにいて。;待在我身邊。;42 44 19
+隣;となり;隔壁、旁邊;隣|となり;隣《となり》の席《せき》に座《すわ》る。;坐在旁邊的位子。;41 38 6
+みんな;みんな;大家;みんな|皆;みんな元気《げんき》？;大家好嗎？;41 8 37
+友達;ともだち;朋友;友達|友だち|ともだち|友;友達《ともだち》と遊《あそ》ぶ。;跟朋友玩。;43 12 52
+@ja 說和唱;「声」是人的聲音，「音」是東西的聲音，中文都叫聲音。
+言葉;ことば;話語;言葉|ことば;優《やさ》しい言葉《ことば》をかける。;說溫柔的話。;35 44 31
+歌;うた;歌;歌(?![うっいおえわ])|うた|唄;この歌《うた》、知《し》ってる？;你知道這首歌嗎？;35 44 31
+歌う;うたう;唱歌;歌[うっいおえ];カラオケで歌《うた》う。;在KTV唱歌。;35 31 42
+音;おと;（東西的）聲音;音(?!楽);雨《あめ》の音《おと》がする。;有雨聲。;35 26 29
+手紙;てがみ;信;手紙;手紙《てがみ》を書《か》く。;寫信。;44 28 1
+@ja 想要和尋找;「欲しい」接東西（水が欲しい），「〜たい」接動作（飲みたい）。
+欲しい;ほしい;想要;欲し|ほし[いく];水《みず》が欲《ほ》しい。;想要水。;45 11 3
+探す;さがす;尋找;探|捜;鍵《かぎ》を探《さが》す。;找鑰匙。;45 48 52
+知る;しる;知道;知[らっるりれ];それは知《し》らなかった。;我不知道那件事。;45 46 48
+願う;ねがう;祈求、希望;願[うっわ];幸《しあわ》せを願《ねが》う。;希望你幸福。;47 38 11
+見つける;みつける;找到;見つけ|みつけ;答《こた》えを見《み》つけた。;找到答案了。;46 18 28
+@ja 人生;「大切」和「大事」都是重要，「大切」多一點珍惜的感覺。
+生きる;いきる;活著;生き;強《つよ》く生《い》きる。;堅強地活著。;14 9 15
+命;いのち;生命;命(?!令)|いのち;命《いのち》は大切《たいせつ》だ。;生命很重要。;14 2 29
+人;ひと;人;(?:^|[^一二三恋大主])(?<w>人);優《やさ》しい人《ひと》が好《す》き。;喜歡溫柔的人。;14 48 27
+大切;たいせつ;重要、珍惜;大切;友達《ともだち》を大切《たいせつ》にする。;珍惜朋友。;14 52 53
+生まれる;うまれる;出生;生まれ;弟《おとうと》が生《う》まれた。;弟弟出生了。;48 42 39
+@ko 我和你;唱歌常把助詞縮掉：나는 → 난（我）、너는 → 넌（你）、나를 → 날（把我）。
+나;;我;(나|나는|난|나를|날|내가|나도|나의|나만)!;나는 학생이에요.;我是學生。;0 1 5
+너;;你;(너|너는|넌|너를|널|네가|니가|너의|너와|너도|너만|너의)!;너도 갈래?;你也要去嗎？;1 5 8
+우리;;我們;우리;우리 같이 가요.;我們一起去吧。;0 1 5
+그대;;你（歌裡、書信才用）;그대;그대를 기다려요.;我等著你。;0 13 21
+사랑;;愛;사랑;사랑해요.;我愛你。;0 1 8
+@ko 心裡;「마음」唱歌常縮成「맘」，兩個意思一樣。
+마음;;心、心意;마음|맘(이|을|은|에|도)?!;마음이 아파요.;心很痛。;2 5 0
+눈물;;眼淚;눈물;눈물이 나요.;流眼淚了。;2 8 20
+기억;;記憶;기억;기억이 안 나요.;想不起來。;2 8 13
+꿈;;夢、夢想;꿈;꿈을 꿨어요.;做了夢。;3 13 0
+행복;;幸福;행복;정말 행복해요.;真的很幸福。;3 15 16
+@ko 時間;韓文的時間詞放在句子最前面，後面不用加助詞也通：오늘 뭐 해?（今天做什麼？）
+오늘;;今天;오늘;오늘 날씨가 좋아요.;今天天氣很好。;4 13 2
+지금;;現在;지금;지금 뭐 해요?;現在在做什麼？;4 8 17
+다시;;再、重新;다시;다시 말해 주세요.;請再說一次。;5 8 13
+언제나;;總是;언제나|항상|늘!;언제나 고마워요.;一直都很謝謝你。;4 17 20
+영원히;;永遠;영원;영원히 잊지 않을게요.;永遠不會忘記。;5 21 19
+@ko 天空;「바람」是風，也是願望，兩個字長得一樣，要看前後文。
+하늘;;天空;하늘;하늘이 파래요.;天空很藍。;7 13 17
+별;;星星;별(이|을|은|도|처럼|빛|들|들이|빛이|빛을|빛에)?!;별이 예뻐요.;星星很漂亮。;6 3 10
+밤;;夜晚;밤(이|을|은|에|도|하늘|하늘에|의|엔|새)?!;밤이 깊었어요.;夜深了。;6 5 13
+바람;;風；願望;바람;바람이 불어요.;起風了。;6 7 19
+달;;月亮;달(이|을|은|도|빛|처럼|빛이|빛에|빛을)?!;달이 밝아요.;月亮很亮。;6 23 24
+@ko 身體和聲音;「눈」是眼睛，也是雪：눈이 와요（下雪了）、눈을 감아요（閉上眼睛）。
+손;;手;손(을|이|은|에|도|끝|잡고|길)?!;손을 잡아요.;牽手。;9 5 25
+눈;;眼睛；雪;눈(을|이|은|에|빛|앞|앞에|빛이|빛을|동자)?!;눈을 감아요.;閉上眼睛。;8 1 5
+말;;話;말(을|이|은|도|없이|로|해|해줘|하지)?!;말을 해 봐요.;說說看。;8 21 23
+목소리;;（人的）聲音;목소리;목소리가 좋아요.;聲音很好聽。;8 27 28
+이름;;名字;이름;이름이 뭐예요?;你叫什麼名字？;10 26
+@ko 程度;「너무」本來是「太過頭」，現在口語也用在好的事：너무 좋아（超喜歡）。
+너무;;太、非常;너무;너무 맛있어요.;太好吃了。;11 5 8
+조금;;一點點;조금|좀!;조금만 기다려요.;等一下下。;11 12 5
+모두;;全部、大家;모두|모든;모두 모였어요.;大家都到了。;11 5 8
+더;;更、再;(더|더는|더욱|더이상)!;더 주세요.;請再給我一些。;11 1 5
+정말;;真的;정말;정말이에요?;真的嗎？;12 8 17
+@ko 動作;動詞原形都以「다」結尾，唱歌時會換掉：웃다 → 웃어（笑）。
+떠나다;;離開;떠나|떠난;기차가 떠나요.;火車開走了。;13 20 21
+웃다;;笑;웃;크게 웃어요.;大聲笑。;13 1 17
+울다;;哭;울(어|지|고|던|면|었|리|린)|우는!;울지 마요.;不要哭。;13 14 17
+기다리다;;等待;기다리|기다려|기다릴|기다린;여기서 기다려요.;在這裡等。;14 5 27
+보고 싶다;;想念、想見;보고 ?싶;많이 보고 싶어요.;很想你。;14 5 17
+@ko 感覺;形容詞接在名詞前面，尾巴常變成「ㄴ／은」：예쁘다 → 예쁜 사람（漂亮的人）。
+예쁘다;;漂亮;예쁘|예쁜|예뻐|예뻤;꽃이 예뻐요.;花很漂亮。;11 8 27
+좋다;;好、喜歡;좋;날씨가 좋아요.;天氣很好。;11 13 17
+아름답다;;美麗;아름다|아름답;정말 아름다워요.;真的很美。;11 13 17
+아프다;;痛、不舒服;아프|아픈|아파|아팠;머리가 아파요.;頭痛。;11 5 25
+괜찮다;;沒關係、還好;괜찮;괜찮아요?;你還好嗎？;15 14 12
+@ko 問問題;問句和直述句長得一樣，只差尾音往上：좋아（喜歡）／좋아?（喜歡嗎？）
+왜;;為什麼;왜!;왜 웃어요?;為什麼笑？;16 27 26
+누구;;誰;누구|누가|누군;누구세요?;請問是哪位？;16 21 29
+뭐;;什麼;(뭐|뭘|무엇|무슨|뭐가|뭐라고)!;뭐 먹을래?;要吃什麼？;16 5 21
+어디;;哪裡;어디;어디 가요?;你要去哪裡？;17 1 27
+어떻게;;怎麼;어떻게|어떡해;어떻게 가요?;要怎麼去？;17 0 25
+@ko 世界和季節;「날」是日子：봄날（春天的日子）、어느 날（某一天）。
+세상;;世界;세상;세상은 넓어요.;世界很大。;18 1 17
+길;;路;길(을|이|에|은|도|위|위에|에서|로)?!;길을 잃었어요.;迷路了。;18 1 25
+시간;;時間;시간;시간이 없어요.;沒有時間。;5 18 21
+계절;;季節;계절;좋아하는 계절이 뭐예요?;你喜歡哪個季節？;5 13 12
+봄;;春天;봄(이|을|은|날|바람|에|처럼|날이|날은|비)?!;봄이 왔어요.;春天來了。;5 13 6
+@ko 在一起;「함께」和「같이」都是一起，「함께」比較像寫文章，歌詞常用。
+함께;;一起（書面）;함께;함께 노래해요.;一起唱歌吧。;19 20 21 1
+처음;;第一次、一開始;처음;처음 뵙겠습니다.;初次見面。;19 24 31
+같이;;一起（口語）;같이!;같이 먹어요.;一起吃吧。;21 1 30
+곁;;身邊;곁;내 곁에 있어요.;待在我身邊。;20 4 10
+마지막;;最後;마지막;마지막 버스예요.;這是末班車。;8 23 12
+@ko 打招呼;「안녕」見面和道別都能用，是你好也是再見。
+안녕;;你好；再見;안녕;안녕, 잘 지냈어?;嗨，過得好嗎？;13 21 18
+그립다;;懷念、想念;그리워|그리운|그립;고향이 그리워요.;想念家鄉。;13 0 12
+잘;;好好地;잘!;잘 자요.;晚安。;13 8 23
+고마워;;謝謝;고마워|고맙|고마운;도와줘서 고마워.;謝謝你幫我。;22 8 3
+미안;;對不起;미안;늦어서 미안해.;對不起我遲到了。;22 8 27
+@en 唱歌的省略;這些是口語，唱歌和聊天會用，考試作文不能寫。
+gonna;;將要（going to）;gonna!;I'm gonna be late.;我要遲到了。;0 13 25
+wanna;;想要（want to）;wanna!;Do you wanna come?;你想來嗎？;0 8 27
+gotta;;必須（got to）;gotta!;I gotta go now.;我得走了。;0 29 30
+'cause;;因為（because）;['’]?(cause|cuz)!;I'm tired 'cause I ran.;我很累，因為我跑步了。;0 13 14
+ain't;;不是、沒有;ain['’]t!;It ain't easy.;這不簡單。;1 13 14
+@en 兩個字合起來看;片語不能一個字一個字翻：give 是給、up 是上面，give up 卻是放棄。
+let go;;放手;let( \w+)? go!;Don't let go of my hand.;不要放開我的手。;3 19 31
+hold on;;撐住；等一下;hold(ing)? on!;Hold on a second.;等一下。;23 28 32
+give up;;放棄;(give|gave|giving|given)( \w+)? up!;Never give up.;永遠別放棄。;2 29 33
+fall in love;;愛上;(fall|fell|falling|fallen) in love!;They fell in love.;他們相愛了。;2 18 35
+come back;;回來;(come|came|coming) back!;Come back soon.;快點回來。;4 9 34
+@en 心情;alone 是「一個人」的狀態，lonely 才是心裡覺得寂寞。
+lonely;;寂寞的;lonely!;I feel lonely tonight.;今晚我覺得寂寞。;5 35 28
+sorry;;抱歉;sorry!;I'm so sorry.;我真的很抱歉。;5 11 37
+happy;;快樂的;happy!;You look happy.;你看起來很開心。;5 4 38
+alone;;獨自一人;alone!;She lives alone.;她一個人住。;6 17 23
+afraid;;害怕的;afraid!;Don't be afraid.;別怕。;6 8 36
+@en 時間;anymore 用在否定句尾，意思是「再也不」：I don't care anymore.
+forever;;永遠;forever!;Nothing lasts forever.;沒有什麼是永遠的。;7 23 18
+tonight;;今晚;tonight!;Are you free tonight?;你今晚有空嗎？;8 2 39
+always;;總是;always!;He is always late.;他總是遲到。;7 31 5
+sometimes;;有時候;sometimes!;Sometimes I cook.;我有時候會煮飯。;9 34 1
+anymore;;再也（不）;anymore!;I don't live there anymore.;我不住那裡了。;8 17 11
+@en 想;wish 是「真希望」，後面的事多半不會成真；hope 才是有可能的希望。
+believe;;相信;believ(e|ed|ing|er);I believe you.;我相信你。;12 13 35
+remember;;記得;remember;Do you remember me?;你記得我嗎？;10 1 18
+wish;;但願;wish;I wish I could fly.;真希望我會飛。;10 15 8
+forget;;忘記;forg(et|ot|otten|etting);Don't forget your keys.;別忘了鑰匙。;11 26 31
+wonder;;想知道、納悶;wonder(s|ed|ing)?!;I wonder why.;真想知道為什麼。;11 15 6
+@en 動作;leave 的過去式是 left，跟「左邊」同一個字，要看前後文。
+stay;;留下;stay(s|ed|ing)?!;Stay here with me.;留在這裡陪我。;14 6 17
+leave;;離開;(leave|leaves|leaving|left)!;I have to leave.;我得離開了。;14 15 35
+wait;;等待;wait;Wait for me.;等我。;13 25 2
+run;;跑;(run|runs|running|ran)!;I run every morning.;我每天早上跑步。;13 37 6
+dance;;跳舞;danc(e|es|ed|ing)!;Let's dance.;我們來跳舞。;13 2 31
+@en 天空;the sky、the moon、the sun 只有一個，前面要加 the。
+sky;;天空;(sky|skies)!;The sky is blue.;天空是藍的。;15 13 34
+sun;;太陽;(sun|sunshine|sunlight)!;The sun is up.;太陽出來了。;15 5 42
+star;;星星;stars?!;Look at the stars.;看那些星星。;16 26 31
+moon;;月亮;moon(light)?!;The moon is full.;今天是滿月。;16 40 41
+rain;;雨、下雨;rain(s|ing|y|ed)?!;It's going to rain.;快下雨了。;17 26 28
+@en 身體;tear 當名詞是眼淚（唸 tier），當動詞是撕開（唸 tare）。
+heart;;心;heart;My heart is beating fast.;我的心跳很快。;18 13 25
+eyes;;眼睛;eyes?!;Close your eyes.;閉上眼睛。;18 15 25
+hand;;手;hands?!;Hold my hand.;牽我的手。;18 14 25
+smile;;微笑;smil(e|es|ed|ing)!;You have a nice smile.;你的笑容很好看。;18 34 17
+tears;;眼淚;tears?!;She wiped her tears.;她擦掉眼淚。;19 35 42
+@en 形容;beautiful 平常唸三個音節，慢歌常把第一個音拉很長。
+beautiful;;美麗的;beautiful!;What a beautiful day.;多美好的一天。;20 2 31
+perfect;;完美的;perfect;Nobody is perfect.;沒有人是完美的。;20 2 22
+crazy;;瘋狂的;crazy!;That idea is crazy.;那個主意很瘋狂。;20 9 16
+strong;;堅強的;strong;She is strong.;她很堅強。;21 42 34
+young;;年輕的;young;We were so young.;我們那時好年輕。;21 6 4
+@en 真心話;lie 有兩個意思：說謊，和躺著（lie down）。
+dream;;夢、夢想;dream;I had a strange dream.;我做了個怪夢。;23 15 42
+promise;;承諾;promis(e|es|ed|ing)!;I promise I'll call.;我保證會打給你。;23 35 19
+secret;;祕密;secrets?!;Can you keep a secret?;你能保守祕密嗎？;22 37 2
+truth;;實話、真相;truth!;Tell me the truth.;跟我說實話。;22 43 44
+lie;;說謊；躺;(lie|lies|lied|lying)!;Don't lie to me.;別騙我。;22 34 8
+@en 再學幾個片語;used to 是「以前常…（現在不了）」，be used to 是「習慣了」，差一個 be。
+used to;;以前常常;used to!;I used to live here.;我以前住這裡。;24 8 9
+no matter;;不管;no matter!;No matter what, I'll help.;不管怎樣我都會幫忙。;24 42 44
+look back;;回頭看;look(ing|ed)? back!;Don't look back.;不要回頭看。;25
+let down;;讓人失望;let( \w+)? down!;Sorry to let you down.;抱歉讓你失望了。;29 47
+wake up;;醒來、叫醒;(wake|woke|waking)( \w+)? up!;I wake up at six.;我六點起床。;26 45 46
+@en 世界和家;home 是有家人的家，house 是房子。唱歌幾乎都用 home。
+life;;人生、生活;(life|lives)!;Life is short.;人生很短。;27 25 42
+world;;世界;world;The world is big.;世界很大。;27 28 15
+home;;家;home!;I want to go home.;我想回家。;27 19 7
+place;;地方;places?!;This is a nice place.;這地方不錯。;28 25 23
+love;;愛;lov(e|es|ed|ing|er);I love this song.;我愛這首歌。;28 15 13`;
+JSL.lessons = function () {
+  if (this._les) return this._les; const out = {}, song = Object.fromEntries(Object.entries(this.LSONG).map(([L, x]) => [L, x.split('~').map(y => { const [a, t, d] = y.split('|'); return { trackName: t, artistName: a, trackTimeMillis: d * 1000 }; })])); let L = '';
+  for (const ln of this.LESSON.split('\n')) {
+    if (ln[0] === '@') { L = ln.slice(1, 3); const [n, tip] = ln.slice(4).split(';'), l = out[L] = out[L] || []; l.push({ id: L + (l.length + 1), L, no: l.length + 1, n, tip, w: [] }); continue; }
+    const [s, k, m, re, ex, zh, at] = ln.split(';'); out[L][out[L].length - 1].w.push({ s, k: k || s, m, re, ex, zh, songs: at.split(' ').map(i => song[L][+i]) });
+  }
+  return this._les = out;
+};
+JSL.lessonOf = function (id) { return Object.values(this.lessons()).flat().find(x => x.id === id) || null; };
+// 這個詞在一句歌詞裡的位置 [開始, 結束]，沒有就是 null。韓文、英文要從一個字的開頭算起
+JSL.wordAt = function (text, w, L) {
+  const [b, e] = L === 'ko' ? ['[^가-힣]', '(?![가-힣])'] : ["[^a-z'’]", "(?![a-z'’])"], r = w.rx = w.rx || new RegExp(L === 'ja' ? (w.re.includes('(?<w>') ? w.re : `(?<w>${w.re})`) : `(?:^|${b})(?<w>${w.re.replace(/!/g, e)})`, 'i');
+  const m = r.exec(String(text || '')); return m ? [m.index + m[0].length - m.groups.w.length, m.index + m[0].length] : null;
+};
+// 挑一句適合拿來學的：有這個詞、有時間、不要太長太短，也盡量不和前面的詞用同一句
+JSL.pickLine = function (lines, w, L, used = new Set()) {
+  const [good, max] = { ja: [12, 34], ko: [14, 36], en: [28, 72] }[L]; let best = -1, low = Infinity;
+  lines.forEach((l, i) => { const n = [...(l.text || '')].length; if (n < 4 || n > max || !this.wordAt(l.text, w, L)) return; const v = Math.abs(n - good) / good + (used.has(l.text) ? 1 : 0) + (l.t >= this.UNK ? 3 : 0) + i * 1e-4; if (v < low) { low = v; best = i; } });
+  return best;
+};
+// 標了讀音的一句，把第 a～b 個字標起來（讀音不算字數）
+JSL.markOkuri = function (okuri, a, b) {
+  let p = 0, on = false, out = ''; const put = (n, h) => { const y = p < b && p + n > a; if (y !== on) { out += y ? '<mark>' : '</mark>'; on = y; } out += h; p += n; };
+  for (const u of this.units(okuri)) if (u.type === 'ruby') put(u.base.length, `<ruby>${this.esc(u.base)}<rt>${this.esc(u.rt)}</rt></ruby>`); else for (const c of u.text) put(c.length, this.esc(c));
+  return out + (on ? '</mark>' : '');
+};
+JSL.plainOkuri = t => String(t || '').replace(JSL.rubyRe(), '$1');
+// 上課進度：也用來檢查匯入的備份
+JSL.cleanLearn = function (o) {
+  const O = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, T = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', N = (x, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(0, Math.round(x))) : 0, ln = x => /^(ja|ko|en)$/.test(x) ? x : 'ja'; o = O(o);
+  return { L: ln(o.L), way: [0, 1, 2].includes(o.way) ? o.way : 2, at: N(o.at, 1e14), done: Object.fromEntries(Object.entries(O(o.done)).filter(([k, v]) => /^(ja|ko|en)\d{1,2}$/.test(k) && Number.isFinite(v)).slice(0, 100).map(([k, v]) => [k, N(v, 1e14)])),
+    songs: Object.fromEntries(Object.entries(O(o.songs)).filter(([k, v]) => k !== '__proto__' && k.length <= 400 && T(O(v).t, 300)).slice(-400).map(([k, v]) => [k, { t: T(v.t, 300), a: T(v.a, 300), d: N(v.d, 36000), L: ln(v.L), at: N(v.at, 1e14), w: (Array.isArray(v.w) ? v.w : []).filter(x => typeof x === 'string').slice(0, 40).map(x => x.slice(0, 60)) }])) };
+};
+/*LESSON END*/
 // 格式：假名|中文近似音|例詞=意思,…。例詞的讀音和意思都用 JMdict 核對過
 JSL.KANA = Object.fromEntries(`あ|像「阿」|あさ=早上,あめ=雨,アイス=冰淇淋
 い|像「衣」|いぬ=狗,いま=現在,イヤホン=耳機
@@ -2102,9 +2452,17 @@ JSL.hasName = (hay, needle) => !!needle && (hay === needle || (needle.length >= 
 JSL.wordsOf = raw => String(raw || '').normalize('NFKC').toLowerCase().match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+|\p{Script=Hangul}+|[\p{Script=Latin}\p{M}\p{N}]+/gu) || [];
 JSL.hasWord = (raw, needle) => !!needle && (needle.length < 3 ? JSL.normName(raw) === needle || JSL.wordsOf(raw).includes(needle) : JSL.hasName(JSL.normName(raw), needle));
 // 不能用的版本：現場、翻唱、改編、剪短、加速等（歌名本身就有這些字時例外）
-const ALT_VERSION_RE = /(\blive\b|ライブ|生演奏|生歌|\btour\b|ツアー|concert|コンサート|公演|武道館|アリーナ|\barena\b|ドーム|\bdome\b|\bfes\b|festival|フェス|紅白|first take|\bsession\b|unplugged|acoustic|アコースティック|cover|カバー|歌ってみた|弾いてみた|叩いてみた|踊ってみた|翻唱|karaoke|カラオケ|instrumental|\binst\b|off ?vocal|伴奏|remix|リミックス|nightcore|sped ?up|slowed|reverb|\b8d\b|1 ?hour|loop|耐久|reaction|piano|ピアノ|guitar|ギター|music ?box|オルゴール|#shorts|\bshort\b|ショート|tv ?size|tvサイズ|short ver|movie ver|anime ver|english ver|medley|メドレー|tutorial|teaser|trailer|予告|making|メイキング|dance practice|振り付け|切り抜き|replica|\bactors\d*\b|声優|合唱|self ?cover|セルフカバー|re-?record|アレンジ|\barrange|orchestra|オーケストラ|\bdemo\b|another ver|strings ver|\bradio\b|ラジオ|interview|インタビュー|\btalk\b|トーク|podcast|解説|commentary|生放送|生配信|livestream|documentary|ドキュメンタリー|behind the scenes|演唱會|演唱会|現場|现场|巡迴|巡回|巡演|音樂會|音乐会|音樂節|音乐节|小巨蛋|體育館|体育馆|跨年|金曲獎|不插電|直播|純音樂|纯音乐|串燒|串烧|改編|改编|吉他|鋼琴|钢琴|教學|教学|廣場舞|广场舞|\bdj\s?版|抖音|變速|变速|加速|降調|升調|降key|我是歌手|好聲音|好声音|聲林之王|蒙面歌王|라이브|콘서트|커버|공연|무대|직캠|교차편집|음악중심|인기가요|뮤직뱅크|엠카|불후의|복면가왕|미스터트롯|노래방|반주|피아노|1시간|\bfan ?cam\b|tiny desk|\bkexp\b|\bsnl\b|jools holland|grammys?\b|music ?bank|inkigayo|m ?countdown|show!? music core|performance ver|\b(?:fe)?male ver|(?:fe)?male version|gender ?(?:swap|bend)|mash-?up|parody|tribute|in the style of|originally performed|made famous by|원곡|남자 ?ver|여자 ?ver|原曲歌手|原曲[:：])/i;
+const ALT_VERSION_RE = /(\blive\b|ライブ|生演奏|生歌|\btour\b|ツアー|concert|コンサート|公演|武道館|アリーナ|\barena\b|ドーム|\bdome\b|\bfes\b|festival|フェス|紅白|first take|\bsession\b|unplugged|acoustic|アコースティック|cover|カバー|歌ってみた|弾いてみた|叩いてみた|踊ってみた|翻唱|karaoke|カラオケ|instrumental|\binst\b|off ?vocal|伴奏|remix|リミックス|nightcore|sped ?up|slowed|reverb|\b8d\b|1 ?hour|loop|耐久|reaction|piano|ピアノ|guitar|ギター|music ?box|オルゴール|#shorts|\bshort\b|ショート|tv ?size|tvサイズ|short ver|movie ver|anime ver|english ver|medley|メドレー|tutorial|teaser|trailer|予告|making|メイキング|dance practice|振り付け|切り抜き|replica|\bactors\d*\b|声優|合唱|self ?cover|セルフカバー|re-?record|アレンジ|\barrange|orchestra|オーケストラ|\bdemo\b|another ver|strings ver|\bradio\b|ラジオ|interview|インタビュー|\btalk\b|トーク|podcast|解説|commentary|生放送|生配信|livestream|documentary|ドキュメンタリー|behind the scenes|演唱會|演唱会|現場|现场|巡迴|巡回|巡演|音樂會|音乐会|音樂節|音乐节|小巨蛋|體育館|体育馆|跨年|金曲獎|不插電|直播|純音樂|纯音乐|串燒|串烧|改編|改编|吉他|鋼琴|钢琴|教學|教学|廣場舞|广场舞|\bdj\s?版|抖音|變速|变速|加速|降調|升調|降key|我是歌手|好聲音|好声音|聲林之王|蒙面歌王|라이브|콘서트|커버|공연|무대|직캠|교차편집|음악중심|인기가요|뮤직뱅크|엠카|불후의|복면가왕|미스터트롯|노래방|반주|피아노|1시간|\bfan ?cam\b|tiny desk|\bkexp\b|\bsnl\b|jools holland|grammys?\b|\bawards?\b|\bextended\b|頒獎|颁奖|授賞式|시상식|\bpreview\b|\bstage (?:mix|ver)|\b(?:pv|mv) ?\+ ?stage|\b(?:reggae|dance|club|house|edm|rock|jazz|bossa|trance|techno|chill|summer|winter|x?mas|party|euro(?:beat)?|trap|lo-?fi)[ -]?mix\b|(?:japanese|english|chinese|mandarin|spanish|\bjp|日本語|日文|英語|英文|中文|中国語|일본어|영어) ?ver|(?:日本語|日文|英語|英文|中文)版|music ?bank|inkigayo|m ?countdown|show!? music core|performance ver|\b(?:fe)?male ver|(?:fe)?male version|gender ?(?:swap|bend)|mash-?up|parody|tribute|in the style of|originally perf\w*ed|made famous by|원곡|남자 ?ver|여자 ?ver|原曲歌手|原曲[:：])/i;
 JSL.altWords = raw => (String(raw || '').normalize('NFKC').match(new RegExp(ALT_VERSION_RE.source, 'gi')) || []).map(w => w.toLowerCase());
 JSL.isAltVersion = (title, track) => { const own = JSL.altWords(track); return JSL.altWords(title).some(w => !own.includes(w)); };   // 標題裡每一個這類的字，都要是歌名或歌手名本來就有的（歌名 Alive 不等於 Live）
+// 官方音源的歌名後面括號裡寫著原唱的名字（三日月 (絢香)）：是別人翻唱的
+JSL.isCover = (x, artist) => { const n = JSL.normName(artist); return !!x.art && n.length > 1 && [...String(x.title || '').matchAll(/[(（【\[]([^)）】\]]+)[)）】\]]/g)].some(m => JSL.normName(m[1]) === n); };
+// 後端給的第一個不能用（日文版、混音、頒獎典禮…）：從候選裡挑能用的，先看長度合不合，再看是不是官方音源
+JSL.betterVideo = function (d, title, artist, dur) {
+  const bad = x => JSL.isAltVersion(x.title, title + ' ' + artist) || JSL.isCover(x, artist); if (!bad(d)) return null;
+  const fit = x => dur > 0 && x.duration > 0 ? (Math.abs(x.duration - dur) <= JSL.FIT ? 2 : Math.abs(x.duration - dur) <= 30 ? 1 : 0) : 1;
+  return (d.alts || []).filter(x => !bad(x) && fit(x)).sort((a, b) => fit(b) - fit(a) || !!b.art - !!a.art)[0] || null;
+};
 JSL.ALGO = 5;
 JSL.FIT = 3;      // 影片和歌的長度差在 3 秒內，才算同一個版本
 JSL.scoreVideo = function (v, ctx) {
@@ -2659,15 +3017,16 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   let koRoma = null;
   async function prepKo() {
     const s0 = song; if (songLang() !== 'ko') return;
-    try {
+    try { await loadKo(); } catch (e) { console.warn('韓文拼音載入失敗', e); toast('韓文的羅馬拼音沒有載入成功，歌詞還是可以照唱。', true); return; }
+    if (song === s0) await computeAll();
+  }
+  async function loadKo() {
       if (!koRoma) {
         const u = libUrl('es-hangul', '2.4.0', 'dist/index.mjs'), x = await fetch(u, LIB ? {} : { integrity: 'sha384-4gu6sOyr1YRagCdF/yQSXm3vAXcRMZOtOBvMBxyYjUTC/G43D8aq8D67OiwmPKGK' }); if (!x.ok) throw new Error('HTTP ' + x.status);
         const b = URL.createObjectURL(new Blob([await x.text()], { type: 'text/javascript' })), m = await import(b); URL.revokeObjectURL(b);
         const one = w => m.romanize(w);
         koRoma = t => String(t || '').split(/(\s+)/).map(w => { const y = /^(.*[\uAC00-\uD7A3])요([^\uAC00-\uD7A3]*)$/.exec(w); return y && (y[1].charCodeAt(y[1].length - 1) - 0xAC00) % 28 === 4 && !/[안전]$/.test(y[1]) ? one(y[1]) + 'yo' + y[2] : one(w); }).join('');      // 「나는요」的 요 是語尾，不會變成 뇨
       }
-    } catch (e) { console.warn('韓文拼音載入失敗', e); toast('韓文的羅馬拼音沒有載入成功，歌詞還是可以照唱。', true); return; }
-    if (song === s0) await computeAll();
   }
   // 粵語 → 粵拼：to-jyutping（BSD-2，CanCLID）。唱粵語歌時才下載（約 0.4 MB）
   let jyutOf = null;
@@ -2724,7 +3083,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   let stayHome = false;      // 歌詞晚一點才找到，使用者已經回首頁：不要把畫面拉回來
   async function afterSongLoaded() {
     { const t = $('tapTip'); if (t) t.remove(); hintOff(); clearInterval(P.watchT); $('playHint').hidden = true; }      // 上一首的提示不要留到這一首
-    syncOff(song); const s0 = song; stopTranslate(); P.want = null; $('transStatus').textContent = ''; $('transGo').style.display = 'none'; $('singLive').textContent = '';
+    syncOff(song); const s0 = song, inLesson = pracOpen === 'lesson' && !!Learn.on; stopTranslate();      // 上課載入的歌不算「上次唱的」，也不放進「最近」 P.want = null; $('transStatus').textContent = ''; $('transGo').style.display = 'none'; $('singLive').textContent = '';
     if (sing) stopSing(true); Drl.stop();
     if ($('results').dataset.of) { $('results').innerHTML = ''; delete $('results').dataset.of; }      // 上一首的「歌詞版本不對？」不能留到這一首
     for (const l of song.lines) if (l.text && !l.yomi) { const f = JSL.furi(l.text); if (f.yomi.length) { l.text = f.text; l.yomi = f.yomi; l.okuri = ''; delete l.w; } }      // 以前存的歌：括號裡的讀音
@@ -2751,8 +3110,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     autoTranslate();
     if (isPhone || !SR) Cloud.check();
     if (!$('earMsg')) Ear.ui();          // 選了歌才顯示辨識包按鈕（下載中不打斷進度）
-    if ((store.get('jsl.last', null) || {}).key !== song.key) store.set('jsl.last', { key: song.key, i: 0 });
-    remember();
+    if (!inLesson) { if ((store.get('jsl.last', null) || {}).key !== song.key) store.set('jsl.last', { key: song.key, i: 0 }); remember(); }
     if (!song.plain) loadWords(); prepTaigi(); prepKo(); prepCanto();
     if (kuro) await computeAll(); else if (songLang() === 'ja' && !song.nolyrics) needEngine();
   }
@@ -3025,11 +3383,11 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   function setMode(m, quiet) {
     if (!Object.hasOwn(MODES, m)) m = 'all'; const was = mode; mode = m; store.set('jsl.mode', m);
     document.querySelectorAll('#modeSeg button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('findQ').placeholder = HINT[m]; const k = document.querySelector('#findTabs [data-tab=kana]'), ja = m === 'all' || m === 'ja'; k.hidden = !ja;      // 五十音只有日語用得到
-    if (quiet) return; if (!ja && tab === 'kana') { showTab('find'); return; }
+    $('findQ').placeholder = HINT[m]; const k = document.querySelector('#learnSeg [data-tab=kana]'), ja = m === 'all' || m === 'ja'; k.hidden = !ja;      // 五十音只有日語用得到
+    if (quiet) return; if (!ja && tab === 'kana') { showTab('learn'); return; }
     if (was !== m && m !== 'all' && tab === 'find' && searched && $('findQ').value.trim() && !findBusy && foundList.filter(x => inMode(x, foundList)).length < 3) { findSongs($('findQ').value); return; }      // 這種語言的太少：到對應的地區再找一次
     if (searched && foundList.length && /\d+ 首/.test($('findStatus').textContent) && !/忙線/.test($('findStatus').textContent)) $('findStatus').textContent = foundSay();
-    if (tab === 'find' || tab === 'hist' || tab === 'fav') showTab(tab);
+    if (tab === 'find' || tab === 'hist' || tab === 'fav' || tab === 'learn') showTab(tab);
   }
   const hasHan = x => /[\u3400-\u9fff]/.test(x || ''), hasKana = x => /[\u3041-\u3096\u30A1-\u30FA]/.test(x || ''), hasHangul = x => /[\uAC00-\uD7AF]/.test(x || '');
   // 選了語言時，這首算不算。台語歌目錄多半標成國語，沒打開過的不知道，兩邊都列
@@ -3064,6 +3422,9 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       for (const x of (d && d.results) || []) { const k = need.get(x.artistId), v = x.artistName; if (k && v && !hasKana(v) && JSL.normName(v) !== JSL.normName(k) && (hasHan(v) || !list.some(y => y.artistId === x.artistId && hasHan(y.trackName)))) { JSL.names[k.trim().replace(/[＝=]/g, '・')] = String(v).slice(0, 80); n++; } }
       if (n) store.set('jsl.names', JSL.names);
     } catch (e) {}
+    // 合唱的歌，其中一位被日本區寫成片假名（Alvaro Soler & ダビッド・ビスバル）：同一首歌向美國區問一次
+    const duo = list.filter(it => it.trackId && /[ァ-ヶ]/.test(it.artistName) && /[A-Za-z]/.test(it.artistName) && /[&＆,、×]/.test(it.artistName) && showBy(it) === it.artistName && !hasKana(it.trackName) && JSL.genreLang(it.primaryGenreName) !== 'ja').slice(0, 8);
+    if (duo.length) try { const d = await jsonp(ITUNES + '/lookup?' + new URLSearchParams({ id: [...new Set(duo.map(x => x.trackId))].join(','), country: 'US' }), 4000); let n = 0; for (const x of (d && d.results) || []) { const it = duo.find(y => y.trackId === x.trackId), cut = t => String(t || '').split(/\s*[&＆,、×]\s*/), A = it ? cut(it.artistName) : [], B = cut(x.artistName); if (it && A.length === B.length) A.forEach((k, i) => { if (/^[ァ-ヶー・＝=\s]+$/.test(k) && B[i] && !hasKana(B[i])) { JSL.names[k.replace(/[＝=]/g, '・')] = B[i].slice(0, 80); n++; } }); } if (n) store.set('jsl.names', JSL.names); } catch (e) {}
     for (const it of list) { const a = showBy(it); if (a !== it.artistName) { it._alt = [it.artistName, ...(it._alt || []).filter(x => x !== a)].slice(0, 3); it.artistName = a; it._zh = it._zh || hasHan(a); } }
     return list;
   }
@@ -3082,7 +3443,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   // ---------- 歷史紀錄與最愛（存在這台裝置的瀏覽器） ----------
   const HIST_MAX = 100;
   const listOf = k => store.get('jsl.' + k, []);   // k：hist、fav
-  const songKeyOf = it => it._key || it.key || 'song:' + JSL.normName(JSL.baseTrack(it.trackName)) + '|' + JSL.normName(it.artistName);
+  const songKeyOf = it => it._key || it.key || 'song:' + JSL.keyName(JSL.baseTrack(it.trackName)) + '|' + JSL.keyName(it.artistName);
   const entryOf = it => ({ key: songKeyOf(it), trackName: it.trackName, artistName: it.artistName, trackTimeMillis: it.trackTimeMillis || 0, artworkUrl60: it.artworkUrl60 || '', collectionName: it.collectionName || '', ts: Date.now() });
   const songEntry = s0 => entryOf({ key: s0.key, trackName: s0.title, artistName: s0.artist, trackTimeMillis: (s0.duration || 0) * 1000, artworkUrl60: s0.art, collectionName: s0.album });
   // 歌裡沒存到封面（從共用歌庫開的）：用「最近」「最愛」裡同一首的
@@ -3142,11 +3503,12 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   }
   function showTab(t) {
     tab = t;
-    document.querySelectorAll('#findTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    const study = /^(learn|words|kana)$/.test(t); document.querySelectorAll('#findTabs button, #learnSeg button').forEach(b => { const on = b.dataset.tab === t || (study && b.dataset.tab === 'learn' && !!b.closest('#findTabs')); b.classList.toggle('on', on); if (b.closest('#learnSeg')) b.setAttribute('aria-pressed', on); }); $('learnSeg').hidden = !study;
     showLast(lastSong()); $('findStatus').classList.toggle('off', t !== 'find' && /\d+ 首/.test($('findStatus').textContent));      // 「共幾首」只屬於搜尋結果
     $('wordBox').hidden = t !== 'words';
-    $('kanaBox').hidden = t !== 'kana'; $('songList').hidden = t === 'kana' || t === 'words'; if (t === 'kana') { $('findStatus').classList.add('off'); Kana.show(); return; } Kana.quiz = null; $('cFind').classList.remove('quiz');
+    $('kanaBox').hidden = t !== 'kana'; $('songList').hidden = study; $('learnBox').hidden = t !== 'learn'; if (t === 'kana') { $('findStatus').classList.add('off'); Kana.show(); return; } Kana.quiz = null; $('cFind').classList.remove('quiz');
     if (t === 'words') { $('findStatus').classList.add('off'); Words.show(); return; }
+    if (t === 'learn') { $('findStatus').classList.add('off'); Learn.show(); return; }
     if (t === 'prac') { renderPrac(); return; }
     renderSongs(t === 'find' ? foundList : listOf(t));
   }
@@ -3437,7 +3799,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     autoSwaps.clear();                          // 重新選歌：自動換影片的次數重新算
     stopTranslate(); if (P.ready() && !P.paused()) P.pause();
     const track = it.trackName, artist = it.artistName; let duration = (it.trackTimeMillis || 0) / 1000;
-    const key = it._key || 'song:' + JSL.normName(JSL.baseTrack(track)) + '|' + JSL.normName(artist);
+    const key = it._key || 'song:' + JSL.keyName(JSL.baseTrack(track)) + '|' + JSL.keyName(artist);
     const st = $('findStatus'); if (/自動再試/.test($('banner').textContent) && !it._again) $('banner').classList.remove('show');
     $('qTitle').value = track; $('qArtist').value = artist;
     let saved = store.get('jsl.song.' + key, null), keepT = saved && saved.keepT; if (saved && saved.nolyrics) saved = null;   // 上次沒有歌詞：再找一次
@@ -3684,7 +4046,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   const WHY = { not_found: '自動找不到這首歌的影片。', no_key: '後端還沒設定金鑰。' };
   const whyOf = e => WHY[e.code] || (e.code === 'slow' || e.code === 'offline' ? e.message + '。' : '') || (e.code === 'quota' ? `今天找新歌的次數用完了，${quotaAt()}。標「秒開」的歌不受影響。` : e.code === 'rate' ? (/上限/.test(e.message) ? `你今天找新歌的次數用完了，${quotaAt()}。標「秒開」的歌不受影響。` : (e.message || '請求太頻繁') + '。') : `自動找音樂失敗（${e.message}）。`);
   async function findMV(pre) {
-    if (!song) return;
+    if (!song || (Learn.on && Learn.on.way < 2)) return;      // 上課選「加歌詞」：不找影片，不花次數
     if (instOn()) return findInst();
     const s0 = song;
     if (s0.catalog && s0.youtubeId && !s0.youtubeSrc && otherSongWithVideo(s0.youtubeId, s0.key)) clearApiVideo(s0);   // 舊版換歌時誤配到上一首的影片：清掉重新找
@@ -3703,6 +4065,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     try {
       const d = pre ? await pre : await musicApi(songQuery(s0));
       if (d && d.__err) throw d.__err;
+      { const x = JSL.betterVideo(d, s0.title, s0.artist, s0.duration); if (x) { d.alts = d.alts.filter(y => y !== x); Object.assign(d, { videoId: x.videoId, title: x.title, duration: x.duration, art: !!x.art, channel: '' }); } }
       // 後端給的長度不合（例如額度用完，先給舊的）：候選裡有和歌同長度的就用那部
       if (s0.duration && d.duration && Math.abs(d.duration - s0.duration) > JSL.FIT) {
         const k = (d.alts || []).findIndex(x => x.duration && Math.abs(x.duration - s0.duration) <= JSL.FIT && !JSL.isAltVersion(x.title, s0.title + ' ' + s0.artist));
@@ -4732,13 +5095,13 @@ onmessage = async e => { const d = e.data; try {
     el.replaceChildren(f);
   }
   function openPrac(id, title, html) {
-    Tape.close(); pracOpen = id; if (id !== 'study') { studyIn = null; document.body.classList.toggle('study', id === 'review'); } $('pracTitle').textContent = title; $('pracBox').innerHTML = html; if (id === 'study' && studyIn) wordWrap(document.querySelector('#stTop .stL'), studyIn.i);
+    Tape.close(); pracOpen = id; if (id !== 'study') { studyIn = null; document.body.classList.toggle('study', id === 'review' || id === 'lesson'); document.body.classList.toggle('lsn', id === 'lesson'); if (id !== 'lesson') document.body.classList.remove('lsDeck', 'lsHold', 'noDeck'); } $('pracTitle').textContent = title; $('pracBox').innerHTML = html; if (id === 'study' && studyIn) wordWrap(document.querySelector('#stTop .stL'), studyIn.i);
     pracFrom = pracFrom || view; setView('sing'); document.body.classList.add('prac'); setTwo(); $('cPrac').style.display = ''; $('cPrac').style.scrollMarginTop = (document.querySelector('header').offsetHeight + 6) + 'px'; $('cPrac').scrollIntoView({ block: 'start', behavior: 'instant' });
     if (id === 'study') vidNote(); if ($('banner').classList.contains('show')) placeToast();      // 版面換了，通知重新找不壓到按鈕的地方
   }
   // 從找歌頁點進來的，關掉就回找歌頁
   function leavePrac() { const f = pracFrom; closePrac(); if (f === 'home') setView('home'); else { if (song && curIdx >= 0) highlight(curIdx, false); window.scrollTo({ top: singY, behavior: 'instant' }); } }
-  function closePrac() { if (document.body.classList.contains('study') && P.ready()) { P.pause(); segEnd = null; } pracFrom = ''; pracStack = []; studyIn = null; document.body.classList.remove('prac', 'study'); setTwo(); Tape.close(); pracOpen = null; Words.quiz = null; $('cPrac').style.display = 'none'; $('pracBox').innerHTML = ''; if (self.speechSynthesis) speechSynthesis.cancel(); toInst(); }
+  function closePrac() { if (document.body.classList.contains('study') && P.ready()) { P.pause(); segEnd = null; } pracFrom = ''; pracStack = []; studyIn = null; document.body.classList.remove('prac', 'study'); setTwo(); Tape.close(); pracOpen = null; Words.quiz = null; Learn.stop(); $('cPrac').style.display = 'none'; $('pracBox').innerHTML = ''; if (self.speechSynthesis) speechSynthesis.cancel(); toInst(); }
   // 成績頁點一句：播放這句，列出拼音和中文
   async function songOf(e) { if (song && song.key === e.key) return true; const s0 = store.get('jsl.song.' + e.key, null); if (!s0) { toast('找不到這首歌的資料，請重新搜尋這首歌。', true); return false; } song = s0; await afterSongLoaded(); return true; }
   async function openPl(e, d, quiet) {
@@ -5088,6 +5451,7 @@ onmessage = async e => { const d = e.data; try {
     },
     // 打開那首歌的那一句，直接播
     async open(x, quiet) {
+      if (x.key.startsWith('lesson:')) { Learn.start(x.key.slice(7)); return; }      // 上課學的、沒有配歌
       if (!song || song.key !== x.key) { const s0 = store.get('jsl.song.' + x.key, null); if (!s0) { toast(`「${x.title}」已經不在這台裝置裡，重新搜尋這首歌就能聽。`); return; } song = s0; await afterSongLoaded(); }
       let i = x.i; if (!song.lines[i] || song.lines[i].text !== x.text) i = song.lines.findIndex(l => l.text === x.text); if (i < 0) { toast('這首歌的歌詞換過了，找不到這一句。'); setView('sing'); return; }
       pracFrom = 'home'; study(i); if (pracOpen === 'study') await playOrig(i);
@@ -5095,7 +5459,7 @@ onmessage = async e => { const d = e.data; try {
     row(x) { const t = JSL.dayNo(); return `<div class="wRow" data-id="${JSL.esc(x.id)}"><button class="go" aria-label="打開「${JSL.esc(x.s)}」出現的那一句"><span class="jp">${JSL.esc(x.s)}</span><span class="rd">${x.lang === 'ja' ? JSL.esc(JSL.readK(x)) + (v => /[a-z]/i.test(v) ? '　' + JSL.esc(v) : '')(wordRoma(x)) : ''}</span><span class="mn">${JSL.esc(x.m) || '<span class="muted">還沒查到意思</span>'}</span><span class="fr muted"><b>回到原句</b>${JSL.esc(x.title)}：${JSL.esc(x.text)}</span><span class="du ${x.due <= t ? 'now' : 'muted'}">${x.due <= t ? '要複習' : x.due - t === 1 ? '明天複習' : `${x.due - t} 天後複習`}</span></button><button class="ic say" aria-label="唸「${JSL.esc(x.s)}」">${icon('sound')}</button><button class="ic del" aria-label="把「${JSL.esc(x.s)}」拿掉">${icon('x')}</button></div>`; },
     show() {
       const l = this.all().slice().sort((a, b) => a.due - b.due || b.at - a.at), due = this.due().length, box = $('wordBox');
-      if (!l.length) { box.innerHTML = '<div class="muted" style="text-align:center;padding:16px 8px">還沒有收藏的詞。<br>打開一首歌，按「學這句」，在喜歡的詞下面按「收藏」，就會出現在這裡。</div>'; return; }
+      if (!l.length) { box.innerHTML = '<div class="muted" style="text-align:center;padding:16px 8px">還沒有單字。<br>上完一課，或在「學這句」按詞下面的「收藏」，就會出現在這裡。</div>'; return; }
       box.innerHTML = `<div class="kTop"><span>共 ${l.length} 個${due ? `，今天要複習 <b>${due}</b> 個` : '，今天沒有要複習的'}</span><button id="wGo" class="primary">${icon('book')}${due ? '開始複習' : '先練一次'}</button></div>${voiceBar()}<div class="wList">${l.map(x => this.row(x)).join('')}</div>`;
       $('wGo').onclick = () => this.start(); const of = e => l.find(x => x.id === e.closest('[data-id]').dataset.id);
       box.querySelectorAll('.go').forEach(b => { b.onclick = () => this.open(of(b)); }); box.querySelectorAll('.say').forEach(b => { b.onclick = () => this.say(of(b)); });
@@ -5179,12 +5543,13 @@ onmessage = async e => { const d = e.data; try {
       if (this.alt) return go(`換這首：${this.alt.trackName}`, showBy(this.alt) + '・秒開', '開始', () => { const a = this.alt; this.alt = null; pickSong(a); });
       if (store.get('jsl.did', 0) === JSL.dayNo()) return go('今天夠了，想唱再唱', '', '', null);
       if (due) return go(`${Math.min(due, 5)} 個詞該複習了`, '聽原句，選出漏掉的詞', '開始', () => Words.start());
+      { const o = Learn.st(), nx = o.at && o.at > ((l && l.s0.opened) || 0) ? Learn.sum(Learn.lang(), o).next : null; if (nx) return go(`上第 ${nx.no} 課：${nx.n}`, nx.w.map(w => w.s).join('・'), '開始', () => Learn.start(nx.id)); }      // 最近一次是在上課：接下一課
       if (!l) return this.first ? go(`先試這首：${this.first.trackName}`, showBy(this.first) + '・一按就能唱', '開始', () => pickSong(this.first)) : null;
       const [n, m] = Got.count(l.s0), nm = `「${l.s0.title}」`, half = Math.ceil(m / 2), at = Got.next(l.s0, l.i); if (!m) return null; if (at < 0) return go(`${nm}整首都會了！`, '', '換一首', () => this.swap());
       return go(n < half && half - n <= 5 ? `${nm}再 ${half - n} 句就過半` : m - n <= 5 ? `${nm}再 ${m - n} 句就整首都會` : `接著學${nm}的下一句`, l.s0.lines[at].text, '開始', async () => { await resumeLast(true); if (song && song.key === l.s0.key) study(at); });
     },
     paint() {
-      const hide = tab === 'kana' || tab === 'words' || (tab === 'find' && fresh && !!$('findQ').value.trim()), j = hide ? null : this.job(); $('today').hidden = !j; if (!j) { if (!hide) this.look(); return; }
+      const hide = tab === 'kana' || tab === 'words' || tab === 'learn' || (tab === 'find' && fresh && !!$('findQ').value.trim()), j = hide ? null : this.job(); $('today').hidden = !j; if (!j) { if (!hide) this.look(); return; }
       this.go = j.f; $('tdMsg').firstChild.textContent = j.b; $('tdMsg').lastChild.textContent = j.s; $('tdGo').hidden = !j.f; $('tdGo').textContent = j.btn;
       const sec = (store.get('jsl.days', {})[JSL.ymd()] || 0) + this.n, m = this.month(); $('tdNums').textContent = [m ? `這個月唱了 ${m} 天` : '', sec >= 60 ? `今天 ${Math.floor(sec / 60)} 分鐘` : ''].filter(Boolean).join('・'); $('tdSwap').hidden = !lastSong() || !MUSIC_API;
     },
@@ -5215,6 +5580,121 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
       if (n === 2) z.innerHTML = box(2, '點一句歌詞，就只播那一句。', '<button data-t="line" class="primary">試試看</button>');
       if (n === 3) z.innerHTML = box(3, '按「學這句」，看每個詞的意思、每個假名怎麼唸。', '<button data-t="study" class="primary">學這句</button>');
       for (const e of [a, z]) e.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { const t = b.dataset.t; if (t === 'end') this.end(); else if (!song) return; else { const f = song.lines.findIndex(l => l.text); if (t === 'line') { tapLine(curIdx >= 0 && song.lines[curIdx].text ? curIdx : f); this.go(3); } else study(curIdx >= 0 && song.lines[curIdx].text ? curIdx : f); } }; });
+    },
+  };
+  // ---------- 上課：五張字卡 → 小重點 → 小測驗。例句可以只看平常的，也可以加上真的歌詞、放那一句給你聽 ----------
+  const Learn = {
+    on: null, keep: {}, ld: null, NAME: { ja: '日語', ko: '韓語', en: '英語' },
+    WAY: [['只學單字', '字卡和平常的例句，最快。'], ['加歌詞', '再看這個詞在一首歌裡怎麼用。'], ['加歌詞和歌', '看歌詞，也放那一句給你聽，順便認識新歌。']],
+    st: () => JSL.cleanLearn(store.get('jsl.learn', null)), put(f) { const o = this.st(); f(o); store.set('jsl.learn', o); },
+    lang() { return /^(ja|ko|en)$/.test(mode) ? mode : this.st().L; },
+    sum(L, o = this.st()) { const l = JSL.lessons()[L], d = l.filter(x => o.done[x.id]); return { all: l.length * 5, n: d.length * 5, next: l.find(x => !o.done[x.id]) || null, songs: Object.entries(o.songs).filter(x => x[1].L === L).sort((a, b) => b[1].at - a[1].at).map(([key, x]) => ({ key, w: x.w, trackName: x.t, artistName: x.a, trackTimeMillis: x.d * 1000 })) }; },
+    show() {
+      const o = this.st(), L = this.lang(), s = this.sum(L, o), nx = s.next, box = $('learnBox'), names = x => x.w.map(w => JSL.esc(w.s)).join('・'), seg = (id, lab, l, on) => `<div class="seg" id="${id}" role="group" aria-label="${lab}">${l.map(([v, t]) => `<button data-v="${v}" class="${v === on ? 'on' : ''}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`;
+      box.innerHTML = `${mode === L ? '' : seg('lnLang', '學哪一種語言', Object.entries(this.NAME), L)}
+        <div class="lnNow">${nx ? `<small>${s.n ? '下一課' : '從這裡開始'}</small><h3>第 ${nx.no} 課　${JSL.esc(nx.n)}</h3><div class="jp">${names(nx)}</div><button id="lnGo" class="primary big">${this.keep[nx.id] ? '接著上' : '開始上課'}</button>` : `<h3>${this.NAME[L]}的課都上完了！</h3><div class="muted">單字本會提醒你複習，下面每一課都可以再上一次。</div>`}
+          ${seg('lnWay', '上課要不要配歌', this.WAY.map((x, i) => [i, x[0]]), o.way)}<div class="muted">${this.WAY[o.way][1]}</div>${L === 'ja' && !s.n ? '<button id="lnKana" class="lk">還不會看假名？先練五十音</button>' : ''}</div>
+        <div class="lnSum">學了 <b>${s.n}</b>／${s.all} 個字${s.songs.length ? `，認識 <b>${s.songs.length}</b> 首歌` : ''}</div>
+        ${s.songs.length ? `<details class="lnSongs"><summary>認識的歌</summary>${this.rows(s.songs)}</details>` : ''}
+        <div class="lnList">${JSL.lessons()[L].map(x => `<button data-id="${x.id}" class="${o.done[x.id] ? 'ok' : ''}"><span class="no">${x.no}</span><span class="tx"><b>${JSL.esc(x.n)}</b><small class="jp">${names(x)}</small></span>${o.done[x.id] ? `<span class="sr">上過了</span>${icon('check')}` : ''}</button>`).join('')}</div>`;
+      const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }, set = (id, f) => on(id, e => { const b = e.target.closest('[data-v]'); if (!b) return; this.put(y => f(y, b.dataset.v)); const y = scrollY; this.show(); window.scrollTo({ top: y, behavior: 'instant' }); });
+      set('lnLang', (y, v) => { y.L = v; }); set('lnWay', (y, v) => { y.way = +v; }); on('lnGo', () => this.start(nx.id)); on('lnKana', () => showTab('kana'));
+      box.querySelectorAll('.lnList [data-id]').forEach(b => { b.onclick = () => this.start(b.dataset.id); }); this.wire(box, s.songs);
+    },
+    // 認識的歌：一列一首，可以去唱、加到最愛
+    rows: l => l.map((x, i) => { const s0 = store.get('jsl.song.' + x.key, null) || {}; return `<div class="lnSong" data-s="${i}">${artHTML(s0.art || (artOf(s0.key ? s0 : { key: x.key, title: x.trackName, artist: x.artistName }) || {}).artworkUrl60 || '')}<div class="tx"><b>${JSL.esc(x.trackName)}</b><small>${JSL.esc(showBy(x))}${x.w && x.w.length ? `　<span class="jp">${x.w.map(JSL.esc).join('・')}</span>` : ''}</small></div><button class="ic fv${isFav(x.key) ? ' on' : ''}" aria-pressed="${isFav(x.key)}" aria-label="把「${JSL.esc(x.trackName)}」加入最愛">${icon('heart')}</button><button class="go">去唱</button></div>`; }).join(''),
+    wire(box, l) {
+      box.querySelectorAll('.lnSong').forEach(d => { const x = l[+d.dataset.s], f = d.querySelector('.fv'); d.querySelector('.go').onclick = () => { if (pracOpen) closePrac(); pickSong({ trackName: x.trackName, artistName: x.artistName, trackTimeMillis: x.trackTimeMillis }); }; f.onclick = () => { const on = toggleFav(x); f.classList.toggle('on', on); f.setAttribute('aria-pressed', on); }; });
+    },
+    start(id) {
+      const les = JSL.lessonOf(id); if (!les) return; if (sing) { toast('先按「結束」看成績，再來上課。'); return; } if (Drl.on) Drl.stop(); closeSheet();
+      this.on = { les, L: les.L, way: this.st().way, at: this.keep[id] || 0, hits: new Map(), used: new Set(), bad: new Set(), said: new Set(), Q: null }; this.put(o => { o.L = les.L; }); if (view === 'home') pracFrom = 'home'; pracGo('lesson', () => this.paint()); this.paint();
+    },
+    // 離開：記住上到第幾個詞，等一下可以接著上
+    stop() { const R = this.on; this.on = null; this.ld = null; document.body.classList.remove('lsn', 'lsDeck', 'lsHold', 'noDeck'); if (R && !R.end) this.keep[R.les.id] = Math.min(R.at, 5); },
+    deck(x) { const c = document.body.classList; c.toggle('noDeck', !x); c.toggle('lsDeck', !!x); c.toggle('lsHold', x === 'wait'); },      // 影片：不用、準備中（先留位置，畫面才不會跳）、可以看
+    paint() { const R = this.on; if (!R) return; if (P.ready() && P.playing()) P.pause(); segEnd = null; if (R.end) this.end(); else if (R.Q) this.ask(); else if (R.at < 5) this.card(); else this.tip(); },
+    frame(html, k, deck) { const R = this.on; setHd(); openPrac('lesson', `第 ${R.les.no} 課　${R.les.n}`, `<div class="kQ rv ls"><div class="kBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k * 100)}"><i style="width:${k * 100}%"></i></div>${html}</div>`); this.deck(deck); window.scrollTo(0, 0); },
+    say(w) { say(this.on && this.on.L === 'ja' ? w.k : w.s, 0.75, this.on ? this.on.L : 'ja'); }, exSay(w) { say(JSL.okuriToKana(w.ex), 0.75, this.on.L); },
+    read(w, L) { return [L === 'ja' && w.k !== w.s ? w.k : '', L === 'ja' ? toRomaji(w.k) : L === 'ko' && koRoma ? koRoma(w.s) : ''].filter(Boolean).map(JSL.esc).join('　'); },
+    async tools(L) { if (L === 'ja' && !KuroUtil) await needEngine(); if (L === 'ko' && !koRoma) await loadKo().catch(() => {}); },
+    card() {
+      const R = this.on, w = R.les.w[R.at], live = () => this.on === R && !R.Q && R.les.w[R.at] === w && pracOpen === 'lesson';
+      this.frame(`<div class="lsW"><b class="jp">${JSL.esc(w.s)}</b><button id="lsSay" class="ic" aria-label="唸「${JSL.esc(w.s)}」">${icon('sound')}</button></div><div id="lsK" class="lsK">${this.read(w, R.L)}</div><div class="lsM">${JSL.esc(w.m)}</div>
+        ${R.way ? '<div id="lsSong"></div>' : ''}<div class="lsEx"><div class="tx"><div class="jp">${JSL.renderOkuri(w.ex, 0, 0)}</div><div class="trans">${JSL.esc(w.zh)}</div></div><button id="lsExSay" class="ic" aria-label="唸例句">${icon('sound')}</button></div>${voiceBar()}
+        <div class="stNav"><button id="lsPrev"${R.at ? '' : ' disabled'}>上一個</button><button id="lsNext" class="primary">${R.at < 4 ? '下一個' : '看小重點'}</button></div>`, R.at / 11, R.way === 2 && 'wait');
+      const go = d => { if (self.speechSynthesis) speechSynthesis.cancel(); R.at += d; this.paint(); }; $('lsPrev').onclick = () => go(-1); $('lsNext').onclick = () => go(1); $('lsSay').onclick = () => this.say(w); $('lsExSay').onclick = () => this.exSay(w);
+      if (!R.said.has(w) && self.speechSynthesis) this.say(w); this.tools(R.L).then(() => { if (live()) $('lsK').innerHTML = this.read(w, R.L); }); if (R.way) this.sung(R, w, live); R.said.add(w);
+    },
+    // 是不是這首歌（歌手可能換成大家認得的寫法）
+    is(it) { const n = JSL.normName; return !!song && song.lines.some(l => l.text) && n(song.title) === n(it.trackName) && [song.artist, song.apiArtist].some(a => a && [it.artistName, showBy(it)].some(b => n(a) === n(b))); },
+    async load(it, live) {
+      const f = pracFrom, st = pracStack; if (!(this.ld && this.ld.it === it && !this.ld.over)) { const me = this.ld = { it, over: false }; pickSong(Object.assign({}, it)).catch(() => {}).finally(() => { me.over = true; }); }
+      const me = this.ld; for (let q = 0; q < 400 && live() && !this.is(it) && !me.over; q++) await sleep(100); if (pracOpen === 'lesson') { pracFrom = f; pracStack = st; } return live() && this.is(it);
+    },
+    // 找有這個詞的一句：先看現在這首，再照順序試別首
+    async find(R, w, live) {
+      const h0 = R.hits.get(w); for (const it of h0 ? [h0.it] : w.songs.filter(x => !R.bad.has(x)).sort((a, b) => this.is(b) - this.is(a))) {
+        if (!this.is(it)) { if ($('lsSong')) $('lsSong').innerHTML = `<div class="muted">正在準備「${JSL.esc(it.trackName)}」…</div>`; if (!await this.load(it, live)) { if (!live()) return null; R.bad.add(it); continue; } }
+        const i = h0 && (song.lines[h0.i] || {}).text === h0.text ? h0.i : JSL.pickLine(song.lines, w, R.L, R.used); if (i < 0) continue;
+        const h = { it, i, key: song.key, text: song.lines[i].text }; R.hits.set(w, h); R.used.add(h.text); return h;
+      } return null;
+    },
+    // 一句歌詞，把正在學的詞標起來。日文整個詞一起標（言う → 言って），順便記下它在歌裡的樣子
+    line(h, w, L, blank) {
+      const ok = L === 'ja' ? (derived[h.i] || {}).okuri || h.text : h.text, base = L === 'ja' ? JSL.plainOkuri(ok) : ok, r = JSL.wordAt(base, w, L); if (!r) return JSL.renderOkuri(ok, 0, 0); let [a, b] = r, k = '', p = '';
+      if (L === 'ja') { let at = 0, n = 0; for (const t of (derived[h.i] || {}).said || []) { const q = t.s ? base.indexOf(t.s, at) : -1; if (q < 0) continue; at = q + t.s.length; if (q < r[1] && at > r[0]) { a = Math.min(a, q); b = Math.max(b, at); k += t.k || t.s; if (!n++) p = t.p || ''; } } }
+      h.tok = { s: base.slice(a, b), k: k || (L === 'ja' ? w.k : ''), p }; return blank ? `${JSL.markOkuri(ok, -1, -1).length ? this.cut(ok, a, b) : ''}` : JSL.markOkuri(ok, a, b);
+    },
+    cut(ok, a, b) { const [x, y] = JSL.markOkuri(ok, a, b).split(/<mark>.*<\/mark>/); return `${x}<span class="blank">${'　'.repeat(Math.max(2, Math.min(4, b - a)))}</span>${y || ''}`; },
+    async sung(R, w, live) {
+      const h = await this.find(R, w, live); if (!live()) return; const box = $('lsSong'); if (!h) { this.deck(); box.innerHTML = '<div class="muted">有這個詞的歌現在載不到，先看上面的例句。</div>'; return; }
+      const mv = () => R.way === 2 && P.ready() && !!vidOf(song) && !vidDead(), none = () => R.way === 2 && !mv() && (vidDead() || (this.ld ? this.ld.over : true) && !vidOf(song)); let was = '';
+      const draw = () => {
+        const ln = song.lines[h.i], d = derived[h.i] || {}, can = mv(), no = none(), now = [d.okuri, d.romaji, (d.said || []).length, ln.trans, can, no].join('|'); if (now === was) return; was = now; this.deck(R.way === 2 && (can ? 'on' : no ? '' : 'wait'));
+        box.innerHTML = `<div class="stL">${this.line(h, w, R.L)}</div>${d.romaji && R.L !== 'en' ? `<div class="romaji">${JSL.esc(romaView(d.romaji))}</div>` : ''}<div class="stT trans">${transHTML(h.i) || '<span class="muted">中文準備中…</span>'}</div>
+          <div class="row"><button id="lsPlay" class="primary"${R.way === 2 && !can && !no ? ' disabled' : ''}>${icon(can ? 'play' : 'sound', can ? 'f' : '')}${R.way === 2 && !can && !no ? '音樂準備中…' : can ? '聽這一句' : '唸這一句'}</button></div><div class="lsBy">♪ ${JSL.esc(song.title)}　<span class="muted">${JSL.esc(song.artist || '')}${no ? '（音樂現在放不了，改用唸的）' : ''}・歌詞來自 LRCLIB</span></div>`;
+        $('lsPlay').onclick = () => this.play(h);
+      };
+      draw(); lineReady(h.i, live).catch(() => {}).then(() => { if (live()) draw(); }); let t = 0;
+      for (let q = 0; q < 240 && live() && song.key === h.key; q++) { draw(); if (!R.said.has(h.text) && mv()) { if (!(self.speechSynthesis && speechSynthesis.speaking) || ++t > 12) { R.said.add(h.text); this.play(h); } } if (mv() && song.lines[h.i].trans && (derived[h.i] || {}).romaji && R.said.has(h.text)) break; await sleep(250); }
+      if (live() && song.key === h.key && !song.lines[h.i].trans) { const e = box.querySelector('.stT'); if (e) e.innerHTML = ''; }
+    },
+    play(h) { if (this.on.way === 2 && P.ready() && vidOf(song) && !vidDead() && !noTime(h.i)) return playOrig(h.i); say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
+    tip() {
+      const R = this.on, L = R.L; this.frame(`<h3>這一課的 5 個詞</h3><div class="lsAll">${R.les.w.map((w, i) => `<button data-w="${i}"><b class="jp">${JSL.esc(w.s)}</b><small>${this.read(w, L)}</small><span>${JSL.esc(w.m)}</span></button>`).join('')}</div><div class="lsTip"><b>小重點</b>${JSL.esc(R.les.tip)}</div><div class="stNav"><button id="lsPrev">上一個</button><button id="lsNext" class="primary">開始小測驗</button></div>`, 5 / 11);
+      $('pracBox').querySelectorAll('[data-w]').forEach(b => { b.onclick = () => this.say(R.les.w[+b.dataset.w]); }); $('lsPrev').onclick = () => { R.at = 4; this.paint(); };
+      $('lsNext').onclick = () => {      // 剛才最後那首歌還開著：先考那首的聽歌填空，其他的考聽和看
+        const inSong = R.way ? R.les.w.filter(w => R.hits.has(w) && song && R.hits.get(w).key === song.key).slice(0, 3) : [], rest = JSL.shuffle(R.les.w.filter(w => !inSong.includes(w))), ear = !!self.speechSynthesis;
+        R.Q = { l: [...inSong.map(w => ({ w, t: 'song' })), ...rest.map((w, i) => ({ w, t: ear && i % 2 === 0 ? 'ear' : 'eye' }))], at: 0, good: 0, miss: new Set() }; this.paint(); };
+    },
+    ask() {
+      const R = this.on, Q = R.Q, x = Q.l[Q.at], L = R.L; if (!x) { this.done(); return; } const w = x.w, h = x.t === 'song' && R.hits.get(w), sung = h && song && song.key === h.key, t = sung ? 'song' : x.t === 'song' ? 'eye' : x.t;
+      if (!x.o) { const ok = y => y !== w && y.m !== w.m && y.s !== w.s && !(h && JSL.wordAt(h.text, y, L)), all = JSL.lessons()[L].flatMap(l => l.w), near = JSL.shuffle(R.les.w.filter(ok)), far = JSL.shuffle(all.filter(y => ok(y) && !R.les.w.includes(y))), seen = new Set(); x.o = JSL.shuffle([w, ...near.concat(far).filter(y => !seen.has(y.m) && seen.add(y.m)).slice(0, 3)]); }
+      const play = () => t === 'song' ? this.play(h) : this.say(w), head = { ear: '聽聽看，是什麼意思？', eye: `「${JSL.esc(w.m)}」是哪一個？`, song: '聽歌，選出漏掉的詞' }[t];
+      this.frame(`<h3>${head}</h3>${t === 'ear' ? `<button id="lsPlay" class="primary kBig" aria-label="再聽一次">${icon('sound')}</button>` : t === 'song' ? `<div class="stL" id="lsLine">${this.line(h, w, L, true)}</div><div class="rvHd"><button id="lsPlay">${icon('sound')}再聽一次</button><span class="muted">${JSL.esc(song.title)}</span></div>` : ''}
+        <div class="kOpt">${x.o.map((o, i) => `<button data-o="${i}">${t === 'ear' ? `<b>${JSL.esc(o.m)}</b>` : `<b class="jp">${JSL.esc(o.s)}</b>${L === 'ja' && o.k !== o.s ? `<small>${JSL.esc(o.k)}</small>` : ''}`}</button>`).join('')}</div><div id="rvMsg" aria-live="assertive"></div>${t === 'eye' ? '' : voiceBar()}`, (6 + Math.min(Q.at, 5)) / 11, t === 'song' && R.way === 2 && P.ready() && !!vidOf(song) && !vidDead() && 'on');
+      if ($('lsPlay')) { $('lsPlay').onclick = play; play(); } const bs = [...$('pracBox').querySelectorAll('[data-o]')];
+      bs.forEach((b, i) => { b.onclick = () => {
+        const ok = x.o[i] === w; bs.forEach((y, k) => { y.disabled = true; if (x.o[k] === w) y.classList.add('ok'); }); if (!ok) { b.classList.add('ng'); if (!Q.miss.has(w)) Q.l.push({ w, t: x.t }); Q.miss.add(w); if (t === 'eye') this.say(w); else play(); } else if (!Q.miss.has(w)) Q.good++; if (ok && t === 'eye') this.say(w);
+        if ($('lsLine')) $('lsLine').innerHTML = this.line(h, w, L); $('rvMsg').innerHTML = `<div class="${ok ? 'ok' : 'bad'}">${ok ? '答對了！' : `是「${JSL.esc(w.s)}」`}</div><div><span class="jp">${JSL.esc(w.s)}</span>　${this.read(w, L)}　${JSL.esc(w.m)}</div><button id="rvNext" class="primary big">${Q.at + 1 < Q.l.length ? '下一題' : '看結果'}</button>`; $('rvNext').onclick = () => { Q.at++; this.paint(); }; $('rvNext').focus({ preventScroll: true }); { const r = $('rvNext').getBoundingClientRect(); if (r.bottom > innerHeight - 8) window.scrollBy(0, r.bottom - innerHeight + 16); }
+      }; });
+    },
+    // 上完：詞放進單字本（答錯的明天、答對的三天後複習），記下認識了哪些歌
+    done() {
+      const R = this.on, L = R.L, now = Date.now(), t = JSL.dayNo(), l = Words.all(), have = new Set(l.map(x => x.id)), by = new Map(), add = [];
+      for (const w of R.les.w) {
+        const h = R.hits.get(w), ex = JSL.plainOkuri(w.ex), r = JSL.wordAt(ex, w, L), s = h && h.tok ? h.tok.s : L === 'ja' ? w.s : r ? ex.slice(...r) : w.s, s0 = h ? store.get('jsl.song.' + h.key, null) || {} : {}, k = L === 'ja' ? (h && h.tok && h.tok.k) || w.k : L === 'en' ? JSL.enFold(s) : s.normalize('NFD');
+        const x = JSL.cleanWord({ s, k, b: w.s, p: (h && h.tok && h.tok.p) || '', m: w.m, lang: L, key: h ? h.key : 'lesson:' + R.les.id, title: h ? s0.title || h.it.trackName : `第 ${R.les.no} 課`, artist: h ? s0.artist || h.it.artistName : '', i: h ? h.i : 0, text: h ? h.text : ex, trans: h ? ((s0.lines || [])[h.i] || {}).trans || '' : w.zh, at: now, ...(Q => Q.miss.has(w) ? { box: 0, due: t + 1 } : { box: 1, due: t + JSL.GAPS[1] })(R.Q) }); if (x && !have.has(x.id)) { have.add(x.id); add.push(x); }
+        if (h) { const y = by.get(h.key) || { t: s0.title || h.it.trackName, a: s0.artist || h.it.artistName, d: Math.round(h.it.trackTimeMillis / 1000), L, at: now, w: [] }; y.w.push(w.s); by.set(h.key, y); }
+      }
+      if (add.length) Words.save([...add, ...l]); R.end = { good: R.Q.good, add: add.length, songs: [...by.keys()] }; delete this.keep[R.les.id]; this.put(o => { o.done[R.les.id] = o.done[R.les.id] || now; o.at = now; for (const [k, y] of by) { const z = o.songs[k]; o.songs[k] = z ? Object.assign(z, { at: now, w: [...new Set([...z.w, ...y.w])] }) : y; } }); Today.did(); this.end();
+    },
+    end() {
+      const R = this.on, e = R.end, s = this.sum(R.L), list = e.songs.map(k => s.songs.find(x => x.key === k)).filter(Boolean), nx = s.next, draw = () => {
+        this.frame(`<h3>第 ${R.les.no} 課上完了！</h3><div>5 個詞，${e.good} 個一次就答對。${e.add ? `<br>${e.add} 個放進單字本，過幾天提醒你複習。` : ''}</div>${list.length ? `<h3 class="lsNew">這一課認識了 ${list.length} 首歌</h3>${this.rows(list)}` : ''}<div class="row" style="justify-content:center;margin-top:18px">${nx ? `<button id="lsMore" class="primary big">上第 ${nx.no} 課</button>` : ''}<button id="lsEnd" class="big${nx ? '' : ' primary'}">好了</button></div>`, 1);
+        this.wire($('pracBox'), list); if (nx) $('lsMore').onclick = () => this.start(nx.id); $('lsEnd').onclick = () => leavePrac(); };
+      draw(); const bare = list.filter(x => !(store.get('jsl.song.' + x.key, null) || {}).art); if (bare.length) fillArt(bare).then(() => { if (this.on === R && pracOpen === 'lesson' && bare.some(x => (store.get('jsl.song.' + x.key, null) || {}).art)) draw(); });
     },
   };
   // ---------- 五十音：點了就唸，小測驗用聽的和看的認字 ----------
@@ -6278,7 +6758,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // 封面載入失敗時改顯示 ♪，不出現破圖
   $('songList').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.outerHTML = artHTML(''); }, true);
   $('findQ').addEventListener('input', () => showLast(lastSong()));
-  $('findTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
+  $('findTabs').onclick = $('learnSeg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
   $('favBtn').onclick = () => { if (!song) return; toggleFav(songEntry(song)); if (tab === 'fav') showTab('fav'); };
   // 金鑰一律只放在後端：清除舊版可能存在瀏覽器裡的金鑰
   try { localStorage.removeItem('jsl.ytkey'); } catch (e) {}
@@ -6305,7 +6785,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     a.download = String(name).replace(/[\\/:*?"<>|]/g, '_') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   $('exportBtn').onclick = () => { if (!song) { toast('請先選一首歌。'); return; } saveFile(song, song.title || 'song'); };
-  $('exportAll').onclick = () => { const songs = songKeys().map(k => store.get(k, null)).filter(Boolean), words = Words.all(); if (!songs.length && !words.length) { toast('還沒有存過歌。'); return; } saveFile({ songs, words, days: store.get('jsl.days', {}), kana: store.get('jsl.kana', {}), got: store.get('jsl.got', {}), zhRoma: store.get('jsl.zhRoma', false) }, '唱歌學習備份_' + new Date().toLocaleDateString('sv')); };
+  $('exportAll').onclick = () => { const songs = songKeys().map(k => store.get(k, null)).filter(Boolean), words = Words.all(); if (!songs.length && !words.length) { toast('還沒有存過歌。'); return; } saveFile({ songs, words, days: store.get('jsl.days', {}), kana: store.get('jsl.kana', {}), got: store.get('jsl.got', {}), learn: Learn.st(), zhRoma: store.get('jsl.zhRoma', false) }, '唱歌學習備份_' + new Date().toLocaleDateString('sv')); };
   // 管理已存的歌：看每首佔多少、多久沒開，可以刪
   function renderStore() {
     const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB', size = k => ((localStorage.getItem(k) || '').length + k.length) * 2;
@@ -6335,6 +6815,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     { const D = store.get('jsl.days', {}), n = JSL.cleanDays(d && d.days); for (const k in n) D[k] = Math.max(D[k] || 0, n[k]); store.set('jsl.days', D); }
     { const K = store.get('jsl.kana', {}), n = d && d.kana && typeof d.kana === 'object' ? d.kana : {}; for (const h of Kana.all()) for (const f of [h, Kana.toK(h)]) if (Number.isFinite(n[f])) K[f] = Math.max(K[f] || 0, Math.min(3, Math.max(0, Math.round(n[f])))); store.set('jsl.kana', K); }
     { const G = store.get('jsl.got', {}), n = JSL.cleanGot(d && d.got); for (const k in n) G[k] = Object.assign(G[k] || {}, n[k]); store.set('jsl.got', G); }      // 會唱的句子：兩邊合起來，不會變少
+    if (d && d.learn) { const n = JSL.cleanLearn(d.learn); Learn.put(o => { o.done = Object.assign(n.done, o.done); o.songs = Object.assign(n.songs, o.songs); o.at = Math.max(o.at, n.at); }); }
     if (list.length === 1 && !words.length) { openSaved(list[0]); return; }
     const idx = store.get('jsl.index', []); let n = 0;
     for (const x of list) { if (!store.set('jsl.song.' + x.key, x)) break; n++; if (!idx.find(y => y.key === x.key)) idx.push({ key: x.key, title: x.title, artist: x.artist }); }
@@ -6471,7 +6952,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   if (params.get('t')) {
     // 分享連結：?t=歌名&a=歌手(&v=影片)
     const v = parseYouTubeId(params.get('v') || '');
-    const key = 'song:' + JSL.normName(JSL.baseTrack(params.get('t'))) + '|' + JSL.normName(params.get('a') || '');
+    const key = 'song:' + JSL.keyName(JSL.baseTrack(params.get('t'))) + '|' + JSL.keyName(params.get('a') || '');
     const saved = store.get('jsl.song.' + key, null);
     (async () => {
       const it = { trackName: params.get('t'), artistName: params.get('a') || '', trackTimeMillis: 0 };
@@ -6487,7 +6968,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     const box = document.createElement('div'); box.id = 'lyrCheck'; box.style.cssText = 'position:fixed;inset:0;z-index:999;background:#0d1230;color:#fff;padding:16px;overflow:auto;white-space:pre-wrap;font-size:15px;line-height:1.7'; document.body.append(box); let out = '歌詞檢查 ' + JSL.VER + '\n'; const say = x => { out += x + '\n'; box.textContent = out; box.scrollTop = 1e9; }, sum = { 有時間: 0, 只有文字: 0, 同名待選: 0, 沒有: 0, 沒查到: 0 }, miss = [];
     for (const q of params.get('check').split(/[,，、]/).map(x => x.trim()).filter(Boolean).slice(0, 60)) {
       let l = []; try { l = await learnNames(zhNames(await itunesAll({ term: q, limit: 50 }), q)); } catch (e) { say(`【${q}】歌曲目錄忙線，跳過`); await sleep(20000); continue; }
-      const nq = JSL.normName(q), seen = new Set(), S = l.filter(x => (JSL.hasName(JSL.normName(x.artistName), nq) || (x._alt || []).some(a => JSL.hasName(JSL.normName(a), nq)) || JSL.normName(JSL.baseTrack(x.trackName)) === nq) && !JSL.isAltVersion(x.trackName + ' ' + (x.collectionName || ''), q) && !seen.has(JSL.normName(JSL.baseTrack(x.trackName))) && seen.add(JSL.normName(JSL.baseTrack(x.trackName)))).slice(0, Math.min(50, +params.get('n') || 12)); say(`【${q}】${S.length} 首`);
+      const nq = JSL.normName(q), seen = new Set(), who = JSL.detectArtist(q, l), S = l.filter(x => ((who && x.artistId === who.artistId) || JSL.hasName(JSL.normName(x.artistName), nq) || (x._alt || []).some(a => JSL.hasName(JSL.normName(a), nq)) || JSL.normName(JSL.baseTrack(x.trackName)) === nq) && !JSL.isAltVersion(x.trackName + ' ' + (x.collectionName || ''), q) && !seen.has(JSL.normName(JSL.baseTrack(x.trackName))) && seen.add(JSL.normName(JSL.baseTrack(x.trackName)))).slice(0, Math.min(50, +params.get('n') || 12)); say(`【${q}】${S.length} 首`);
       for (const it of S) { let r = '沒查到', w = ''; for (let k = 0; k < 3 && r === '沒查到'; k++) try { const g = await fetchLyricsFor(it.trackName, it.artistName, (it.trackTimeMillis || 0) / 1000, () => true, it._alt || []); r = g.best ? '有時間' : g.plain ? '只有文字' : (g.maybe || []).length ? '同名待選' : '沒有';
         if (g.best && params.get('words')) { lyricPool = { key: '#check', list: g.list }; const x = await pickWords({ key: '#check', title: it.trackName, artist: it.artistName, duration: g.dur, lrclibId: g.best.id, lines: JSL.parseLRC(g.best.syncedLyrics).filter(p => !JSL.isCredit(p.text)).map((p, i) => ({ text: p.text, t: g.times ? g.times[i] : p.t })) }, () => true), b = x.best; w = !b ? '推算' : { amll: '逐字（AMLL）', lrc: '逐字（LRCLIB）', uni: '逐字（Unison）' }[b.info.src]; sum[w] = (sum[w] || 0) + 1; }      // &words=1：連逐字時間一起查
       } catch (e) { await sleep(LRC_WAIT * 6); } sum[r]++; if (!/有時間|只有文字/.test(r)) miss.push(`${it.trackName} — ${it.artistName}（${r}）`); say(`　${r === '有時間' ? '○' : r === '只有文字' ? '△' : '✕'} ${it.trackName}${r === '有時間' ? (w && '：' + w) : '：' + r}`); }
@@ -6495,7 +6976,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     }
     say('\n== 總結 ==\n' + Object.entries(sum).map(([k, v]) => `${k} ${v}`).join('、') + '\n\n== 找不到的 ==\n' + (miss.join('\n') || '沒有')); box.dataset.done = '1';
   })();
-  if (DEV || params.get('debug') === '1') window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, Drl, wordRoma, cardRoma, sayText, study, Words, Today, Tour, newWords, showSum, JSLdays: () => Today.days(), romaView, prepTaigi, store, songLang, setVer, nextVideo, vidOf, offNow, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
+  if (DEV || params.get('debug') === '1') window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, Drl, wordRoma, cardRoma, sayText, study, Words, Today, Tour, newWords, showSum, JSLdays: () => Today.days(), romaView, prepTaigi, store, songLang, setVer, nextVideo, vidOf, offNow, Learn, pick: pickSong, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
 })();
 </script>
 </body>
