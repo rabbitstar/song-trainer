@@ -11,7 +11,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com https://itunes.apple.com",
   "worker-src blob:", "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net", "font-src data: https://cdn.jsdelivr.net",
   "img-src 'self' data: blob: https:", "media-src 'self' blob: data:", "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
-  "connect-src 'self' blob: data: https://song-trainer-api.kellt85362.workers.dev https://cdn.jsdelivr.net https://lrclib.net https://sponsor.ajay.app https://raw.githubusercontent.com https://api.mymemory.translated.net https://zh.wiktionary.org https://api.tatoeba.org https://huggingface.co https://*.huggingface.co https://*.hf.co",
+  "connect-src 'self' blob: data: https://song-trainer-api.kellt85362.workers.dev https://cdn.jsdelivr.net https://lrclib.net https://sponsor.ajay.app https://unison.betterlyrics.org https://raw.githubusercontent.com https://api.mymemory.translated.net https://zh.wiktionary.org https://api.tatoeba.org https://huggingface.co https://*.huggingface.co https://*.hf.co",
 ].join('; '); document.head.appendChild(m); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -110,7 +110,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   #sheet summary { cursor: pointer; padding: 11px 0; min-height: 44px; font-size: 15px; } #sheet .gs { border-top: 1px solid var(--line); } #sheet .gs > summary { font-size: 16px; } #sheet .gs[open] { padding-bottom: 12px; }
   #sheet details details { border-top: 1px dashed var(--line); padding-left: 2px; } #sheet .row > label:first-child { min-width: 62px; }
   #listHead a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  #wordTag svg { vertical-align: -4px; margin-right: 4px; } #wordTag a { color: var(--accent); }
+  #wordTag svg { vertical-align: -4px; margin-right: 4px; } #wordTag a, #lyrBy a { color: var(--accent); } #lyrBy { padding: 10px 12px; font-size: 13px; }
   #earChip .s { display: none; }
   #earChip { padding: 6px 12px; color: var(--muted); background: none; border-color: var(--line); white-space: nowrap; }
   #storeList > div { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 4px 0; } #storeList .t { flex: 1; min-width: 0; } #storeList .t b { display: block; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -510,6 +510,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     <section id="listBox">
       <div id="listHead"><h2>整首歌詞</h2><span id="transStatus" class="muted" aria-live="polite"></span> <button id="transGo" style="display:none">翻譯成中文</button></div>
       <div id="lineList"></div>
+      <div id="lyrBy" class="muted" hidden></div>
       <button id="toCur" hidden>回到目前這句</button>
     </section>
     <!-- 手機：固定在最下面的播放列（播放、進度、跟唱搬進來；電腦版放回原位） -->
@@ -531,7 +532,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     <div class="row"><label>每頁句數</label><div id="pageSeg" class="seg"><button data-n="0">自動</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div></div>
     <div class="row" id="langRow"><label>這首歌是</label><div id="langSeg" class="seg"><button data-l="zh">國語</button><button data-l="nan">台語</button><button data-l="yue">粵語</button></div></div>
     <div class="row"><button id="tEdit">每句的時間和編輯鈕</button></div>
-    <div id="wordTag" class="muted" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>這首歌有社群對好的逐字時間，字會跟著歌手變色。<span id="wordBy"></span>資料來自 <a href="https://github.com/amll-dev/amll-ttml-db" target="_blank" rel="noopener">AMLL TTML DB</a>。</span></div>
+    <div id="wordTag" class="muted" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="wordSay"></span></div>
   </details>
   <details class="gs" data-g="sing"><summary>跟唱</summary>
     <div class="row"><label for="singMode">跟唱模式</label><select id="singMode" style="flex:1"></select></div>
@@ -625,7 +626,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.43（2026-12-29）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.44（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -726,14 +727,42 @@ JSL.charBeats = function (text) {
   return w;
 };
 JSL.beats = text => JSL.charBeats(text).reduce((a, b) => a + b, 0);
-// 整首歌的「每拍秒數」：取各句的中位數，不受間奏影響
-JSL.beatSeconds = function (gaps) {   // gaps: [{ sec, beats }]
-  const r = gaps.filter(g => g.beats >= 2 && g.sec > 0.3).map(g => g.sec / g.beats).sort((a, b) => a - b);
-  if (!r.length) return 0.25;
-  return Math.min(0.7, Math.max(0.08, r[Math.floor((r.length - 1) / 2)]));
+// ---------- 沒有逐字時間的歌：估算每個字什麼時候唱 ----------
+// 數字是用 AMLL TTML DB（CC0）3,006 首歌、13 萬多句的真實演唱時間算出來的，其中三成的歌沒有拿來算、只拿來驗證。
+// 歌手通常唱得比「這句到下一句」快：唱完會拖長最後一個字、換氣、等下一句。
+// tail：句尾要多留幾拍　gap：空白停幾拍　mark：標點停幾拍　q、k：這首歌各句速度的第幾分位 × 幾倍，當作最慢的速度
+// bend：越後面越慢一點　end：最後一個字拖幾拍　beat：還不知道這首歌的速度時，一拍幾秒
+JSL.PACE = {
+  zh: { tail: 1.91, gap: 1.25, mark: 0.13, k: 0.98, bend: 1.08, q: 0.72, end: 1.25, beat: 0.4 },
+  ja: { tail: 1.65, gap: 0.72, mark: 0.63, k: 0.97, bend: 1.08, q: 0.77, end: 1, beat: 0.34 },
+  en: { tail: 4.5, gap: 0.81, mark: 0.71, k: 1.38, bend: 1.13, q: 0.37, end: 3.5, beat: 0.136 },
 };
-// 這句實際唱多久：不超過到下一句的時間；後面有長空拍時提早唱完
-JSL.singSeconds = (gap, beats, beatSec) => Math.max(0.2, Math.min(gap, Math.max(0.6, beats * beatSec * 1.25)));
+JSL.paceOf = lang => JSL.PACE[/^(zh|nan|yue)$/.test(lang) ? 'zh' : /^(ja|ko)$/.test(lang) ? 'ja' : 'en'];
+// 一句有多長。at：每個字前面有幾拍（含停頓）　beats：唱的拍數　all：連句尾一共要留幾拍
+JSL.linePace = function (text, beats, p) {
+  const cs = [...String(text || '')], at = []; let x = 0, n = 0, last = -1;
+  cs.forEach((c, k) => {
+    at.push(x);
+    if (beats[k]) { x += beats[k]; n += beats[k]; last = k; }
+    else if (/\s/.test(c)) { if (k && !/\s/.test(cs[k - 1])) x += p.gap; }
+    else if (/[\p{P}\p{S}]/u.test(c)) x += p.mark;
+  });
+  return { at, beats: n, last, all: last < 0 ? 0 : at[last] + beats[last] + p.tail };
+};
+// 這首歌唱得最慢時，一拍幾秒。rows：每句的 { gap: 到下一句幾秒, beats, all }
+JSL.songPace = function (rows, p) {
+  const r = rows.filter(x => x.beats >= 3 && x.gap > 0.3 && x.gap < 120).map(x => x.gap / x.all).sort((a, b) => a - b);
+  if (r.length < 4) return p.k * p.beat;
+  const h = (r.length - 1) * p.q, i = Math.floor(h);
+  return p.k * Math.min(p.beat * 4, Math.max(p.beat / 4, r[i] + ((r[i + 1] || r[i]) - r[i]) * (h - i)));
+};
+// 估算的進度分段，和 wordMap 同一種格式（秒，從 t0 算起）。gap：到下一句幾秒
+JSL.guessMap = function (text, beats, gap, pace, p, t0 = 0) {
+  const L = JSL.linePace(text, beats, p); if (L.last < 0) return null;
+  gap = Math.max(0.2, gap); const s = Math.min(gap / L.all, pace), on = k => s * L.all * Math.pow(L.at[k] / L.all, p.bend), segs = []; let f = 0;
+  beats.forEach((b, k) => { if (!b) return; if (segs.length) segs[segs.length - 1].e = t0 + on(k); const f1 = f + b / L.beats; segs.push({ s: t0 + on(k), e: 0, f0: f, f1 }); f = f1; });
+  const z = segs[segs.length - 1]; z.e = Math.min(t0 + gap, z.s + s * (beats[L.last] + p.end)); return segs;
+};
 // 進度 0～1 → 在 spots（依序的 { beats, x0, x1, y }）中的位置
 JSL.dotAt = function (spots, progress) {
   const total = spots.reduce((a, s) => a + s.beats, 0);
@@ -773,8 +802,31 @@ JSL.parseTTML = function (xml) {
   for (const p of doc.getElementsByTagName('p')) walk(p);
   return out;
 };
+// 歌詞庫（LRCLIB）的逐字檔：lines[{ text, start_ms, end_ms, words[{ text, start_ms, end_ms? }] }]
+// 有些檔案的「逐字」是整句只有一個時間，或照字數平均分的：不能當逐字，標成 x，不用。（試過只拿它的句尾來幫忙推算，用 15 首日文歌比，反而更不準）
+JSL.fileWords = function (doc) {
+  const num = v => typeof v === 'number' && isFinite(v) ? v / 1000 : NaN, size = t => (t.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[A-Za-z\u00c0-\u024f0-9'’]+/g) || []).length, bare = t => [...t].filter(c => /\S/.test(c));
+  const D = (doc && Array.isArray(doc.lines) ? doc.lines : []).slice(0, 1500).map(l => {
+    const W = (l && Array.isArray(l.words) ? l.words : []).slice(0, 300).map(w => ({ t: String((w && w.text) ?? ''), s: num(w && w.start_ms), e: num(w && w.end_ms) })).filter(w => /\S/.test(w.t) && w.s >= 0), end = num(l && l.end_ms);
+    // 沒寫結束時間的字：唱到下一個字開始。中間停很久、或整句的結束其實是下一句開始的，不要把那個字拖太長
+    const g = W.slice(1).map((w, k) => (w.s - W[k].s) / Math.max(1, size(W[k].t))).sort((a, b) => a - b), long1 = t => Math.max(0.6, 3.5 * (g[g.length >> 1] || 0.35) * Math.max(1, size(t)));
+    W.forEach((w, k) => { w.x = size(w.t) > (W.length < 2 ? 4 : 5); if (!(w.e > w.s)) { w.e = k + 1 < W.length ? W[k + 1].s : end > w.s ? end : w.s + 0.3 * size(w.t); if (!w.x) w.e = Math.min(w.e, w.s + long1(w.t)); } if (w.e < w.s) w.e = w.s; });
+    return W;
+  });
+  const long = D.filter(W => W.length > 3), same = g => { const m = g.reduce((a, b) => a + b, 0) / g.length; return g.every(x => Math.abs(x - m) <= Math.max(0.012, m * 0.03)); }, even = W => { const d = W.slice(1).map((w, k) => w.s - W[k].s); return same(d) || same(d.map((x, k) => x / bare(W[k].t).length)); }, fake = long.length > 3 && long.filter(even).length > long.length * 0.5;
+  // 自動對齊失敗的檔案：好幾個字擠在零點幾秒裡，人唱不了那麼快（一拍不到 0.05 秒）。拿 40 首英文歌和手工對的比過：這種字超過 17% 的檔案，多半不比估算的準，整份不用；單獨一句擠在一起的，那句不用
+  const quick = W => W.slice(1).map((w, k) => (w.s - W[k].s) / Math.max(0.5, JSL.beats(W[k].t))), Q = D.filter(W => W.length > 2).flatMap(quick), jam = Q.length > 20 ? Q.filter(x => x < 0.05).length / Q.length : 0; if (jam > 0.17) return [];
+  const ok = W => W.length < 3 || (W[W.length - 1].s - W[0].s) / W.slice(0, -1).reduce((n, w) => n + Math.max(0.5, JSL.beats(w.t)), 0) >= 0.05;
+  return Object.assign(D.filter(ok).flatMap(W => W.flatMap(w => bare(w.t).map((c, k, a) => Object.assign({ c, s: w.s + (w.e - w.s) * k / a.length, e: w.s + (w.e - w.s) * (k + 1) / a.length }, w.x || fake ? { x: 1 } : {})))), { jam });
+};
+// 附逐字標記的 LRC（[分:秒]<分:秒>字<分:秒>字…）→ 同一種格式
+JSL.lrcDoc = raw => ({ lines: String(raw || '').split(/\r?\n/).map(r => {
+  const W = [...r.matchAll(/<(\d+):(\d+(?:[.:]\d+)?)>([^<]*)/g)].map(m => ({ text: m[3], start_ms: Math.round((m[1] * 60 + +m[2].replace(':', '.')) * 1000) })), words = [];
+  W.forEach((w, k) => { if (/\S/.test(w.text)) words.push(Object.assign(w, k + 1 < W.length ? { end_ms: W[k + 1].start_ms } : {})); }); return { words };
+}).filter(l => l.words.length) });
 // 把逐字時間對到目前的歌詞。整首對不起來（不同版本、不同歌）就傳回 null。
 // 結果：{ shift, lines: { 句索引: [起1, 迄1, 起2, 迄2, …]（毫秒，每個 code point 一組，-1 代表沒有） } }
+// dev：和目前每句的時間差多少（秒，中位數）　stay：這首的時間是使用者對過的，逐字時間要移過來配合它
 // 每句的人工羅馬拼音。回傳 [{ k: 正規化的原文, r: 拼音 }]
 JSL.parseRoma = function (xml) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml'), out = []; if (doc.querySelector('parsererror')) return out;
@@ -830,11 +882,11 @@ JSL.matchTrans = function (lines, tr) {
   }
   const all = L.filter(Boolean).length; return res.filter(Boolean).length >= Math.max(3, all * 0.5) ? res : null;
 };
-JSL.alignWords = function (lines, words) {
-  const norm = c => c.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '').slice(0, 1);
+JSL.alignWords = function (lines, words, stay, same) {      // same：把繁體、簡體換成同一個字，只用來比對
+  const memo = new Map(), norm = ch => { if (!memo.has(ch)) { const c = ch.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '').slice(0, 1); memo.set(ch, same && c ? same(c) : c); } return memo.get(ch); };
   const A = [], B = [];
   lines.forEach((l, li) => [...l.text].forEach((ch, ci) => { const c = norm(ch); if (c) A.push({ li, ci, c }); }));
-  words.forEach(w => { const c = norm(w.c); if (c) B.push({ c, s: w.s, e: w.e }); });
+  words.forEach(w => { const c = norm(w.c); if (c) B.push({ c, s: w.s, e: w.e, x: w.x }); });
   const n = A.length, m = B.length;
   if (!n || !m || n * m > 3e7) return null;
   const W = m + 1, dp = new Uint16Array((n + 1) * W);   // 最長共同子序列
@@ -842,7 +894,7 @@ JSL.alignWords = function (lines, words) {
   if (dp[0] < n * 0.6) return null;
   const got = {};
   for (let i = 0, j = 0; i < n && j < m;) {
-    if (A[i].c === B[j].c && dp[i * W + j] === dp[(i + 1) * W + j + 1] + 1) { (got[A[i].li] = got[A[i].li] || []).push({ ci: A[i].ci, s: B[j].s, e: B[j].e }); i++; j++; }
+    if (A[i].c === B[j].c && dp[i * W + j] === dp[(i + 1) * W + j + 1] + 1) { (got[A[i].li] = got[A[i].li] || []).push({ ci: A[i].ci, s: B[j].s, e: B[j].e, x: B[j].x }); i++; j++; }
     else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) i++; else j++;
   }
   const count = {}; for (const a of A) count[a.li] = (count[a.li] || 0) + 1;
@@ -851,23 +903,26 @@ JSL.alignWords = function (lines, words) {
   const total = Object.keys(count).length;
   if (cand.length < Math.max(2, total * 0.5)) return null;
   const mid = med(cand.map(x => x.d)), good = cand.filter(x => Math.abs(x.d - mid) <= 1.5);
-  if (good.length < total * 0.5 || med(good.map(x => Math.abs(x.d - mid))) > 0.6 || Math.abs(mid) > 30) return null;
+  const dev = good.length ? med(good.map(x => Math.abs(x.d - mid))) : 9;
+  if (good.length < total * 0.5 || dev > 0.6 || Math.abs(mid) > 30) return null;
   // 時間差很小：同一個錄音，直接用手工對的時間；差很多：前奏長度不同，整首平移
-  const shift = Math.abs(mid) < 1 ? 0 : -mid, out = {};
+  const shift = Math.abs(mid) < 1 && !stay ? 0 : -mid, out = {};
   for (const { li } of good) {
+    if (got[li].filter(g => g.x).length > got[li].length * 0.4) continue;
     const arr = [...lines[li].text].flatMap(() => [-1, -1]);
     for (const g of got[li]) { arr[g.ci * 2] = Math.round((g.s + shift) * 1000); arr[g.ci * 2 + 1] = Math.round((g.e + shift) * 1000); }
     if (arr.some(x => x >= 0)) out[li] = arr;
   }
-  return { shift, matched: good.length / total, lines: out };
+  // score：拿來比哪一份比較好。有幾成的句子是真的逐字，和目前每句的時間差越多扣越多
+  return { shift, matched: good.length / total, lines: out, dev, score: Object.keys(out).length / total - dev * 0.3 };
 };
 // 從索引找出這首歌的檔案（歌手相符的優先，新的優先）
-JSL.findWordFiles = function (rows, title, artist) {
-  const tn = JSL.normName(JSL.baseTrack(title)), an = JSL.normName(artist);
+JSL.findWordFiles = function (rows, title, artist, same = x => x) {
+  const nk = x => same(JSL.normName(x)), tn = nk(JSL.baseTrack(title)), an = nk(artist);
   if (!tn) return [];
-  const hits = rows.filter(r => r.names.some(x => JSL.normName(JSL.baseTrack(x)) === tn));
-  const same = hits.filter(r => r.artists.some(x => { const b = JSL.normName(x); return b && an && (JSL.hasName(b, an) || JSL.hasName(an, b)); }));
-  return (same.length ? same : hits).sort((a, b) => parseInt(b.file, 10) - parseInt(a.file, 10)).slice(0, 3);
+  const hits = rows.filter(r => r.names.some(x => nk(JSL.baseTrack(x)) === tn));
+  const mine = hits.filter(r => r.artists.some(x => { const b = nk(x); return b && an && (JSL.hasName(b, an) || JSL.hasName(an, b)); }));
+  return (mine.length ? mine : hits).sort((a, b) => parseInt(b.file, 10) - parseInt(a.file, 10)).slice(0, 3);
 };
 // 一句裡每個 code point 的拍數（漢字用標註的讀音）
 JSL.lineBeats = function (okuri) {
@@ -881,7 +936,7 @@ JSL.lineBeats = function (okuri) {
   flush(); return out;
 };
 // 逐字時間 → 進度分段 [{ s, e, f0, f1 }]（秒、0～1）
-JSL.wordMap = function (w, beats) {
+JSL.wordMap = function (w, beats, till = Infinity) {      // till：下一句什麼時候開始
   if (!w || w.length !== beats.length * 2) return null;
   const total = beats.reduce((a, b) => a + b, 0); if (!total) return null;
   const segs = []; let f = 0;
@@ -891,7 +946,7 @@ JSL.wordMap = function (w, beats) {
   for (let i = 0; i < segs.length; i++) {
     if (segs[i].ok) continue;
     let j = i; while (j < segs.length && !segs[j].ok) j++;
-    const a = i ? segs[i - 1].e : segs[j].s, b = j < segs.length ? Math.max(a, segs[j].s) : a;
+    const a = i ? segs[i - 1].e : segs[j].s, b = j < segs.length ? Math.max(a, segs[j].s) : Math.max(a, Math.min(till, a + 0.2 * (j - i)));
     for (let k = i; k < j; k++) { segs[k].s = a + (b - a) * (k - i) / (j - i); segs[k].e = a + (b - a) * (k - i + 1) / (j - i); segs[k].ok = true; }
   }
   return segs;
@@ -2240,6 +2295,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     'pinyin-pro/dist/index.js': 'xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/',
     'opencc-js/dist/umd/t2cn.js': 'gR1xgsvr8zXZNq45n4hFrHZ0spXyiQUaxWJAs87khN0iyoH44EzuRkWi0TzlU5Q1',
     'opencc-js/dist/umd/cn2t.js': '9JmxkgxoKE5gP14V/eBemUAwCKh8QSb5IFEJje/JNxxh8cn9hKsIs/q5Ho+mfVau',
+    'js-yaml/dist/js-yaml.min.js': 'ZEeSHfvJKG+PnrXFTi/PguKM6OSYNByT/g9YWQe5tTK8InaSetTpbVDP2PKxm90p',
     'to-jyutping/dist/index.js': '+Guu84Q3q6aRqNVRf0q0OzG0I15ULzt9orDl99slRUl18tyri47lS9YIbubCf+q+',
     '@fontsource/huninn/400.css': 'pGK1uz96OXb+cshCZLb4eUjYUTkV+yyrx9Nrd2b2Xxz5KxzL5JHvb9xVLDuds/nN',
     '@fontsource/m-plus-rounded-1c/700.css': '5qJWQyc400HE7PcozQ+mnv8m/QhwQ28CZopFDfmS++xo0pEXHFX9iESaF14gqS+w',
@@ -2715,32 +2771,72 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     const t = await r.text(); amllGot.set(file, t); if (amllGot.size > 6) amllGot.delete(amllGot.keys().next().value); return t;
   }
   const WORD_RETRY_MS = 14 * 86400000;   // 沒收錄的歌，兩週後再查一次
+  let yamlLoad = null;
+  const loadYaml = () => yamlLoad = yamlLoad || loadScript(libUrl('js-yaml', '4.3.3', 'dist/js-yaml.min.js')).then(() => window.jsyaml).catch(e => { yamlLoad = null; throw e; });      // 歌詞庫的逐字檔是 YAML 格式。要用到時才下載
+  // 歌詞庫（LRCLIB）的逐字時間：點歌時搜尋到的先看，不夠好再問有沒有別份
+  async function lrcWords(s0, live, take, good) {
+    const seen = new Set(), dur = s0.duration || 0, near = it => dur > 0 && it.duration > 0 ? Math.abs(it.duration - dur) : 0, order = l => l.filter(it => it && it.hasWordSync && !seen.has(it.id) && (near(it) <= 3 || it.id === s0.lrclibId)).sort((a, b) => (b.id === s0.lrclibId) - (a.id === s0.lrclibId) || near(a) - near(b));
+    const read = async it => {      // 回傳 true：已經夠好，不用再看別份
+      seen.add(it.id); const f = String(it.lyricsfile || ''); if (!f || f.length > 6e5) return false; const Y = await loadYaml(); let d = null; try { d = Y.load(f, { schema: Y.CORE_SCHEMA }); } catch (e) { return false; }
+      await sleep(0); return live() && take(JSL.fileWords(d), { src: 'lrc', id: it.id }, it.id === s0.lrclibId || near(it) > 1);      // 就是目前這份、或長度差一點的：移過來配合這首的時間。同樣長的別份：逐字的時間比每句的時間準，直接用
+    };
+    const pool = lyricPool.key === s0.key ? lyricPool.list : []; for (const it of order(pool).slice(0, 6)) if (await read(it)) return; if (pool.length && good()) return;
+    let me = pool.find(it => it.id === s0.lrclibId) || null; if (!me && s0.lrclibId) { me = await lrc('get/' + s0.lrclibId, {}, 2, live); if (me && order([me]).length && await read(me)) return; }
+    const p = { track_name: JSL.baseTrack((me && me.trackName) || s0.title), artist_name: (me && me.artistName) || s0.apiArtist || s0.artist };
+    const l = await lrc('v2/search', p, 2, live), more = Array.isArray(l) ? l : await lrc('search', p, 2, live) || [];      // v2 只回清單，很小；哪天沒有了就用原本的
+    for (const it of order(more).slice(0, 3)) { const x = it.lyricsfile ? it : await lrc('get/' + it.id, {}, 2, live); if (x && await read(x)) return; }
+  }
+  // Unison（Better Lyrics 的社群歌詞庫）：個人、不販售的專案可以用，畫面上要寫出處和提供的人；那邊拿掉的，這裡也要拿掉
+  const UNISON = dev('unison') || (DEV ? '' : 'https://unison.betterlyrics.org');
+  async function uniWords(s0) {
+    if (!UNISON) return null;
+    const ask = async p => { const r = await fetchT(UNISON + '/lyrics?' + new URLSearchParams(p), null, 8000); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); const d = (await r.json() || {}).data; return d && d.syncType === 'richsync' && typeof d.lyrics === 'string' && /^(ttml|lrc)$/.test(d.format) ? d : null; };
+    const v = vidOf(s0), same = v && await ask({ v }), d = same || await ask(Object.assign({ song: JSL.baseTrack(s0.title), artist: s0.apiArtist || s0.artist }, s0.duration > 0 ? { duration: Math.round(s0.duration) } : {})); if (!d) return null;
+    const u = d.submitter || {}, id = /^[\w-]{11}$/.test(d.videoId) ? d.videoId : ''; if (!id) return null;
+    const o = same && s0 === song ? baseOff() : 0;      // 同一部影片對的：換算成歌詞的時間
+    return { words: (d.format === 'ttml' ? JSL.parseTTML(d.lyrics) : JSL.fileWords(JSL.lrcDoc(d.lyrics))).map(x => o ? Object.assign(x, { s: x.s - o, e: x.e - o }) : x), info: { src: 'uni', vid: id, by: String(u.displayName || '').slice(0, 80), who: /^[\w-]{8,128}$/.test(u.keyId) ? u.keyId : '' } };
+  }
+  // 國語、台語歌：逐字檔多半是簡體，畫面上的歌詞是繁體。比對時繁簡、異體字當成同一個字，不改畫面上的字
+  async function sameHan() { await toSimp('愛'); const cn = cnLoad ? await cnLoad.catch(() => null) : null; return x => JSL.foldHan(cn ? cn(x) : x); }
+  // 三個免費來源都看，用最好的那一份：手工對的（AMLL）→ 歌詞庫的逐字檔（LRCLIB）→ Unison。都沒有就用估算的
+  async function pickWords(s0, live) {
+    let best = null, miss = false, roma = null; const lines = s0.lines.map(l => ({ text: l.text, t: l.t0 === undefined ? l.t : l.t0 }));
+    const same = /^(zh|nan)$/.test(s0.lang || JSL.detectLang(lines.map(l => l.text))) ? await sameHan() : undefined;
+    const take = (words, info, stay) => { const r = words.length > 20 && JSL.alignWords(lines, words, stay || !!s0.byHand, same); if (r) r.score -= (words.jam || 0) * 1.5; if (r && (info.src === 'amll' ? r.score > 0.12 : r.dev <= 0.4 && r.score > 0.5) && (!best || r.score > best.r.score + 0.03)) best = { r, info };      // 不是手工對的，要一半以上的句子都有真的逐字才用
+      return !!r && r.score >= 0.75 && !(words.jam > 0.03); };
+    try {
+      for (const f of JSL.findWordFiles(await loadWordIndex(), s0.title, s0.artist, same)) {
+        const xml = await amllText(f.file); if (!xml) continue;
+        if (!roma) { const m = JSL.matchRoma(s0.lines, JSL.parseRoma(xml)); if (m.filter(Boolean).length >= 5) roma = m; }
+        if (take(JSL.parseTTML(xml), { src: 'amll', file: f.file, by: f.by })) break;
+      }
+    } catch (e) { miss = true; }      // 連不上：維持估算，下次再試
+    const good = () => best && best.r.score >= 0.75, ask = live() && !s0.loan && s0.lines.filter(l => l.text).length >= 5;
+    if (ask && !good()) try { await lrcWords(s0, live, take, good); } catch (e) { miss = true; }
+    if (ask && !good() && live()) try { const u = await uniWords(s0); if (u) take(u.words, u.info); } catch (e) { miss = true; }
+    return { best, miss, roma, lines };
+  }
   async function loadWords() {
-    const s0 = song;
+    const s0 = song, old = s0 && s0.words;
     showWordTag();
     $('tapBox').textContent = '';
     if (!s0 || AMLL === 'off') return;
-    if (s0.words && s0.words.v === 2 && (s0.words.file || Date.now() - s0.words.at < WORD_RETRY_MS)) return;
-    let res = null, file = null, roma = null;
-    try {
-      const files = JSL.findWordFiles(await loadWordIndex(), s0.title, s0.artist);
-      for (const f of files) {
-        const xml = await amllText(f.file); if (!xml) continue;
-        if (!roma) { const m = JSL.matchRoma(s0.lines, JSL.parseRoma(xml)); if (m.filter(Boolean).length >= 5) roma = m; }
-        res = JSL.alignWords(s0.lines, JSL.parseTTML(xml));
-        if (res) { file = f; break; }
-      }
-    } catch (e) { return; }   // 連不上：維持推算，下次再試
-    s0.words = { v: 2, at: Date.now() };
+    if (old && old.v === 2 && old.file && !/^(zh|nan)$/.test(songLang())) Object.assign(old, { v: 3, src: 'amll', q: 1 });      // 以前就有手工對時的：照舊。國語、台語以前沒分繁簡，漏了很多字，要重新對一次
+    if (old && old.v === 3 && Date.now() - old.at < (old.src === 'uni' ? 28 * 864e5 : old.src && old.q >= 0.5 ? Infinity : WORD_RETRY_MS)) return;      // Unison 的滿 28 天要重新確認還在不在
+    const { best, miss, roma, lines } = await pickWords(s0, () => song === s0), here = song === s0;
+    if (miss && (!best || !here)) return;
+    if ((!here && song && song.key === s0.key) || s0.lines.length !== lines.length || s0.lines.some((l, i) => l.text !== lines[i].text)) return;      // 找的時候換了一版歌詞、改過字：這次不套用，不要蓋掉新的
+    s0.words = Object.assign({ v: 3, at: Date.now() }, best ? Object.assign({ q: Math.round(best.r.score * 100) / 100 }, best.info) : {});
     if (roma) { s0.lines.forEach((l, i) => { if (roma[i]) l.rom = roma[i]; }); s0.words.rom = roma.filter(Boolean).length; }
-    if (res) { Object.assign(s0.words, { file: file.file, by: file.by }); applyWords(s0, res); }
-    if (song !== s0) { store.set('jsl.song.' + s0.key, s0); return; }
+    if (best || (old && old.src)) applyWords(s0, best ? best.r : { lines: {} });
+    if (!here) { store.set('jsl.song.' + s0.key, s0); return; }
     saveSong(); showWordTag();
-    if (res) { curIdx = -1; renderList(); renderStage(true); }
+    if (best || (old && old.src)) { curIdx = -1; renderList(); renderStage(true); }
     if (roma && kuro && songLang() === 'ja') await computeAll();
   }
   function applyWords(s0, res) {
     const L = s0.lines, W = i => (L[i] && L[i].w) || null, startOf = w => Math.min(...w.filter((x, k) => k % 2 === 0 && x >= 0)) / 1000, endOf = w => Math.max(...w) / 1000;
+    for (const l of L) delete l.w;
     for (const [i, w] of Object.entries(res.lines)) L[i].w = w;
     // 句子的開始時間也改用手工對的（稍微提早，點句子播放才不會切到第一個字）
     let prevEnd = 0;
@@ -2751,8 +2847,11 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     });
     for (let i = L.length - 2; i >= 0; i--) if (L[i].t > L[i + 1].t) L[i].t = L[i + 1].t;
   }
+  // 時間是哪裡來的：設定裡寫明；Unison 規定出處要和歌詞放在一起，寫在整首歌詞的最後面
   function showWordTag() {
-    const w = song && song.words, on = !!(w && w.file); $('wordTag').style.display = on ? '' : 'none'; $('wordBy').textContent = on && w.by ? '對時的人：' + w.by + '。' : '';
+    const w = (song && song.words) || {}, on = !!(song && w.src && song.lines.some(l => l.w)), has = !!song && !song.nolyrics && !song.plain && song.lines.some(l => l.text), a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${JSL.esc(t)}</a>`, uni = on && w.src === 'uni' && /^[\w-]{11}$/.test(w.vid) ? a('https://unison.betterlyrics.org/song/' + w.vid, 'Lyrics from Unison') + (w.by ? '・提供的人：' + (/^[\w-]{8,128}$/.test(w.who) ? a('https://unison.betterlyrics.org/curator/' + w.who, w.by) : JSL.esc(w.by)) : '') : '';
+    $('wordTag').style.display = has ? '' : 'none'; $('lyrBy').innerHTML = uni; $('lyrBy').hidden = !uni;
+    $('wordSay').innerHTML = !on ? '這首歌找不到逐字的時間，變色和圓點是照歌手平常唱的速度推算的，會有一點快慢。' : '這首歌有社群對好的逐字時間，字會跟著歌手變色。' + (w.src === 'lrc' ? `資料來自 ${a('https://lrclib.net', 'LRCLIB')}。` : w.src === 'uni' ? uni : (w.by ? '對時的人：' + JSL.esc(w.by) + '。' : '') + `資料來自 ${a('https://github.com/amll-dev/amll-ttml-db', 'AMLL TTML DB')}。`);
   }
 
   async function searchLRCLIB() {
@@ -3326,7 +3425,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     const got = await fetchLyricsFor(s0.title, s0.artist, d, alive); if (!got.best) return false;
     const P0 = JSL.parseLRC(got.best.syncedLyrics).filter(p => !JSL.isCredit(p.text)), T0 = P0.map((p, i) => got.times && got.times.length === P0.length ? got.times[i] : p.t), same = P0.length === s0.lines.length && P0.every((p, i) => p.text === s0.lines[i].text);
     if (!same) return got;
-    s0.lines.forEach((l, i) => { l.t = T0[i]; delete l.w; }); spreadSame(s0.lines); delete s0.words;
+    s0.lines.forEach((l, i) => { l.t = T0[i]; delete l.w; delete l.t0; }); spreadSame(s0.lines); delete s0.words;
     Object.assign(s0, { lrcRaw: got.best.syncedLyrics, lrclibId: got.best.id, duration: got.dur, fit: true }); store.set('jsl.song.' + s0.key, s0); return false;
   }
   let pickSeq = 0;                            // 每點一首就加一；舊的那次載入回來時，號碼對不上就作廢
@@ -3391,6 +3490,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       if (await lookWords(live)) { if (live() && view === 'sing') st.textContent = `可以開始了：${track} — ${artist}`; return; } if (!live()) return;
       if (live() && view === 'sing') st.textContent = `「${track}」還沒有同步歌詞，先載入音樂。`; return;
     }
+    lyricPool = { key, list: got.list };
     await loadSongFromLRC(got.best.syncedLyrics, track, artist, { times: got.times, key, lrclibId: got.best.id, itunesId: it.trackId, duration: got.dur, fit: got.dur > 0, canto: JSL.isCanto([], it.primaryGenreName), art: it.artworkUrl60 || '', album: it.collectionName || '', catalog: true, ...(it._api ? { apiArtist: it._api } : {}) }, { silent: true });
     if (!live()) return; 
     if (it._again && /自動再試/.test($('banner').textContent)) $('banner').classList.remove('show');
@@ -4391,7 +4491,7 @@ onmessage = async e => { const d = e.data; try {
     },
     // 這一段從幾秒唱到幾秒：有逐字時間照實際唱完，沒有就依字數推算
     span(u) {
-      const b = u[u.length - 1], w = (song.lines[b].w || []).filter(x => x >= 0), n = [...lineWords(b).map(x => x.k).join('')].length, off = offOf(song.lines[b].t), end = w.length ? Math.max(...w) / 1000 + off : Math.min(lineEnd(b), lineStart(b) + Math.max(2.5, n * 0.45));
+      const b = u[u.length - 1], w = (song.lines[b].w || []).filter(x => x >= 0), n = [...lineWords(b).map(x => x.k).join('')].length, off = offOf(song.lines[b].t), end = w.length ? Math.max(...w) / 1000 + off : Math.min(lineEnd(b), Math.max(lineStart(b) + Math.max(2.5, n * 0.45), sungTo(b) + 0.4));
       return { t0: lineStart(u[0]), t1: Math.min(Math.max(end, lineStart(b) + 0.6), lineStart(u[0]) + 24) };
     },
     // 開始前的選項
@@ -5399,8 +5499,8 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     // 這句是整頁最後一句：唱完多久後翻頁。有逐字時間照實際唱完的時間；沒有的話時間是推算的，晚一點翻才不會字先不見
     flipAt = Infinity;
     if (!wait && nextIdx >= 0 && !noTime(nextIdx) && !pg.includes(nextIdx)) {
-      const map = JSL.wordMap(ln.w, JSL.lineBeats((derived[i] && derived[i].okuri) || ln.text)), nx = song.lines[nextIdx].t; Dot.tempo();
-      const end = map ? map[map.length - 1].e + 0.5 : Math.max(ln.t + JSL.singSeconds((i + 1 < song.lines.length ? song.lines[i + 1].t : nx) - ln.t, Dot.beatsOf(i), Dot.beatSec) + 0.8, nx - 2);
+      const map = Dot.mapOf(i), nx = song.lines[nextIdx].t, e = map ? map[map.length - 1].e : ln.t;
+      const end = map && map.real ? e + 0.5 : Math.max(e + 0.8, nx - 2);
       if (end < nx - 0.3) flipAt = end;
     }
     const at = cur ? cur.children[0] : cue; if (at !== liveEl) { liveEl = at; watchStage(); }
@@ -5524,6 +5624,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   const lineStart = i => song.lines[i].t + offOf(song.lines[i].t);
   const noTime = i => !!song && !!song.lines[i] && song.lines[i].t >= JSL.UNK;      // 這句還沒對時間
   const lineEnd = i => (i + 1 < song.lines.length && !noTime(i + 1) ? lineStart(i + 1) : Math.min(P.duration() || Infinity, lineStart(i) + 8));
+  const sungTo = i => { const z = Dot.mapOf(i); return lineStart(i) + (z ? z[z.length - 1].e - song.lines[i].t : 0); };      // 這句唱到幾秒（播放的時間）：有逐字時間是真的，沒有是估算的
   // 跳到某一句要早一點開始放：歌詞時間常標得偏晚，YouTube 跳過去後聲音也會慢一點才出來，剛好從 0 秒開始會切掉第一個音。
   // 前一句已經唱完就多留一點（最多 1 秒），緊接著的句子留 0.6 秒；整首第一句留 1.6 秒
   const leadOf = i => {
@@ -5566,7 +5667,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     again(i) {
       if (!this.past() || !P.playing()) return false; const L = song.lines, n0 = (song.pass || [])[0] || L.length; if (!L[i] || !L[i].text || i >= n0) return false;
       const t = P.time() - 0.2 * (parseFloat($('speed').value) || 1), t0 = L[i].t, d = P.duration() || Infinity, add = L.slice(i, n0).filter(l => t + l.t - t0 < d - 1), D = derived.slice(i, i + add.length); if (!add.length) return false;
-      song.pass = [...(song.pass || []), L.length]; const at = L.length; for (const l of add) { const c = Object.assign({}, l, { t: Math.max(0, Math.round((t + l.t - t0) * 1000) / 1000) }); delete c.w; L.push(c); } if (D.length === add.length) derived = derived.slice(0, at).concat(D.map(x => Object.assign({}, x)));
+      song.pass = [...(song.pass || []), L.length]; const at = L.length; for (const l of add) { const c = Object.assign({}, l, { t: Math.max(0, Math.round((t + l.t - t0) * 1000) / 1000) }); delete c.w; delete c.t0; L.push(c); } if (D.length === add.length) derived = derived.slice(0, at).concat(D.map(x => Object.assign({}, x)));
       saveSong(); renderList(); resetPage(); renderStage(true); this.was = ''; this.paint(); return true;
     },
     undo() { const n = (song.pass || []).pop(); if (!n) return; const t = song.lines[n].t; song.lines.length = n; derived.length = n; saveSong(); renderList(); resetPage(); renderStage(true); P.seek(Math.max(0, t - 4)); this.was = ''; this.paint(); },
@@ -5576,7 +5677,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     aim(t) { const L = song.lines; if (this.lk < 0 || !L[this.lk] || t < this.lt - 1 || t > L[this.lk].t + 4) { const o = baseOff(); let k = song.loan.n ? L.findIndex(l => l.text && l.t + o > t - 1.5) : L.findIndex(l => l.text); if (k < 0) k = L.length - 1; while (k > 0 && !L[k].text) k--; this.lk = k; } this.lt = t; },
     loanTap() {
       if (!P.ready()) { toast('音樂還沒載入好，請等一下再按。'); return; } if (!P.playing()) { P.play(); return; }
-      const L = song.lines, k = this.lk, g = song.loan, t = P.time() - 0.2 * (parseFloat($('speed').value) || 1), o = baseOff(), set = (l, v) => { l.t = Math.max(0, Math.round(v * 1000) / 1000); delete l.w; }; if (!L[k]) return;
+      const L = song.lines, k = this.lk, g = song.loan, t = P.time() - 0.2 * (parseFloat($('speed').value) || 1), o = baseOff(), set = (l, v) => { l.t = Math.max(0, Math.round(v * 1000) / 1000); delete l.w; delete l.t0; }; if (!L[k]) return;
       if (o) for (const l of L) set(l, l.t + o);      // 之後都用這部影片的時間算
       song.offset = 0; delete song.offAuto; delete song.auto; if (song.youtubeId) { song.offVid = song.youtubeId; song.offs = Object.assign({}, song.offs, { [song.youtubeId]: 0 }); }
       const d = t - L[k].t, sp = L[k].t - g.a, z = sp > 15 ? (t - g.a) / sp : 0, from = L[k].t;
@@ -5607,7 +5708,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
       b.innerHTML = `<button id="syncGo" class="primary"><span>${!run ? (n ? '播放，繼續對時間' : '播放，邊聽邊對時間') : this.plan.length ? '和前面一樣，自動對好；不準就按' : '唱到這句就按'}</span><b>${JSL.esc(song.lines[k].text)}</b></button><button id="syncBack">${n ? '退一句' : '歌詞不對'}</button><span class="muted">${n}／${m}</span>`;
       $('syncGo').onclick = () => this.tap(); $('syncBack').onclick = () => n ? this.back() : this.paste();
     },
-    put(k, t) { song.lines[k].t = Math.max(0, Math.round(t * 1000) / 1000); delete song.lines[k].w; saveSong(); const e = document.querySelector(`#lineList .ln[data-i="${k}"] .tm`); if (e) e.textContent = JSL.fmt(song.lines[k].t); stageHtml = ''; renderStage(); },
+    put(k, t) { const l = song.lines[k]; l.t = Math.max(0, Math.round(t * 1000) / 1000); delete l.w; delete l.t0; saveSong(); const e = document.querySelector(`#lineList .ln[data-i="${k}"] .tm`); if (e) e.textContent = JSL.fmt(song.lines[k].t); stageHtml = ''; renderStage(); },
     tap() {
       if (!song || !song.plain) return; if (instOn()) { toast('請先切回原唱再對時間。'); return; }
       if (!P.ready()) { toast('音樂還沒載入好，請等一下再按。'); return; } if (!P.playing()) { P.play(); return; }
@@ -5657,7 +5758,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // LRCLIB 只有「每句」的時間，句子內的位置依拍數推算。
   // 上方大字看得到時跟著大字；手機往下捲到歌詞列表時，改跟著列表目前那句。
   const Dot = {
-    on: true, dirty: true, stageSeen: true, targets: [], hops: [], map: null, line: -1, beatSec: 0, beatKey: '',
+    on: true, dirty: true, stageSeen: true, targets: [], hops: [], map: null, line: -1, pace: 0, paceKey: '', paceFor: null,
     clock: { raw: -1, at: 0, last: 0, t: 0 },
     calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
     els: [0, 1].map(k => { const e = document.createElement('div'); e.className = 'kdot' + (k ? ' sub' : ''); e.style.opacity = 0; return e; }),
@@ -5718,17 +5819,24 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
       // 跳動的節奏：每個詞一下；沒有羅馬拼音時約每 3 拍一下
       const words = ((derived[i] || {}).romaji || '').split(' ').map(JSL.beats).filter(Boolean);
       const parts = words.length ? words : new Array(Math.max(1, Math.round(this.beatsOf(i) / 3))).fill(1);
-      this.map = JSL.wordMap(ln.w, JSL.lineBeats((derived[i] && derived[i].okuri) || ln.text));
+      this.map = this.mapOf(i);
       const total = parts.reduce((a, b) => a + b, 0); let sum = 0;
       this.hops = [0, ...parts.map(x => (sum += x) / total)];
-      this.tempo();
     },
+    okuri(i) { return (derived[i] && derived[i].okuri) || song.lines[i].text; },
+    lineBeats(i) { return JSL.lineBeats(this.okuri(i)); },
+    bare(i) { return JSL.units(this.okuri(i)).map(u => u.type === 'ruby' ? u.base : u.text).join(''); },      // 和 lineBeats 一個字對一個字
+    // 這首歌唱多快。讀音算好、對好時間、改過時間以後都要重算（以前沒有重算，剛對好時間的歌圓點會一下子跳完）
     tempo() {
-      const key = song.key + '|' + derived.filter(Boolean).length;
-      if (key !== this.beatKey) {
-        this.beatKey = key;
-        this.beatSec = JSL.beatSeconds(song.lines.slice(0, -1).map((l, k) => ({ sec: song.lines[k + 1].t - l.t, beats: l.text ? this.beatsOf(k) : 0 })));
-      }
+      const p = JSL.paceOf(songLang()), L = song.lines, key = song.key + '|' + songLang() + '|' + L.map(l => l.t).join();
+      if (key === this.paceKey && this.paceFor === derived) return p; this.paceKey = key; this.paceFor = derived;
+      this.pace = JSL.songPace(L.flatMap((l, k) => l.text && k + 1 < L.length && !noTime(k) && !noTime(k + 1) ? [Object.assign({ gap: L[k + 1].t - l.t }, JSL.linePace(this.bare(k), this.lineBeats(k), p))] : []), p); return p;
+    },
+    // 這一句每個字什麼時候唱（歌詞裡的時間）。有逐字時間就照真的，沒有就估算
+    mapOf(i) {
+      const l = song.lines[i], nx = song.lines[i + 1], b = this.lineBeats(i), real = JSL.wordMap(l.w, b, nx ? nx.t : Infinity); if (real) return Object.assign(real, { real: true });
+      const p = this.tempo(), gap = nx && !noTime(i + 1) ? nx.t - l.t : Infinity;
+      return JSL.guessMap(this.bare(i), b, gap, this.pace, p, l.t);
     },
     draw(raw) {
       const now = performance.now(), t = this.time(raw, now);
@@ -5736,9 +5844,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
       if (!this.on && !UI.fill) return;
       const i = Math.max(curIdx, 0);
       if (this.dirty || this.line !== i) this.layout(i);
-      // 有逐字時間就照每個字的時間走，沒有才依拍數推算
-      const start = lineStart(i);
-      const f = this.map ? JSL.wordProgress(this.map, t - offNow(t)) : Math.min(1, Math.max(0, (t - start) / JSL.singSeconds(lineEnd(i) - start, this.beatsOf(i), this.beatSec)));
+      const f = this.map ? JSL.wordProgress(this.map, t - offNow(t)) : 0;
       Fill.draw(i, f);
       if (!this.on || !this.targets.length) { this.hide(); return; }
       let h = 1; while (h < this.hops.length - 1 && f > this.hops[h]) h++;
@@ -5887,7 +5993,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
       const textChanged = newText !== ln.text;
       const oldT = ln.t;
       ln.t = Math.max(0, parseFloat($('eT').value) || 0);
-      if (textChanged) delete ln.w; else if (ln.w && Math.abs(ln.t - oldT) > 0.006) ln.w = ln.w.map(x => x < 0 ? x : x + Math.round((ln.t - oldT) * 1000));
+      if (textChanged) delete ln.w; else if (ln.w && Math.abs(ln.t - oldT) > 0.006) ln.w = ln.w.map(x => x < 0 ? x : x + Math.round((ln.t - oldT) * 1000)); if (textChanged || Math.abs(ln.t - oldT) > 0.006) delete ln.t0;
       ln.text = newText;
       // 只有使用者真的改了標註才存成手動標註
       const autoOkuri = textChanged ? '' : (derived[i] || {}).okuri;
@@ -6382,7 +6488,9 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     for (const q of params.get('check').split(/[,，、]/).map(x => x.trim()).filter(Boolean).slice(0, 60)) {
       let l = []; try { l = await learnNames(zhNames(await itunesAll({ term: q, limit: 50 }), q)); } catch (e) { say(`【${q}】歌曲目錄忙線，跳過`); await sleep(20000); continue; }
       const nq = JSL.normName(q), seen = new Set(), S = l.filter(x => (JSL.hasName(JSL.normName(x.artistName), nq) || (x._alt || []).some(a => JSL.hasName(JSL.normName(a), nq)) || JSL.normName(JSL.baseTrack(x.trackName)) === nq) && !JSL.isAltVersion(x.trackName + ' ' + (x.collectionName || ''), q) && !seen.has(JSL.normName(JSL.baseTrack(x.trackName))) && seen.add(JSL.normName(JSL.baseTrack(x.trackName)))).slice(0, Math.min(50, +params.get('n') || 12)); say(`【${q}】${S.length} 首`);
-      for (const it of S) { let r = '沒查到'; for (let k = 0; k < 3 && r === '沒查到'; k++) try { const g = await fetchLyricsFor(it.trackName, it.artistName, (it.trackTimeMillis || 0) / 1000, () => true, it._alt || []); r = g.best ? '有時間' : g.plain ? '只有文字' : (g.maybe || []).length ? '同名待選' : '沒有'; } catch (e) { await sleep(LRC_WAIT * 6); } sum[r]++; if (!/有時間|只有文字/.test(r)) miss.push(`${it.trackName} — ${it.artistName}（${r}）`); say(`　${r === '有時間' ? '○' : r === '只有文字' ? '△' : '✕'} ${it.trackName}${r === '有時間' ? '' : '：' + r}`); }
+      for (const it of S) { let r = '沒查到', w = ''; for (let k = 0; k < 3 && r === '沒查到'; k++) try { const g = await fetchLyricsFor(it.trackName, it.artistName, (it.trackTimeMillis || 0) / 1000, () => true, it._alt || []); r = g.best ? '有時間' : g.plain ? '只有文字' : (g.maybe || []).length ? '同名待選' : '沒有';
+        if (g.best && params.get('words')) { lyricPool = { key: '#check', list: g.list }; const x = await pickWords({ key: '#check', title: it.trackName, artist: it.artistName, duration: g.dur, lrclibId: g.best.id, lines: JSL.parseLRC(g.best.syncedLyrics).filter(p => !JSL.isCredit(p.text)).map((p, i) => ({ text: p.text, t: g.times ? g.times[i] : p.t })) }, () => true), b = x.best; w = !b ? '推算' : { amll: '逐字（AMLL）', lrc: '逐字（LRCLIB）', uni: '逐字（Unison）' }[b.info.src]; sum[w] = (sum[w] || 0) + 1; }      // &words=1：連逐字時間一起查
+      } catch (e) { await sleep(LRC_WAIT * 6); } sum[r]++; if (!/有時間|只有文字/.test(r)) miss.push(`${it.trackName} — ${it.artistName}（${r}）`); say(`　${r === '有時間' ? '○' : r === '只有文字' ? '△' : '✕'} ${it.trackName}${r === '有時間' ? (w && '：' + w) : '：' + r}`); }
       await sleep(DEV ? 10 : 3200);
     }
     say('\n== 總結 ==\n' + Object.entries(sum).map(([k, v]) => `${k} ${v}`).join('、') + '\n\n== 找不到的 ==\n' + (miss.join('\n') || '沒有')); box.dataset.done = '1';
