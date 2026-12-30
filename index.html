@@ -249,11 +249,11 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   body.ktv #kvLaneBox { grid-area: klane; display: block; position: relative; height: 84px; border: solid var(--line); border-width: 1px 0; background: rgba(6, 9, 28, .6); } #kvLane { display: block; width: 100%; height: 100%; }
   #kvPop { position: absolute; right: 10px; top: 6px; font-size: 15px; color: var(--accent); opacity: 0; transition: opacity .25s; text-shadow: 0 1px 4px #0b1130; } #kvPop.on { opacity: 1; }
   body.ktv #kvLyr { grid-area: klyr; display: block; position: relative; overflow: hidden; } #kvRoll { position: absolute; left: 0; right: 0; top: 0; padding: 0 14px; text-align: center; transition: transform .35s; -webkit-user-select: none; user-select: none; }
-  body.ktv #kvLyr { -webkit-mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 44px), transparent); }
+  #kvMask { position: absolute; inset: 0; overflow: hidden; } body.ktv #kvMask { -webkit-mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 44px), transparent); }
   .kl { padding: 5px 0; opacity: .5; transition: opacity .25s; } .kl.cur, .kl.next { opacity: 1; } .kl.done { opacity: .32; } .kl .jp { font-family: var(--song); font-weight: 700; font-size: calc(var(--kly, 24px) * var(--fs)); line-height: 1.6; text-wrap: balance; } .kl .romaji { font-size: 14px; line-height: 1.35; margin-top: -.1em; } .kl .trans { font-size: 13.5px; line-height: 1.45; } .kl .trans .tag { display: none; } .kl.done .u { color: var(--sung); }
-  #kvDots { position: absolute; z-index: 1; top: 8px; left: 0; right: 0; height: 22px; display: flex; align-items: center; justify-content: center; gap: 18px; color: var(--muted); font-size: 14px; } #kvDots i { width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+  #kvDots { position: absolute; z-index: 1; top: 8px; left: 0; right: 0; height: 22px; display: flex; align-items: center; justify-content: center; gap: 18px; color: var(--muted); font-size: 14px; } #kvDots b { font-weight: 400; font-size: 14.5px; color: var(--ink); background: var(--accent); padding: 1px 12px; border-radius: 11px; } #kvLyr.al .kl { opacity: .85; cursor: pointer; } #kvLyr.al .kl.next { color: var(--sung); } #kvDots i { width: 11px; height: 11px; border-radius: 50%; background: #fff; }
   #kvSkip { position: absolute; z-index: 2; top: 0; right: 8px; min-height: 40px; padding: 0 14px; background: #26306a; font-size: 14px; } #kvSkip[hidden] { display: none; }
-  #kvDone { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; background: var(--night); text-align: center; } #kvDone[hidden] { display: none; } #kvDone b { font-size: 24px; font-weight: 400; } #kvDone span { color: var(--muted); } body.kvEnd #kvBtns { visibility: hidden; } body.kvEnd #kvLyr { -webkit-mask-image: none; mask-image: none; }
+  #kvDone { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; background: var(--night); text-align: center; } #kvDone[hidden] { display: none; } #kvDone b { font-size: 24px; font-weight: 400; } #kvDone span { color: var(--muted); } body.kvEnd #kvBtns { visibility: hidden; }
   body.ktv #kvBar { grid-area: kbar; display: block; padding: 4px 8px 8px; } #kvBtns { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; max-width: 560px; margin: 0 auto; }
   #kvBtns button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 4px 0; background: none; border: 0; border-radius: 16px; font-size: 13.5px; color: #dfe3ff; } #kvBtns button svg { width: 26px; height: 26px; } #kvBtns button:hover { background: rgba(255,255,255,.07); } #kvBtns button:disabled { opacity: .45; }
   #kvBtns #kvPlay { width: 70px; height: 70px; justify-self: center; border-radius: 50%; background: var(--accent); color: var(--ink); } #kvBtns #kvPlay:hover { background: #ffd970; } #kvBtns #kvPlay svg { width: 32px; height: 32px; }
@@ -560,7 +560,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
       <div id="kvTop" class="kv"><button id="kvX" class="ic" aria-label="離開"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button><div id="kvName"></div><span></span></div>
       <div id="kvScore" class="kv"><span id="kvArt" aria-hidden="true"></span><div id="kvTrack" role="meter" aria-label="目前得分" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kvFill"></i><span id="kvGr" aria-hidden="true"></span></div><div id="kvPt">得分 <b>0</b></div></div>
       <div id="kvLaneBox" class="kv"><canvas id="kvLane" aria-hidden="true"></canvas><div id="kvPop" aria-hidden="true"></div></div>
-      <div id="kvLyr" class="kv"><div id="kvDots" aria-hidden="true"></div><button id="kvSkip" hidden>跳過前奏</button><div id="kvRoll"></div><div id="kvDone" role="status" hidden><b>唱完了</b><span id="kvDoneT"></span><button id="kvDoneSkip" hidden>不等了，先看成績</button></div></div>
+      <div id="kvLyr" class="kv"><div id="kvDots" aria-hidden="true"></div><button id="kvSkip" hidden>跳過前奏</button><div id="kvMask"><div id="kvRoll"></div></div><div id="kvDone" role="status" hidden><b>唱完了</b><span id="kvDoneT"></span><button id="kvDoneSkip" hidden>不等了，先看成績</button></div></div>
       <div id="kvBar" class="kv"><div id="kvBtns">
         <button id="kvVo" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><em>on</em><span>原唱</span></button>
         <button id="kvSet" aria-haspopup="dialog" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg><span>調整</span></button>
@@ -676,7 +676,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
         </select></label></div>
-  <div class="pr" id="mrLag"><span>歌詞</span><div class="seg" role="group" aria-label="歌詞早一點或晚一點出現"><button data-lag="-0.25">早一點</button><button data-lag="0.25">晚一點</button></div></div>
+  <div class="pr" id="mrLag"><span>歌詞</span><div class="seg" role="group" aria-label="歌詞早一點或晚一點出現"><button data-lag="-0.25">早一點</button><button data-lag="0.25">晚一點</button><button data-lag="re">重新對準</button></div></div>
   <div class="pr" id="mrHp"><span>耳機</span><div class="seg" role="group" aria-label="有沒有戴耳機"><button data-hp="0">沒戴</button><button data-hp="1">有戴</button></div></div>
   <div class="pr"><label for="volume">音量</label><input id="volume" type="range" min="0" max="100" step="5" value="100"><span id="volVal">100</span></div>
   <div class="pb"><button id="loopBtn" title="單句循環（L）"><svg class="i" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg>單句循環</button> <button id="replayBtn" title="重播這句（↓）"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>重播這句</button> <button id="tapBtn" title="歌詞慢半拍時用：歌手一開口就按，整首會跟著校正"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5"/></svg>對拍</button> <button id="nextVid" title="不是想要的版本，或播不出來時按這個"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>換一個版本</button></div>
@@ -692,7 +692,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.49（2026-12-31）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.50（2026-12-31）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -4197,7 +4197,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   // 伴奏：獨立的影片、獨立的時間校正
   const instFresh = v => !!v && !!v.id && (v.src !== 'api' || (Date.now() - (v.at || 0) < API_FRESH_MS && v.algo === JSL.ALGO));
   // 長度和歌一樣（差 2 秒內）的伴奏，歌詞才對得上：候選裡有就優先用
-  const instFits = s0 => { const v = s0.inst; return !!v && !!v.id && (v.tuned || (v.d > 0 && s0.duration > 0 && Math.abs(v.d - s0.duration) <= 2)); };
+  const instFits = s0 => { const v = s0.inst; if (!v || !v.id) return false; const d = v.d || (s0 === song && instOn() && ytCurrentId === v.id && !P.cuing ? songLen() : 0); return !!v.tuned || (d > 0 && s0.duration > 0 && Math.abs(d - s0.duration) <= 2); };
   async function fetchInst(s0) {
     if (!MUSIC_API) throw Object.assign(new Error('自動找伴唱還沒啟用'), { code: 'off' });
     const v = s0.inst = s0.inst || {}, d = await musicApi(songQuery(s0, { kind: 'inst', lang: apiLang() })); if (d.kind !== 'inst') throw Object.assign(new Error('後端還沒更新'), { code: 'old' });
@@ -4510,10 +4510,15 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   // 參考 K 歌軟體的做法：得分條、音準線、大字歌詞、原唱開關。音準線把連續的音連成一條的畫法，參考 AllKaraoke（MIT，Aleksander Tatarczyk）
   const Ktv = {
     // 用喇叭放原唱時，麥克風收到兩個人的聲音：先把音樂調小一半。自己動過音量就照自己的
-    spk: () => !hpOn() && (isPhone || store.get('jsl.hp', null) === 0), duck() { return this.on && !this.loud && this.spk() && !instOn() ? 0.5 : 1; },
-    on: false, me: null, swap: false, loud: false, html: '', ghost: [], segs: new Map(), run: 0, miss: 0, note: '', noteAt: 0, sig: '', c: null, floor: 0.004, floorAt: 0,
+    spk: () => !hpOn() && (isPhone || store.get('jsl.hp', null) === 0), duck() { return this.on && !this.loud && this.spk() && !instOn() ? 0.4 : 1; },
+    // 伴奏的長度和歌不同、還沒對過：歌詞先停在第一句，唱到哪一句就點那一句，整首跟著對準並記住
+    aligning() { return this.on && (this.again2 || (instOn() && !instFits(song))); },
+    alignTo(k) {
+      if (!this.aligning() || !song.lines[k] || noTime(k) || !P.playing()) return; setOffset(baseOff() + songNow() - lineStart(k)); this.again2 = false; this.segs = new Map(); curIdx = k; renderStage(true); this.say('對準了，下次會記住。差一點點的話，按「調整」。');
+    },
+    on: false, me: null, swap: false, loud: false, again2: false, html: '', ghost: [], segs: new Map(), run: 0, miss: 0, note: '', noteAt: 0, sig: '', c: null, floor: 0.004, floorAt: 0,
     open(me) {
-      Object.assign(this, { on: true, me, swap: false, loud: false, html: '', ghost: Tune.of(song), segs: new Map(), run: 0, miss: 0, note: '', noteAt: 0, sig: '', c: null, floor: 0.004, floorAt: 0 });
+      Object.assign(this, { on: true, me, swap: false, loud: false, again2: false, html: '', ghost: Tune.of(song), segs: new Map(), run: 0, miss: 0, note: '', noteAt: 0, sig: '', c: null, floor: 0.004, floorAt: 0 });
       Pop.close(); closeSheet(); document.body.classList.remove('kvEnd'); document.body.classList.add('ktv'); $('kvDone').hidden = true; $('kvDots').textContent = ''; $('kvName').textContent = song.title;
       const u = /^(https:|data:image\/)/.test(song.art || '') ? song.art : ''; $('kvArt').innerHTML = u ? `<img alt="" src="${JSL.esc(bigArt(u, 120))}">` : '♪'; const im = $('kvArt').querySelector('img'); if (im) im.onerror = () => { $('kvArt').textContent = '♪'; };
       if (!$('kvGr').firstChild) $('kvGr').innerHTML = JSL.GRADES.map(([g, v]) => `<span style="left:${v}%" data-v="${v}">${g}</span>`).join('');
@@ -4527,7 +4532,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     async quiet() {
       const s0 = song, v = store.get('jsl.ktvVo', null); if (P.mode !== 'yt' || instOn() || v === 1 || (v === null && !this.spk())) return;
       this.say('找伴奏中…'); if (!instFresh(s0.inst)) try { await Promise.race([fetchInst(s0), sleep(7000).then(() => { throw 0; })]); } catch (e) { return; }
-      if (song === s0 && this.on && instFits(s0)) await setVer('inst', true);
+      if (song === s0 && this.on && (instFits(s0) || (v === 0 && s0.inst.id))) await setVer('inst', true);
     },
     say(t, fn) {
       if (!this.on) return; if (document.body.classList.contains('kvEnd')) { $('kvDoneT').textContent = t; $('kvDoneSkip').hidden = !fn; $('kvDoneSkip').onclick = fn || null; return; }
@@ -4554,7 +4559,8 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       const L = song.lines, box = $('kvRoll'), html = L.map((l, k) => l.text ? `<div class="kl" data-i="${k}"><div class="jp">${lineHTML(k)}</div><div class="romaji">${JSL.esc(romaView((derived[k] || {}).romaji))}</div><div class="trans">${transHTML(k)}</div></div>` : '').join('');
       if (html !== this.html) { this.html = html; this.segs = new Map(); box.innerHTML = html; box.querySelectorAll('.jp, .romaji').forEach(wrapUnits); this.fit(); }
       for (const id of ['curLine', 'curRomaji', 'curTrans']) { const e = $(id); if (e) e.removeAttribute('id'); }
-      let n = i; while (n < L.length && !L[n].text) n++; const wait = !L[i].text || curIdx < 0; nextIdx = i + 1; while (nextIdx < L.length && !L[nextIdx].text) nextIdx++; if (nextIdx >= L.length) nextIdx = -1;
+      const al = this.aligning(); $('kvLyr').classList.toggle('al', al); if (al && !this.again2) i = Math.max(0, L.findIndex(l => l.text));
+      let n = i; while (n < L.length && !L[n].text) n++; const wait = al || !L[i].text || curIdx < 0; nextIdx = i + 1; while (nextIdx < L.length && !L[nextIdx].text) nextIdx++; if (nextIdx >= L.length) nextIdx = -1;
       let at = null; for (const e of box.children) { const k = +e.dataset.i; e.classList.toggle('cur', k === i && !wait); e.classList.toggle('next', wait && k === n); e.classList.toggle('done', k < i); if (k === n || (n >= L.length)) at = e; }
       if (at) { if (!wait) ['curLine', 'curRomaji', 'curTrans'].forEach((id, k) => { at.children[k].id = id; }); this.at = at; this.roll(); }
     },
@@ -4569,6 +4575,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       const ly = t - offNow(t), v = rateNow(), cur = curIdx >= 0 && L[curIdx].text ? curIdx : -1;
       // 倒數：快要開口了，一秒少一顆點
       let k = -1; if (curIdx < 0) k = L.findIndex(l => l.text); else if (cur < 0) k = nextIdx; else if (nextIdx >= 0) { const g = this.segOf(cur), e = g[g.length - 1].e; if (ly > e + 0.3 && L[nextIdx].t - e > 4) k = nextIdx; }
+      if (this.aligning()) { if (this.dots !== 'al') { this.dots = 'al'; $('kvDots').innerHTML = `<b>${this.again2 ? '唱到哪一句，就點那一句' : '唱第一句時，點一下這句歌詞'}</b>`; } $('kvSkip').hidden = true; this.lane(me, ly, t, -1); return; }
       const left = k >= 0 && !noTime(k) ? (L[k].t - ly) / v : 0, dots = left > 5 ? `${curIdx < 0 ? '前奏' : '間奏'}　${Math.ceil(left)} 秒` : left > 0.05 ? '<i></i>'.repeat(Math.ceil(left)) : ''; if (dots !== this.dots || !$('kvDots').innerHTML !== !dots) { this.dots = dots; $('kvDots').innerHTML = dots; }
       const sk = curIdx < 0 && introTo() > t + 1.5 && !(vidGap() && !tunedNow()); if ($('kvSkip').hidden === sk) $('kvSkip').hidden = !sk;
       this.lane(me, ly, t, cur);
@@ -4584,7 +4591,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       const c = this.c === null ? 60 : this.c, top = 10, bot = H - 22, y = m => Math.max(top, Math.min(bot, (top + bot) / 2 - (m - c) * (bot - top) / 15)), bar = (x0, x1, yy, h) => { const w = Math.max(h, x1 - x0); g.beginPath(); g.roundRect ? g.roundRect(x0, yy - h / 2, w, h, h / 2) : g.rect(x0, yy - h / 2, w, h); g.fill(); };
       g.fillStyle = 'rgba(255,255,255,.26)'; for (const n of gh) bar(x(n[0]), x(n[1]), y(n[2]), 6);      // 上次唱的
       // 每個字該唱的時間：有出聲就亮起來
-      for (let q = Math.max(0, (curIdx < 0 ? 0 : curIdx) - 2); q < song.lines.length && song.lines[q].t < b; q++) {
+      for (let q = this.aligning() ? 1e9 : Math.max(0, (curIdx < 0 ? 0 : curIdx) - 2); q < song.lines.length && song.lines[q].t < b; q++) {
         if (!song.lines[q].text || noTime(q)) continue; for (const s of this.segOf(q)) { if (s.e < a || s.s > b) continue; const lg = me.lag || 0, hit = F.some(f => f.x >= s.s + lg - 0.12 && f.x <= s.e + lg + 0.12); g.fillStyle = hit ? this.color : s.e < ly - 0.15 ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.34)'; bar(x(s.s) + 1, x(s.e) - 1.5, H - 8, 5); }
       }
       // 自己唱的音高：連續的音連成一條，穩的部分是歌詞的顏色，滑動的部分是白色
@@ -4601,7 +4608,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       retime(me, t => t - offNow(t)); await setVer(to, true); let ok = good();
       if (!ok && song === s0) { const why = $('mvStatus').textContent.split('。')[0]; await setVer(from, true); this.say((to === 'inst' ? '這首沒有可以用的伴奏' : '原唱現在不能播') + (/次數|上限|額度/.test(why) ? `（${why}）` : '') + '，先照原本的唱。'); }
       if (song !== s0) return; if (sing === me && me.on) { retime(me, t => t + offOf(t)); P.seek(Math.max(0, ly + offOf(ly))); curIdx = JSL.findLine(song.lines, ly, 0); this.segs = new Map(); renderStage(true); if (was) P.play(); }
-      me.hold = this.swap = false; applyVolume(); if (ok) store.set('jsl.ktvVo', to === 'inst' ? 0 : 1); if (ok && this.me === me) this.say(to === 'inst' ? '原唱關掉了。歌詞早了或晚了，按「調整」。' : this.duck() < 1 ? '原唱打開了。沒戴耳機，音樂先調小一半，才聽得到你的聲音。' : '原唱打開了。'); this.paint();
+      me.hold = this.swap = false; applyVolume(); if (ok) store.set('jsl.ktvVo', to === 'inst' ? 0 : 1); if (ok && this.me === me) this.say(to === 'inst' ? instFits(song) ? '原唱關掉了。歌詞早了或晚了，按「調整」。' : '這個伴奏的前奏長度不同，點一下就會對準並記住。' : this.duck() < 1 ? '原唱打開了。沒戴耳機，音樂先調小，才聽得到你的聲音。' : '原唱打開了。'); this.paint();
     },
     async again() {
       const me = sing; if (!me || !me.on || this.swap) return; const was = P.playing(); P.pause();
@@ -4620,9 +4627,10 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   const retime = (me, f) => { for (const x of me.takes) { x.start = f(x.start); x.end = f(x.end); } for (const m of [...me.marks, ...(me.tap ? me.tap.marks : [])]) m.s = f(m.s); for (const x of me.pitch) x.t = f(x.t); for (const c of me.chunks) { c.a = f(c.a); c.b = f(c.b); } me.gaps = me.gaps.map(g => g.map(f)); for (const z of me.tones.values()) z.t0 = f(z.t0); };
   $('kvX').onclick = () => Ktv.leave(); $('kvEnd').onclick = () => { if (sing && !Ktv.swap) stopSing(); }; $('kvRe').onclick = () => Ktv.again(); $('kvVo').onclick = () => Ktv.vocal();
   $('kvPlay').onclick = () => { if (!sing || Ktv.swap) return; P.playing() ? P.pause() : P.play(); Ktv.paint(); }; $('kvSet').onclick = () => Pop.toggle('moreP', $('kvSet'));
+  $('kvRoll').onclick = e => { const l = e.target.closest('.kl'); if (l) Ktv.alignTo(+l.dataset.i); };
   $('kvSkip').onclick = () => { const to = introTo(); if (to > 0) { P.seek(to); if (P.paused()) P.play(); } };
-  $('mrHp').onclick = e => { const b = e.target.closest('[data-hp]'); if (!b) return; setHp(+b.dataset.hp); if (Ktv.me) Ktv.me.hp = +b.dataset.hp; Ktv.hpUi(); applyVolume(); Ktv.say(hpOn() ? '戴耳機：音樂開正常音量。' : Ktv.duck() < 1 ? '沒戴耳機：原唱先調小一半。' : '沒戴耳機。'); };
-  $('mrLag').onclick = e => { const b = e.target.closest('[data-lag]'); if (!b || !song) return; setOffset(baseOff() + +b.dataset.lag); Ktv.say('歌詞' + offText(baseOff()).replace('整首', '')); };
+  $('mrHp').onclick = e => { const b = e.target.closest('[data-hp]'); if (!b) return; setHp(+b.dataset.hp); if (Ktv.me) Ktv.me.hp = +b.dataset.hp; Ktv.hpUi(); applyVolume(); Ktv.say(hpOn() ? '戴耳機：音樂開正常音量。' : Ktv.duck() < 1 ? '沒戴耳機：原唱先調小。' : '沒戴耳機。'); };
+  $('mrLag').onclick = e => { const b = e.target.closest('[data-lag]'); if (!b || !song) return; if (b.dataset.lag === 're') { Ktv.again2 = true; Pop.close(); renderStage(true); return; } setOffset(baseOff() + +b.dataset.lag); Ktv.say('歌詞' + offText(baseOff()).replace('整首', '')); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && Ktv.on && !e.defaultPrevented && !Pop.el && !$('modal').classList.contains('show')) { e.preventDefault(); Ktv.leave(); } });
 
   const hira = x => [...x].map(c => /[\u30A1-\u30F6]/.test(c) ? String.fromCharCode(c.charCodeAt(0) - 0x60) : c).join('');
@@ -4690,7 +4698,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     if (me.mr) me.mr.pause();      // 真的開始播才錄（找伴奏、等廣告的時間不錄）
     await Ktv.quiet(); if (!me.on || !song || song.key !== me.key) return;
     for (let q = 0; q < 50 && !P.ready(); q++) await sleep(100);
-    if (P.time() > 0.5) P.seek(0);      // 整首跟唱：從頭開始
+    P.seek(0);      // 整首跟唱：從頭開始。一定要叫它跳到 0：第一次播會先放廣告，這樣廣告的時間才不會當成歌的時間
     if (me.stream && canRec) {   // 「只判斷」時也暫時錄著，給「再聽一次」用，看完成績就丟掉
       const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t));
       const mr = me.mr = new MediaRecorder(me.stream, Object.assign({ audioBitsPerSecond: 96000 }, type ? { mimeType: type } : {}));
@@ -4711,7 +4719,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     if (me.live) hearLoop(me);
     P.play();
     $('singBtn').innerHTML = icon('stop') + '<span>結束<span class="lg">，看成績</span></span>'; $('singBtn').classList.add('rec'); $('singMode').disabled = true;
-    live((nan ? '● 錄音中，這首歌不判斷字句。' : cloud ? store.get('jsl.cloudLive', 0) ? '● 錄音中，邊唱邊判斷。' : '現在是邊唱邊判斷：每唱完幾句，就把那一段傳到雲端。' : '跟著唱就好，唱錯不會停。') + (Ktv.duck() < 1 ? '沒戴耳機，也沒有合適的伴奏：原唱先調小一半，才聽得到你的聲音。' : instOn() && !me.hp ? '沒戴耳機，已經換成伴奏。' : ''));
+    live((nan ? '● 錄音中，這首歌不判斷字句。' : cloud ? store.get('jsl.cloudLive', 0) ? '● 錄音中，邊唱邊判斷。' : '現在是邊唱邊判斷：每唱完幾句，就把那一段傳到雲端。' : '跟著唱就好，唱錯不會停。') + (Ktv.duck() < 1 ? (song.inst || {}).id ? '沒戴耳機：原唱先調小，才聽得到你的聲音。想更準，按「原唱」換成伴奏。' : '沒戴耳機，也沒有合適的伴奏：原唱先調小，才聽得到你的聲音。' : instOn() && !me.hp ? '沒戴耳機，已經換成伴奏。' : ''));
     if (cloud) store.set('jsl.cloudLive', 1);
     me.timer = setInterval(() => singTick(me), 200);
   }
@@ -4770,7 +4778,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     }
     // 有歌詞的地方已經過了 12 秒，還是什麼都沒聽到：先提醒，不要唱完才發現沒有成績
     if (playing && me.live && me.judge && !me.chunks.length && !me.warned && !me.note && curIdx >= 0 && song.lines[curIdx].text) { me.wait = (me.wait || 0) + 0.2; if (me.wait > 12) { me.warned = true; live('⚠ 還沒聽到你的聲音。請靠近麥克風、把音樂關小聲或戴耳機。'); } }
-    if (playing) passed(me, t);
+    if (playing && !Ktv.aligning()) passed(me, t);
     if (P.duration() > 0 && t >= P.duration() - 0.7) stopSing();
   }
   // 剛唱完哪幾句：算這句的得分，排進去判斷字句
