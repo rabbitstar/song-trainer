@@ -637,7 +637,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.45（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.46（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -2452,11 +2452,11 @@ JSL.hasName = (hay, needle) => !!needle && (hay === needle || (needle.length >= 
 JSL.wordsOf = raw => String(raw || '').normalize('NFKC').toLowerCase().match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+|\p{Script=Hangul}+|[\p{Script=Latin}\p{M}\p{N}]+/gu) || [];
 JSL.hasWord = (raw, needle) => !!needle && (needle.length < 3 ? JSL.normName(raw) === needle || JSL.wordsOf(raw).includes(needle) : JSL.hasName(JSL.normName(raw), needle));
 // 不能用的版本：現場、翻唱、改編、剪短、加速等（歌名本身就有這些字時例外）
-const ALT_VERSION_RE = /(\blive\b|ライブ|生演奏|生歌|\btour\b|ツアー|concert|コンサート|公演|武道館|アリーナ|\barena\b|ドーム|\bdome\b|\bfes\b|festival|フェス|紅白|first take|\bsession\b|unplugged|acoustic|アコースティック|cover|カバー|歌ってみた|弾いてみた|叩いてみた|踊ってみた|翻唱|karaoke|カラオケ|instrumental|\binst\b|off ?vocal|伴奏|remix|リミックス|nightcore|sped ?up|slowed|reverb|\b8d\b|1 ?hour|loop|耐久|reaction|piano|ピアノ|guitar|ギター|music ?box|オルゴール|#shorts|\bshort\b|ショート|tv ?size|tvサイズ|short ver|movie ver|anime ver|english ver|medley|メドレー|tutorial|teaser|trailer|予告|making|メイキング|dance practice|振り付け|切り抜き|replica|\bactors\d*\b|声優|合唱|self ?cover|セルフカバー|re-?record|アレンジ|\barrange|orchestra|オーケストラ|\bdemo\b|another ver|strings ver|\bradio\b|ラジオ|interview|インタビュー|\btalk\b|トーク|podcast|解説|commentary|生放送|生配信|livestream|documentary|ドキュメンタリー|behind the scenes|演唱會|演唱会|現場|现场|巡迴|巡回|巡演|音樂會|音乐会|音樂節|音乐节|小巨蛋|體育館|体育馆|跨年|金曲獎|不插電|直播|純音樂|纯音乐|串燒|串烧|改編|改编|吉他|鋼琴|钢琴|教學|教学|廣場舞|广场舞|\bdj\s?版|抖音|變速|变速|加速|降調|升調|降key|我是歌手|好聲音|好声音|聲林之王|蒙面歌王|라이브|콘서트|커버|공연|무대|직캠|교차편집|음악중심|인기가요|뮤직뱅크|엠카|불후의|복면가왕|미스터트롯|노래방|반주|피아노|1시간|\bfan ?cam\b|tiny desk|\bkexp\b|\bsnl\b|jools holland|grammys?\b|\bawards?\b|\bextended\b|頒獎|颁奖|授賞式|시상식|\bpreview\b|\bstage (?:mix|ver)|\b(?:pv|mv) ?\+ ?stage|\b(?:reggae|dance|club|house|edm|rock|jazz|bossa|trance|techno|chill|summer|winter|x?mas|party|euro(?:beat)?|trap|lo-?fi)[ -]?mix\b|(?:japanese|english|chinese|mandarin|spanish|\bjp|日本語|日文|英語|英文|中文|中国語|일본어|영어) ?ver|(?:日本語|日文|英語|英文|中文)版|music ?bank|inkigayo|m ?countdown|show!? music core|performance ver|\b(?:fe)?male ver|(?:fe)?male version|gender ?(?:swap|bend)|mash-?up|parody|tribute|in the style of|originally perf\w*ed|made famous by|원곡|남자 ?ver|여자 ?ver|原曲歌手|原曲[:：])/i;
+const ALT_VERSION_RE = /(\blive\b|ライブ|生演奏|生歌|\btour\b|ツアー|concert|コンサート|公演|武道館|アリーナ|\barena\b|ドーム|\bdome\b|\bfes\b|festival|フェス|紅白|first take|\bsession\b|unplugged|acoustic|アコースティック|cover|カバー|歌ってみた|が歌う|tab譜|コード譜|弾いてみた|叩いてみた|踊ってみた|翻唱|karaoke|カラオケ|instrumental|\binst\b|off ?vocal|伴奏|remix|リミックス|nightcore|sped ?up|slowed|reverb|\b8d\b|1 ?hour|loop|耐久|reaction|piano|ピアノ|guitar|ギター|music ?box|オルゴール|#shorts|\bshort\b|ショート|tv ?size|tvサイズ|short ver|movie ver|anime ver|english ver|medley|メドレー|tutorial|teaser|trailer|予告|making|メイキング|dance practice|振り付け|切り抜き|replica|\bactors\d*\b|声優|合唱|self ?cover|セルフカバー|re-?record|アレンジ|\barrange|orchestra|オーケストラ|\bdemo\b|another ver|strings ver|\bradio\b|ラジオ|interview|インタビュー|\btalk\b|トーク|podcast|解説|commentary|生放送|生配信|livestream|documentary|ドキュメンタリー|behind the scenes|演唱會|演唱会|現場|现场|巡迴|巡回|巡演|音樂會|音乐会|音樂節|音乐节|小巨蛋|體育館|体育馆|跨年|金曲獎|不插電|直播|純音樂|纯音乐|串燒|串烧|改編|改编|吉他|鋼琴|钢琴|教學|教学|廣場舞|广场舞|\bdj\s?版|抖音|變速|变速|加速|降調|升調|降key|我是歌手|好聲音|好声音|聲林之王|蒙面歌王|라이브|콘서트|커버|공연|무대|직캠|교차편집|음악중심|인기가요|뮤직뱅크|엠카|불후의|복면가왕|미스터트롯|노래방|반주|피아노|1시간|\bfan ?cam\b|tiny desk|\bkexp\b|\bsnl\b|jools holland|grammys?\b|\bawards?\b|\bextended\b|頒獎|颁奖|授賞式|시상식|\bpreview\b|\bstage (?:mix|ver)|\b(?:pv|mv) ?\+ ?stage|\b(?:reggae|dance|club|house|edm|rock|jazz|bossa|trance|techno|chill|summer|winter|x?mas|party|euro(?:beat)?|trap|lo-?fi)[ -]?mix\b|(?:japanese|english|chinese|mandarin|spanish|\bjp|日本語|日文|英語|英文|中文|中国語|일본어|영어) ?ver|(?:日本語|日文|英語|英文|中文)版|music ?bank|inkigayo|m ?countdown|show!? music core|performance ver|\b(?:fe)?male ver|(?:fe)?male version|gender ?(?:swap|bend)|mash-?up|parody|tribute|in the style of|originally perf\w*ed|made famous by|원곡|남자 ?ver|여자 ?ver|原曲歌手|原曲[:：])/i;
 JSL.altWords = raw => (String(raw || '').normalize('NFKC').match(new RegExp(ALT_VERSION_RE.source, 'gi')) || []).map(w => w.toLowerCase());
 JSL.isAltVersion = (title, track) => { const own = JSL.altWords(track); return JSL.altWords(title).some(w => !own.includes(w)); };   // 標題裡每一個這類的字，都要是歌名或歌手名本來就有的（歌名 Alive 不等於 Live）
 // 官方音源的歌名後面括號裡寫著原唱的名字（三日月 (絢香)）：是別人翻唱的
-JSL.isCover = (x, artist) => { const n = JSL.normName(artist); return !!x.art && n.length > 1 && [...String(x.title || '').matchAll(/[(（【\[]([^)）】\]]+)[)）】\]]/g)].some(m => JSL.normName(m[1]) === n); };
+JSL.isCover = (x, artist) => { const n = JSL.normName(artist); if (n.length < 2) return false; const m = /^(.+?)[「『“"]([^」』”"]+?)\s*[\/／]\s*([^」』”"]+)[」』”"]/.exec(String(x.title || '')); if (m && JSL.normName(m[1]) && !JSL.normName(m[1]).includes(n) && JSL.normName(m[3]) === n) return true; /* 山口一郎「チェリー / スピッツ」：前面是別人的名字 */ return !!x.art && [...String(x.title || '').matchAll(/[(（【\[]([^)）】\]]+)[)）】\]]/g)].some(m => JSL.normName(m[1]) === n); };
 // 後端給的第一個不能用（日文版、混音、頒獎典禮…）：從候選裡挑能用的，先看長度合不合，再看是不是官方音源
 JSL.betterVideo = function (d, title, artist, dur) {
   const bad = x => JSL.isAltVersion(x.title, title + ' ' + artist) || JSL.isCover(x, artist); if (!bad(d)) return null;
@@ -2513,6 +2513,8 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       const now = yt.getCurrentTime(), w = this.want; if (!w) return now;
       if (w.cued) return w.t;
       const el = (performance.now() - w.at) / 1000, playing = yt.getPlayerState() === 1;
+      // 剛換影片：可能先播廣告（狀態是「還沒開始」，回報的是廣告的時間），或跳落空、從頭開始播。這不是使用者拖的：真的開始播以前都算停在那一句，從頭播了就再跳一次
+      if (w.fresh && el < 120) { const st = yt.getPlayerState(); if (st === -1 || st === 3 || st === 5) return w.t; if (st === 1 && w.t > 5 && now < 5 && el > 0.3 && (w.tries || 0) < 3) { w.tries = (w.tries || 0) + 1; w.at = performance.now(); w.from = now; yt.seekTo(w.t, true); return w.t; } }
       if (now >= w.t - 0.02 && now < w.t + Math.max(1, el * 2.2 + 0.6)) { this.want = null; return now; }           // 到了
       if (now >= w.t - 0.6 && now < w.t && (!playing || el < 3)) return w.t;                                                          // 差一點點（影片只能跳到附近的畫面）
       const slack = 0.7 + (w.playing ? el * 2.2 : 0), stale = Math.abs(now - w.from) < slack || (w.old || []).some(x => now > x - 0.7 && now < x + slack && el < 3);      // old：前一次還沒跳到就又跳，YouTube 會先到前一次的位置，那不是使用者拖的
@@ -2530,7 +2532,7 @@ JSL.songKey = (title, artist) => (String(title || '').trim() + '｜' + String(ar
       const o = this.want, old = o && !o.cued ? [...(o.old || []), o.t].slice(-4) : [];
       this.want = { t, at: performance.now(), from: yt.getCurrentTime(), playing: st === 1, old }; yt.seekTo(t, true);
     },
-    flush() { const w = this.want; if (w && w.cued && ytOk() && !this.cuing) { this.want = { t: w.t, at: performance.now(), from: yt.getCurrentTime(), playing: true }; yt.seekTo(w.t, true); } },
+    flush() { const w = this.want; if (w && w.cued && ytOk() && !this.cuing) { this.want = { t: w.t, at: performance.now(), from: yt.getCurrentTime(), playing: true, fresh: true }; yt.seekTo(w.t, true); } },
     // aim：剛下達的指令。跳句子時 YouTube 會短暫回報「沒在播」，按鈕要看我們最後的指令，不看那一瞬間的狀態
     req: false, dead: '',                // req：使用者按過播放、還沒按暫停；dead：確定不能播的影片
     aim: null, aimT: 0,
@@ -3089,6 +3091,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     for (const l of song.lines) if (l.text && !l.yomi) { const f = JSL.furi(l.text); if (f.yomi.length) { l.text = f.text; l.yomi = f.yomi; l.okuri = ''; delete l.w; } }      // 以前存的歌：括號裡的讀音
     { const a = JSL.artistName(song.artist, song.title); if (a !== song.artist) { song.apiArtist = song.apiArtist || song.artist; song.artist = a; } if (!song.art) { const h = artOf(song); if (h) { song.art = h.artworkUrl60; song.album = song.album || h.collectionName || ''; } } }
     if (Today.alt) { Today.alt = null; } vidNote();
+    if (/^(es|it|pt|fr|de)$/.test(song.lang) && !song.langSet) song.lang = JSL.detectLang(song.lines.map(l => l.text));      // 以前把法文當成西班牙文存起來的
     if (song.lang === 'zh' && !song.langSet && JSL.isTaigi(song.lines.map(l => l.text), mode === 'nan')) song.lang = 'nan';      // 以前存的台語歌
     if (song.lang === 'zh' && !song.langSet && !song.canto && JSL.isCanto(song.lines.map(l => l.text))) song.canto = true;
     curIdx = -1; loopIdx = -1; ab = { a: null, b: null }; updateABBtn(); setLoop(false);
@@ -3406,7 +3409,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     }
     for (const it of list) {
       const m = by.get(it.artistId); if (!m) continue; const all = [...new Set([...Object.values(m), it.artistName])], tw = m.TW, a = it.artistName;
-      if (tw && hasHan(tw) && !hasKana(tw) && a !== tw && (/^[ァ-ヶー・＝=\s&,]+$/.test(a) || (zh && !hasHan(a)))) { it.artistName = tw; it._zh = true; }
+      if (tw && hasHan(tw) && !hasKana(tw) && a !== tw && (/^[ァ-ヶー・＝=\s&,]+$/.test(a) || (zh && !hasHan(a)))) { it._an = a; it.artistName = tw; it._zh = true; }
       // 日本區把歐美、韓國歌手寫成片假名（エミネム）：歌名幾乎都是英文的，用英文名。日本歌手（ヨルシカ、スピッツ）歌名有日文，照原本的
       if (!hasKana(q) && /^[ァ-ヶー・＝=\s&,]+$/.test(it.artistName)) { const en = [m.US, m.TW].find(x => x && /[A-Za-z]/.test(x) && !hasKana(x)), own = list.filter(x => x.artistId === it.artistId); if (en && own.filter(x => !hasKana(x.trackName) && !hasHan(x.trackName)).length >= own.length * 0.8) { it.artistName = en; it._west = true; } }
       const alt = all.filter(x => x !== it.artistName); if (alt.length) it._alt = alt.slice(0, 3);
@@ -3598,10 +3601,11 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     const artist = JSL.detectArtist(q, list);
     if (artist) {
       try {
-        const cc = STORES.find(x => x[0] === (artist._zh ? 'TW' : artist._west ? 'US' : artist._cc)) || STORES[0], alt = artist._alt;
-        const more = await itunes(Object.assign({ term: artist.artistName, attribute: 'artistTerm', limit: 200, country: cc[0] }, cc[1] ? { lang: cc[1] } : {}));
+        const own = list.find(it => it.artistId === artist.artistId && it._cc === 'JP' && JSL.genreLang(it.primaryGenreName) === 'ja' && hasKana(it.trackName) && hasKana(it._an || ''));      // 日本歌手（コブクロ＝可苦可樂）用日本區的歌單：台灣區會把歌名寫成羅馬字
+        const cc = STORES.find(x => x[0] === (own ? 'JP' : artist._zh ? 'TW' : artist._west ? 'US' : artist._cc)) || STORES[0], alt = artist._alt;
+        const more = await itunes(Object.assign({ term: own ? own._an : artist.artistName, attribute: 'artistTerm', limit: 200, country: cc[0] }, cc[1] ? { lang: cc[1] } : {}));
         more.forEach(it => { if (alt) it._alt = alt; it._cc = cc[0]; });
-        list = more.filter(it => it.artistId === artist.artistId).concat(list.filter(it => it.artistId === artist.artistId));
+        list = more.filter(it => it.artistId === artist.artistId).concat(list.filter(it => it.artistId === artist.artistId && !(own && it._cc !== 'JP'))); if (own) list.forEach(it => { if (it.artistName === own._an) it.artistName = artist.artistName; });
       } catch (e) {}
     }
     // 歌曲庫的歌排在最前面（已有音樂，不花額度）
@@ -5649,7 +5653,7 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
     cut(ok, a, b) { const [x, y] = JSL.markOkuri(ok, a, b).split(/<mark>.*<\/mark>/); return `${x}<span class="blank">${'　'.repeat(Math.max(2, Math.min(4, b - a)))}</span>${y || ''}`; },
     async sung(R, w, live) {
       const h = await this.find(R, w, live); if (!live()) return; const box = $('lsSong'); if (!h) { this.deck(); box.innerHTML = '<div class="muted">有這個詞的歌現在載不到，先看上面的例句。</div>'; return; }
-      const mv = () => R.way === 2 && P.ready() && !!vidOf(song) && !vidDead(), none = () => R.way === 2 && !mv() && (vidDead() || (this.ld ? this.ld.over : true) && !vidOf(song)); let was = '';
+      const mv = () => R.way === 2 && this.mv(), none = () => R.way === 2 && !mv() && (vidDead() || (this.ld ? this.ld.over : true) && !vidOf(song)); let was = '';
       const draw = () => {
         const ln = song.lines[h.i], d = derived[h.i] || {}, can = mv(), no = none(), now = [d.okuri, d.romaji, (d.said || []).length, ln.trans, can, no].join('|'); if (now === was) return; was = now; this.deck(R.way === 2 && (can ? 'on' : no ? '' : 'wait'));
         box.innerHTML = `<div class="stL">${this.line(h, w, R.L)}</div>${d.romaji && R.L !== 'en' ? `<div class="romaji">${JSL.esc(romaView(d.romaji))}</div>` : ''}<div class="stT trans">${transHTML(h.i) || '<span class="muted">中文準備中…</span>'}</div>
@@ -5660,7 +5664,9 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
       for (let q = 0; q < 240 && live() && song.key === h.key; q++) { draw(); if (!R.said.has(h.text) && mv()) { if (!(self.speechSynthesis && speechSynthesis.speaking) || ++t > 12) { R.said.add(h.text); this.play(h); } } if (mv() && song.lines[h.i].trans && (derived[h.i] || {}).romaji && R.said.has(h.text)) break; await sleep(250); }
       if (live() && song.key === h.key && !song.lines[h.i].trans) { const e = box.querySelector('.stT'); if (e) e.innerHTML = ''; }
     },
-    play(h) { if (this.on.way === 2 && P.ready() && vidOf(song) && !vidDead() && !noTime(h.i)) return playOrig(h.i); say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
+    // 音樂可以放了嗎：要等播放器真的換到這首歌的影片，不然會叫舊影片跳，新的就從頭開始播
+    mv: () => P.ready() && !vidDead() && !!vidOf(song) && (P.mode !== 'yt' || ytCurrentId === vidOf(song)),
+    play(h) { if (this.on.way === 2 && this.mv() && !noTime(h.i)) return playOrig(h.i); say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
     tip() {
       const R = this.on, L = R.L; this.frame(`<h3>這一課的 5 個詞</h3><div class="lsAll">${R.les.w.map((w, i) => `<button data-w="${i}"><b class="jp">${JSL.esc(w.s)}</b><small>${this.read(w, L)}</small><span>${JSL.esc(w.m)}</span></button>`).join('')}</div><div class="lsTip"><b>小重點</b>${JSL.esc(R.les.tip)}</div><div class="stNav"><button id="lsPrev">上一個</button><button id="lsNext" class="primary">開始小測驗</button></div>`, 5 / 11);
       $('pracBox').querySelectorAll('[data-w]').forEach(b => { b.onclick = () => this.say(R.les.w[+b.dataset.w]); }); $('lsPrev').onclick = () => { R.at = 4; this.paint(); };
@@ -5673,7 +5679,7 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
       if (!x.o) { const ok = y => y !== w && y.m !== w.m && y.s !== w.s && !(h && JSL.wordAt(h.text, y, L)), all = JSL.lessons()[L].flatMap(l => l.w), near = JSL.shuffle(R.les.w.filter(ok)), far = JSL.shuffle(all.filter(y => ok(y) && !R.les.w.includes(y))), seen = new Set(); x.o = JSL.shuffle([w, ...near.concat(far).filter(y => !seen.has(y.m) && seen.add(y.m)).slice(0, 3)]); }
       const play = () => t === 'song' ? this.play(h) : this.say(w), head = { ear: '聽聽看，是什麼意思？', eye: `「${JSL.esc(w.m)}」是哪一個？`, song: '聽歌，選出漏掉的詞' }[t];
       this.frame(`<h3>${head}</h3>${t === 'ear' ? `<button id="lsPlay" class="primary kBig" aria-label="再聽一次">${icon('sound')}</button>` : t === 'song' ? `<div class="stL" id="lsLine">${this.line(h, w, L, true)}</div><div class="rvHd"><button id="lsPlay">${icon('sound')}再聽一次</button><span class="muted">${JSL.esc(song.title)}</span></div>` : ''}
-        <div class="kOpt">${x.o.map((o, i) => `<button data-o="${i}">${t === 'ear' ? `<b>${JSL.esc(o.m)}</b>` : `<b class="jp">${JSL.esc(o.s)}</b>${L === 'ja' && o.k !== o.s ? `<small>${JSL.esc(o.k)}</small>` : ''}`}</button>`).join('')}</div><div id="rvMsg" aria-live="assertive"></div>${t === 'eye' ? '' : voiceBar()}`, (6 + Math.min(Q.at, 5)) / 11, t === 'song' && R.way === 2 && P.ready() && !!vidOf(song) && !vidDead() && 'on');
+        <div class="kOpt">${x.o.map((o, i) => `<button data-o="${i}">${t === 'ear' ? `<b>${JSL.esc(o.m)}</b>` : `<b class="jp">${JSL.esc(o.s)}</b>${L === 'ja' && o.k !== o.s ? `<small>${JSL.esc(o.k)}</small>` : ''}`}</button>`).join('')}</div><div id="rvMsg" aria-live="assertive"></div>${t === 'eye' ? '' : voiceBar()}`, (6 + Math.min(Q.at, 5)) / 11, t === 'song' && R.way === 2 && this.mv() && 'on');
       if ($('lsPlay')) { $('lsPlay').onclick = play; play(); } const bs = [...$('pracBox').querySelectorAll('[data-o]')];
       bs.forEach((b, i) => { b.onclick = () => {
         const ok = x.o[i] === w; bs.forEach((y, k) => { y.disabled = true; if (x.o[k] === w) y.classList.add('ok'); }); if (!ok) { b.classList.add('ng'); if (!Q.miss.has(w)) Q.l.push({ w, t: x.t }); Q.miss.add(w); if (t === 'eye') this.say(w); else play(); } else if (!Q.miss.has(w)) Q.good++; if (ok && t === 'eye') this.say(w);
