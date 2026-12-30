@@ -308,6 +308,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   .lnSong { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line); text-align: left; } .lnSong img, .lnSong .noart { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex: none; } .lnSong .noart { display: grid; place-items: center; background: #26306a; color: var(--muted); } .lnSong b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fv.on { color: #ff8fb0; } .fv.on svg { fill: currentColor; } .lnSong .go { min-height: 44px; }
   .ls h3 { font-size: 20px; font-weight: 400; margin: 14px 0 8px; } .lsW { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding-left: 50px; } .lsW b { font-family: var(--song); font-size: 46px; font-weight: 500; line-height: 1.3; } .lsK { color: var(--muted); font-size: 17px; min-height: 26px; } .lsM { font-size: 21px; color: var(--accent); }
   .lsEx { display: flex; align-items: center; gap: 6px; margin: 12px auto 0; padding: 8px 6px 8px 16px; max-width: 520px; border-radius: 16px; background: var(--panel); text-align: left; } .lsEx .jp { font-family: var(--song); font-size: 20px; line-height: 1.8; } .lsEx .trans { font-size: 15px; } #lsSong { margin-top: 12px; min-height: 172px; } #lsSong > .muted { padding-top: 30px; } @media (max-width: 760px) { #lsSong { margin-top: 6px; } .lsW { margin-top: 2px; } .lsW b { font-size: 38px; } .lsK { font-size: 16px; min-height: 24px; } .lsM { font-size: 19px; } } #lsSong .row { justify-content: center; margin: 8px 0 4px; } #lsSong mark, #lsLine mark { background: none; color: var(--accent); } #lsSong .romaji { font-size: 16px; } .lsBy { font-size: 14px; } .ls .stNav { grid-template-columns: 1fr 1.6fr; }
+  .lsAd { font-size: 14px; color: var(--mint); margin: 2px 0 6px; }
   .lsAll { display: grid; gap: 6px; margin: 0 auto; max-width: 520px; } .lsAll button { display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 0 12px; align-items: center; text-align: left; border-radius: 14px; padding: 6px 16px; background: var(--panel); border-color: transparent; } .lsAll b { grid-row: span 2; font-family: var(--song); font-size: 23px; font-weight: 500; } .lsAll small { color: var(--muted); font-size: 14px; } .lsAll span { grid-column: 2; font-size: 16px; } .lsTip { max-width: 520px; margin: 14px auto 0; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--mint); text-align: left; line-height: 1.75; } .lsTip b { display: block; font-weight: 400; color: var(--mint); font-size: 14px; } .lsNew { margin-top: 22px !important; }
   body.noDeck #deck { display: none !important; } @media (min-width: 900px) { body.study.noDeck #vSing { grid-template-columns: minmax(0, 760px); } body.study.noDeck #cPrac { grid-column: 1 !important; } } body.lsn header .onSing { display: none !important; } body.lsn header h1.onHome { display: block !important; } body.study.lsDeck #deck { display: block; min-height: 200px; } body.lsHold #deck #ytBox { visibility: hidden; } body.lsHold #deck::before { content: '正在準備這首歌…'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
   #kanaBox { max-width: 620px; margin: 0 auto; } #kanaBox h3 { font-size: 16px; font-weight: 400; margin: 18px 0 8px; } .kTop { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 10px; }
@@ -637,7 +638,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.46（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.47（2026-12-30）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -2457,16 +2458,18 @@ JSL.altWords = raw => (String(raw || '').normalize('NFKC').match(new RegExp(ALT_
 JSL.isAltVersion = (title, track) => { const own = JSL.altWords(track); return JSL.altWords(title).some(w => !own.includes(w)); };   // 標題裡每一個這類的字，都要是歌名或歌手名本來就有的（歌名 Alive 不等於 Live）
 // 官方音源的歌名後面括號裡寫著原唱的名字（三日月 (絢香)）：是別人翻唱的
 JSL.isCover = (x, artist) => { const n = JSL.normName(artist); if (n.length < 2) return false; const m = /^(.+?)[「『“"]([^」』”"]+?)\s*[\/／]\s*([^」』”"]+)[」』”"]/.exec(String(x.title || '')); if (m && JSL.normName(m[1]) && !JSL.normName(m[1]).includes(n) && JSL.normName(m[3]) === n) return true; /* 山口一郎「チェリー / スピッツ」：前面是別人的名字 */ return !!x.art && [...String(x.title || '').matchAll(/[(（【\[]([^)）】\]]+)[)）】\]]/g)].some(m => JSL.normName(m[1]) === n); };
+// 這部影片不能用：現場、混音等別的版本，或別人翻唱的
+JSL.badVideo = (x, title, artist) => JSL.isAltVersion(x.title, title + ' ' + artist) || JSL.isCover(x, artist);
 // 後端給的第一個不能用（日文版、混音、頒獎典禮…）：從候選裡挑能用的，先看長度合不合，再看是不是官方音源
 JSL.betterVideo = function (d, title, artist, dur) {
-  const bad = x => JSL.isAltVersion(x.title, title + ' ' + artist) || JSL.isCover(x, artist); if (!bad(d)) return null;
+  const bad = x => JSL.badVideo(x, title, artist); if (!bad(d)) return null;
   const fit = x => dur > 0 && x.duration > 0 ? (Math.abs(x.duration - dur) <= JSL.FIT ? 2 : Math.abs(x.duration - dur) <= 30 ? 1 : 0) : 1;
   return (d.alts || []).filter(x => !bad(x) && fit(x)).sort((a, b) => fit(b) - fit(a) || !!b.art - !!a.art)[0] || null;
 };
 JSL.ALGO = 5;
 JSL.FIT = 3;      // 影片和歌的長度差在 3 秒內，才算同一個版本
 JSL.scoreVideo = function (v, ctx) {
-  if (JSL.isAltVersion(v.title, ctx.title + ' ' + (ctx.artist || ''))) return -99;                       // 現場、翻唱等：一律不用
+  if (JSL.badVideo(v, ctx.title, ctx.artist || '')) return -99;                       // 現場、翻唱等：一律不用
   if (ctx.duration > 0 && v.duration > 0 && v.duration < ctx.duration * 0.8) return -99;   // 剪短版（例如動畫 TV size）
   const rawCh = String(v.channel || '').trim();
   const ch = JSL.normName(rawCh), ti = JSL.normName(v.title), an = JSL.normName(ctx.artist), tn = JSL.normName(JSL.baseTrack(ctx.title));
@@ -4055,7 +4058,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     const s0 = song;
     if (s0.catalog && s0.youtubeId && !s0.youtubeSrc && otherSongWithVideo(s0.youtubeId, s0.key)) clearApiVideo(s0);   // 舊版換歌時誤配到上一首的影片：清掉重新找
     const isApi = s0.youtubeSrc === 'api';
-    const fresh = s0.youtubeId && (!isApi || (Date.now() - (s0.youtubeCheckedAt || 0) < API_FRESH_MS && s0.youtubeAlgo === JSL.ALGO && !JSL.isAltVersion(s0.youtubeTitle, s0.title + ' ' + s0.artist) && !(s0.ytInfo && s0.ytInfo.id === s0.youtubeId && s0.duration > 60 && s0.ytInfo.d > s0.duration * 1.6 + 45)));
+    const fresh = s0.youtubeId && (!isApi || (Date.now() - (s0.youtubeCheckedAt || 0) < API_FRESH_MS && s0.youtubeAlgo === JSL.ALGO && !JSL.badVideo({ title: s0.youtubeTitle, art: s0.ytInfo && s0.ytInfo.art }, s0.title, s0.artist) && !(s0.ytInfo && s0.ytInfo.id === s0.youtubeId && s0.duration > 60 && s0.ytInfo.d > s0.duration * 1.6 + 45)));
     if (fresh) { await loadYouTube(s0.youtubeId, false); if (song !== s0 || (P.dead && P.dead === vidOf(s0))) return; needManual(false); updateMvUi(); return; }      // 一載入就發現不能播：說明留著
     if (!MUSIC_API) {
       if (isApi) clearApiVideo(s0);   // 超過 30 天又無法向後端確認 → 依規範刪除
@@ -4072,12 +4075,12 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       { const x = JSL.betterVideo(d, s0.title, s0.artist, s0.duration); if (x) { d.alts = d.alts.filter(y => y !== x); Object.assign(d, { videoId: x.videoId, title: x.title, duration: x.duration, art: !!x.art, channel: '' }); } }
       // 後端給的長度不合（例如額度用完，先給舊的）：候選裡有和歌同長度的就用那部
       if (s0.duration && d.duration && Math.abs(d.duration - s0.duration) > JSL.FIT) {
-        const k = (d.alts || []).findIndex(x => x.duration && Math.abs(x.duration - s0.duration) <= JSL.FIT && !JSL.isAltVersion(x.title, s0.title + ' ' + s0.artist));
+        const k = (d.alts || []).findIndex(x => x.duration && Math.abs(x.duration - s0.duration) <= JSL.FIT && !JSL.badVideo(x, s0.title, s0.artist));
         if (k >= 0) { const [x] = d.alts.splice(k, 1); d.alts.push({ videoId: d.videoId, title: d.title, duration: d.duration, art: !!d.art }); Object.assign(d, { videoId: x.videoId, title: x.title, duration: x.duration, art: !!x.art }); }
       }
       // 長度差太多（一小時的循環播放、串燒）：換長度最接近的；都差太多就不要自動選
       const wild = x => s0.duration > 60 && x > 0 && (x > s0.duration * 1.6 + 45 || x < s0.duration * 0.45);
-      if (wild(d.duration)) { const l = (d.alts || []).filter(x => x.duration && !wild(x.duration) && !JSL.isAltVersion(x.title, s0.title + ' ' + s0.artist)).sort((a, b) => Math.abs(a.duration - s0.duration) - Math.abs(b.duration - s0.duration)), x = l[0]; if (!x) throw Object.assign(new Error('找到的影片長度差太多'), { code: 'not_found' }); d.alts = d.alts.filter(y => y !== x && !wild(y.duration)); Object.assign(d, { videoId: x.videoId, title: x.title, duration: x.duration, art: !!x.art }); }
+      if (wild(d.duration)) { const l = (d.alts || []).filter(x => x.duration && !wild(x.duration) && !JSL.badVideo(x, s0.title, s0.artist)).sort((a, b) => Math.abs(a.duration - s0.duration) - Math.abs(b.duration - s0.duration)), x = l[0]; if (!x) throw Object.assign(new Error('找到的影片長度差太多'), { code: 'not_found' }); d.alts = d.alts.filter(y => y !== x && !wild(y.duration)); Object.assign(d, { videoId: x.videoId, title: x.title, duration: x.duration, art: !!x.art }); }
       else if (d.alts) d.alts = d.alts.filter(x => !wild(x.duration));
       if (s0.youtubeSrc === 'manual' && s0.youtubeId) return;      // 找的期間自己貼了影片：用自己貼的
       Object.assign(s0, { youtubeId: d.videoId, youtubeTitle: d.title, youtubeSrc: 'api', youtubeCheckedAt: Date.now(), youtubeAlgo: JSL.ALGO, youtubeAlts: d.alts || [], youtubeBad: [], ytInfo: { id: d.videoId, d: d.duration || 0, art: !!d.art } });
@@ -4132,7 +4135,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       if (auto && cur && !bad.includes(cur)) bad.push(cur);
       if (!alts.length && MUSIC_API && !v.asked) { v.asked = Date.now(); updateMvUi('找其他版本中…'); try { const d = await musicApi(songQuery(s0, Object.assign({ more: 1 }, inst ? { kind: 'inst', lang: apiLang() } : {}))); alts = (d.alts || []).slice(); if (d.videoId && d.videoId !== cur) alts.unshift({ videoId: d.videoId, title: d.title }); } catch (e) {} if (song !== s0) return false; }
       // 原唱：跳過現場、翻唱、廣播、訪談等不是原曲的影片；自動換時，標題還要看得到歌名
-      const tn = JSL.normName(JSL.baseTrack(s0.title)), usable = x => inst || (!JSL.isAltVersion(x.title, s0.title + ' ' + s0.artist) && (!auto || x.art || (x.title && (!tn || JSL.hasWord(x.title, tn)))));
+      const tn = JSL.normName(JSL.baseTrack(s0.title)), usable = x => inst || (!JSL.badVideo(x, s0.title, s0.artist) && (!auto || x.art || (x.title && (!tn || JSL.hasWord(x.title, tn)))));
       if (!inst && s0.duration) { const fits = x => x.duration > 0 && Math.abs(x.duration - s0.duration) <= JSL.FIT ? 0 : 1; alts = alts.map((x, i) => ({ x, i })).sort((a, b) => fits(a.x) - fits(b.x) || a.i - b.i).map(z => z.x); }
       const swapKey = s0.key + (inst ? '|inst' : ''); if (!auto) autoSwaps.delete(swapKey); if (auto) { const n = (autoSwaps.get(swapKey) || 0) + 1; autoSwaps.set(swapKey, n); if (n > 2) { updateMvUi('連續幾部影片都播不出來，可能是這台裝置或網路擋了 YouTube 嵌入播放。可以按「換一個版本」，或把想用的影片連結貼到下面。'); needManual(true); return false; } }
       const ok = x => x.videoId !== cur && !bad.includes(x.videoId) && usable(x), reup = x => !inst && /[(（【\[]\s*(?:フル|full)\s*[)）】\]]|フル(?:ver|歌詞)|字幕|中字|中日|翻譯|翻译|lyrics|歌詞|가사|sub\b|subbed/i.test(x.title || '');
@@ -5655,18 +5658,23 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
       const h = await this.find(R, w, live); if (!live()) return; const box = $('lsSong'); if (!h) { this.deck(); box.innerHTML = '<div class="muted">有這個詞的歌現在載不到，先看上面的例句。</div>'; return; }
       const mv = () => R.way === 2 && this.mv(), none = () => R.way === 2 && !mv() && (vidDead() || (this.ld ? this.ld.over : true) && !vidOf(song)); let was = '';
       const draw = () => {
-        const ln = song.lines[h.i], d = derived[h.i] || {}, can = mv(), no = none(), now = [d.okuri, d.romaji, (d.said || []).length, ln.trans, can, no].join('|'); if (now === was) return; was = now; this.deck(R.way === 2 && (can ? 'on' : no ? '' : 'wait'));
-        box.innerHTML = `<div class="stL">${this.line(h, w, R.L)}</div>${d.romaji && R.L !== 'en' ? `<div class="romaji">${JSL.esc(romaView(d.romaji))}</div>` : ''}<div class="stT trans">${transHTML(h.i) || '<span class="muted">中文準備中…</span>'}</div>
+        const ln = song.lines[h.i], d = derived[h.i] || {}, can = mv(), no = none(), now = [d.okuri, d.romaji, (d.said || []).length, ln.trans, aiOff(), can, no].join('|'); if (now === was) return; was = now; this.deck(R.way === 2 && (can ? 'on' : no ? '' : 'wait'));
+        box.innerHTML = `<div class="stL">${this.line(h, w, R.L)}</div>${d.romaji && R.L !== 'en' ? `<div class="romaji">${JSL.esc(romaView(d.romaji))}</div>` : ''}<div class="stT trans">${transHTML(h.i) || `<span class="muted">${aiOff() === 'quota' ? '今天的 AI 翻譯用完了，早上 8 點後會補上中文。' : '中文準備中…'}</span>`}</div>
           <div class="row"><button id="lsPlay" class="primary"${R.way === 2 && !can && !no ? ' disabled' : ''}>${icon(can ? 'play' : 'sound', can ? 'f' : '')}${R.way === 2 && !can && !no ? '音樂準備中…' : can ? '聽這一句' : '唸這一句'}</button></div><div class="lsBy">♪ ${JSL.esc(song.title)}　<span class="muted">${JSL.esc(song.artist || '')}${no ? '（音樂現在放不了，改用唸的）' : ''}・歌詞來自 LRCLIB</span></div>`;
         $('lsPlay').onclick = () => this.play(h);
       };
       draw(); lineReady(h.i, live).catch(() => {}).then(() => { if (live()) draw(); }); let t = 0;
       for (let q = 0; q < 240 && live() && song.key === h.key; q++) { draw(); if (!R.said.has(h.text) && mv()) { if (!(self.speechSynthesis && speechSynthesis.speaking) || ++t > 12) { R.said.add(h.text); this.play(h); } } if (mv() && song.lines[h.i].trans && (derived[h.i] || {}).romaji && R.said.has(h.text)) break; await sleep(250); }
-      if (live() && song.key === h.key && !song.lines[h.i].trans) { const e = box.querySelector('.stT'); if (e) e.innerHTML = ''; }
+      if (live() && song.key === h.key && !song.lines[h.i].trans && aiOff() !== 'quota') { const e = box.querySelector('.stT'); if (e) e.innerHTML = ''; }
+    },
+    // 先播廣告時畫面看起來像卡住：寫一句說明，播完就拿掉
+    async adHint(h) {
+      const R = this.on, me = this.adT = {}; let el = null, n = 0; const here = () => this.on === R && this.adT === me && pracOpen === 'lesson', off = () => { if (el) el.remove(); };
+      for (let k = 0; k < 720 && here(); k++) { await sleep(250); if (!here()) break; const st = P.mode === 'yt' && ytOk() ? yt.getPlayerState() : 0; if (st === 1 || st === 2) break; if (st === -1 && ++n > 7 && !(el && el.isConnected)) { off(); const b = $('lsPlay'); if (!b) break; el = document.createElement('div'); el.className = 'lsAd muted'; el.textContent = 'YouTube 先播廣告，能按「略過」就按，播完會從這一句開始。'; b.closest('.row, .rvHd').after(el); } } off();
     },
     // 音樂可以放了嗎：要等播放器真的換到這首歌的影片，不然會叫舊影片跳，新的就從頭開始播
     mv: () => P.ready() && !vidDead() && !!vidOf(song) && (P.mode !== 'yt' || ytCurrentId === vidOf(song)),
-    play(h) { if (this.on.way === 2 && this.mv() && !noTime(h.i)) return playOrig(h.i); say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
+    play(h) { if (this.on.way === 2 && this.mv() && !noTime(h.i)) { this.adHint(h); return playOrig(h.i); } say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
     tip() {
       const R = this.on, L = R.L; this.frame(`<h3>這一課的 5 個詞</h3><div class="lsAll">${R.les.w.map((w, i) => `<button data-w="${i}"><b class="jp">${JSL.esc(w.s)}</b><small>${this.read(w, L)}</small><span>${JSL.esc(w.m)}</span></button>`).join('')}</div><div class="lsTip"><b>小重點</b>${JSL.esc(R.les.tip)}</div><div class="stNav"><button id="lsPrev">上一個</button><button id="lsNext" class="primary">開始小測驗</button></div>`, 5 / 11);
       $('pracBox').querySelectorAll('[data-w]').forEach(b => { b.onclick = () => this.say(R.les.w[+b.dataset.w]); }); $('lsPrev').onclick = () => { R.at = 4; this.paint(); };
