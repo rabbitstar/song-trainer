@@ -10,8 +10,8 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com https://itunes.apple.com",
   "worker-src blob:", "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net", "font-src data: https://cdn.jsdelivr.net",
-  "img-src 'self' data: blob: https:", "media-src 'self' blob: data:", "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
-  "connect-src 'self' blob: data: https://song-trainer-api.kellt85362.workers.dev https://cdn.jsdelivr.net https://lrclib.net https://sponsor.ajay.app https://unison.betterlyrics.org https://raw.githubusercontent.com https://api.mymemory.translated.net https://zh.wiktionary.org https://api.tatoeba.org https://huggingface.co https://*.huggingface.co https://*.hf.co",
+  "img-src 'self' data: blob: https:", "media-src 'self' blob: data: https://sutian.moe.edu.tw", "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
+  "connect-src 'self' blob: data: https://song-trainer-api.kellt85362.workers.dev https://cdn.jsdelivr.net https://itunes.apple.com https://lrclib.net https://sponsor.ajay.app https://unison.betterlyrics.org https://raw.githubusercontent.com https://api.mymemory.translated.net https://zh.wiktionary.org https://api.tatoeba.org https://huggingface.co https://*.huggingface.co https://*.hf.co",
 ].join('; '); document.head.appendChild(m); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,8 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   - Lucide（ISC）：圖示（內嵌在本檔）
   - taibun（MIT；詞典 CC BY-SA 4.0，來自 ChhoeTaigi 的 iTaigi 華台對照典、台文華文線頂辭典）：台語的台羅拼音
   - Huninn 粉圓體、M PLUS Rounded 1c（皆 SIL OFL 1.1，經 Fontsource）：字型
+  - 教育部《臺灣台語常用詞辭典》（sutian.moe.edu.tw，創用 CC 姓名標示-禁止改作 3.0 臺灣）：台語課的讀音、例句和真人發音
+  - Apple iTunes 的公開排行和歌曲目錄：首頁的人氣歌、封面
   - LRCLIB（lrclib.net）：同步歌詞資料庫（歌詞版權屬原作者，僅供個人學習）
   - SponsorBlock（sponsor.ajay.app，CC BY-NC-SA 4.0）：MV 裡不是音樂的片段，用來自動對準歌詞
 -->
@@ -37,6 +39,9 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     --ui: "Huninn", "M PLUS Rounded 1c", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
     --song: "M PLUS Rounded 1c", "Huninn", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   }
+  /* 每種語言一個顏色：語言按鈕、封面標記、學習頁都用同一個 */
+  :root { --c-all: #ffcc4d; --c-ja: #ff7d9c; --c-ko: #b095ff; --c-en: #5cb8ff; --c-zh: #ffa04d; --c-nan: #4fd6a0; --dark: #14193d; }
+  body, [data-l=all] { --tone: var(--c-all); } [data-l=ja], body[data-mode=ja] { --tone: var(--c-ja); } [data-l=ko], body[data-mode=ko] { --tone: var(--c-ko); } [data-l=en], body[data-mode=en] { --tone: var(--c-en); } [data-l=zh], body[data-mode=zh] { --tone: var(--c-zh); } [data-l=nan], body[data-mode=nan] { --tone: var(--c-nan); }
   * { box-sizing: border-box; }
   html { background: var(--night); }
   body { margin: 0; min-height: 100vh; color: var(--text); font-family: var(--ui); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
@@ -48,6 +53,8 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 
   /* 背景：找歌頁是舞台燈光，唱歌頁是專輯封面的色光。永遠在最底層，不會蓋到影片 */
   #bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(60vw 46vh at 50% -8vh, #3a3f9a 0%, rgba(58,63,154,0) 100%), radial-gradient(50vw 50vh at 100% 100%, #14506a 0%, rgba(20,80,106,0) 100%), var(--night); }
+  body[data-view=home] #bg { background: radial-gradient(110vw 46vh at 50% -14vh, color-mix(in srgb, var(--tone) 46%, #2b2f86) 0%, transparent 100%), radial-gradient(60vw 50vh at 100% 100%, color-mix(in srgb, var(--tone) 22%, #14506a) 0%, transparent 100%), var(--night); }
+  body[data-view=home][data-mode=all] #bg { background: radial-gradient(46vw 40vh at 0 -10vh, #ff7d9c66, #ff7d9c00), radial-gradient(46vw 40vh at 28% -14vh, #ffa04d5c, #ffa04d00), radial-gradient(60vw 48vh at 52% -12vh, #7a68ff80, #7a68ff00), radial-gradient(46vw 40vh at 78% -14vh, #5cb8ff66, #5cb8ff00), radial-gradient(46vw 40vh at 100% -10vh, #4fd6a066, #4fd6a000), radial-gradient(60vw 50vh at 100% 100%, #14506a, #14506a00), var(--night); }
   #bgArt { position: absolute; inset: -80px; background: center / cover no-repeat; filter: blur(60px) saturate(1.4) brightness(.36); opacity: 0; transition: opacity .6s; }
   body[data-view=sing] #bgArt.on { opacity: .85; }
 
@@ -55,7 +62,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   body.scrolled[data-view=home] header { background: #1a2058; box-shadow: 0 1px 0 var(--line); }   /* 往下捲時標題列要蓋住後面的字 */
   body[data-view=sing] header { position: static; background: none; }   /* 唱歌頁不固定標題列：捲動時才不會蓋在影片上 */
   body[data-view=home] header { flex-wrap: wrap; }
-  header h1 { font-size: 20px; font-weight: 400; margin: 0; white-space: nowrap; }
+  header h1 { font-size: 21px; font-weight: 400; margin: 0; white-space: nowrap; display: flex; align-items: center; gap: 10px; } #logo { width: 30px; height: 24px; flex: none; }
   #engineStatus { font-size: 13px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
   #engineStatus.err { color: var(--bad); } #engineStatus.ok, #engineStatus:empty { display: none; }
   #timerBox { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
@@ -124,17 +131,47 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   #rowMenu { position: absolute; z-index: 15; min-width: 170px; padding: 6px; border-radius: 16px; background: #26306a; box-shadow: 0 8px 30px rgba(0,0,0,.5); } #rowMenu button { display: flex; justify-content: flex-start; gap: 10px; width: 100%; background: none; border-radius: 12px; } #rowMenu button:hover, #rowMenu button:focus-visible { background: #3a4690; }
 
   /* ===== 找歌 ===== */
-  #cFind { padding: 5vh 0 0; }
-  #cFind h2 { font-size: clamp(28px, 4.4vw, 46px); font-weight: 400; line-height: 1.25; margin: 0 0 20px; text-align: center; }
+  #cFind { padding: 6px 0 0; }
   .searchBar { display: flex; gap: 8px; max-width: 640px; margin: 0 auto; background: #fff; border-radius: 999px; padding: 6px; }
   .searchBar input[type=text] { flex: 1; min-width: 0; border: 0; background: none; color: #141a3c; font-size: 17px; padding: 8px 16px; outline: none; }
   .searchBar:focus-within { box-shadow: 0 0 0 4px var(--mint); }
   .searchBar input::placeholder { color: #69709a; }
   .searchBar button { padding: 10px 26px; font-size: 16px; }
   #findStatus { text-align: center; margin: 0 0 10px; } #findStatus:empty, #findStatus.off { display: none; }
-  #findTabs { display: flex; justify-content: center; gap: 4px; margin: 8px 0 14px; border-bottom: 1px solid var(--line); }
-  #findTabs button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); padding: 10px 16px; font-size: 15px; }
-  #findTabs button.on { color: var(--text); border-color: var(--accent); }
+  #findTabs { display: flex; justify-content: center; gap: 6px; margin: 16px 0 20px; }
+  #findTabs button { background: none; border: 0; color: var(--muted); padding: 8px 18px; font-size: 16px; } #findTabs button:hover { color: var(--text); background: rgba(255,255,255,.08); }
+  #findTabs button.on { color: var(--dark); background: var(--tone); }
+  #histSeg { display: flex; width: fit-content; margin: 0 auto 14px; }
+  #askBox { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: max-content; margin: 0 auto 10px; padding: 2px 0; } #askBox button { flex: none; } #askBox .clr { background: none; color: var(--muted); }
+
+  /* ===== 推薦 ===== */
+  #recTop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  #draw { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; padding: 14px 18px 20px; text-align: center; background: color-mix(in srgb, var(--tone) 34%, #171d4a); }
+  #drawBg { position: absolute; z-index: -1; inset: -50px; background: center / cover no-repeat; filter: blur(34px) saturate(1.45) brightness(.42); transition: opacity .3s; } #drawBg:not([style*=url]) { opacity: 0; }
+  #drawFan { position: relative; height: 184px; }
+  #drawFan button { --a: max(var(--p), -1 * var(--p)); position: absolute; left: 50%; top: 14px; width: 148px; height: 148px; min-height: 0; margin-left: -74px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #26306a; box-shadow: 0 12px 28px rgba(0,0,0,.5); z-index: calc(5 - var(--a)); transform: translateX(calc(var(--p) * 60px)) translateY(calc(var(--a) * 9px)) rotate(calc(var(--p) * 7deg)) scale(calc(1 - var(--a) * .11)); filter: brightness(calc(1 - var(--a) * .16)); transition: transform .4s cubic-bezier(.2, .9, .3, 1.15), filter .3s; }
+  #draw.deal #drawFan button { transform: rotate(calc(var(--p) * -5deg)) scale(.84); transition: transform .22s ease-in; }
+  #drawFan img, #drawFan .noart { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 40px; color: var(--tone); background: #26306a; }
+  #drawName { font-size: 26px; line-height: 1.3; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; } #drawBy { color: #dfe3ff; font-size: 16px; margin: 3px 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #draw .row { justify-content: center; margin: 0; gap: 10px; } #draw .row button { min-height: 50px; } #drawAgain { background: rgba(255,255,255,.16); } #drawAgain:hover { background: rgba(255,255,255,.26); } #drawGo { min-width: 148px; }
+  .lt { display: inline-block; vertical-align: 1px; font-size: 13px; line-height: 1.5; padding: 0 9px; margin-right: 8px; border-radius: 999px; background: var(--tone); color: var(--dark); }
+  .shHd { display: flex; align-items: center; gap: 12px; margin: 26px 0 10px; min-height: 44px; } .shHd h3 { flex: 1; min-width: 0; margin: 0; font-size: 21px; font-weight: 400; } .shHd h3::before { content: ""; display: inline-block; width: 7px; height: 21px; margin-right: 10px; border-radius: 4px; background: var(--tone); vertical-align: -3px; }
+  .shHd button { background: none; color: color-mix(in srgb, var(--tone) 75%, #fff); padding: 8px 10px; font-size: 15px; } .shHd button:hover { background: rgba(255,255,255,.08); }
+  .covs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 18px; }
+  .cov { display: block; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 16px; background: none; text-align: left; } .cov:hover { background: none; } .cov:hover .im { transform: translateY(-3px); }
+  .cov .im { position: relative; display: block; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--tone) 26%, #1b2250); transition: transform .16s; } .cov img { display: block; width: 100%; height: 100%; object-fit: cover; } .cov .noart { width: 100%; height: 100%; display: grid; place-items: center; font-size: 34px; color: var(--tone); }
+  .cov b, .cov small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cov b { font-weight: 400; font-size: 16px; line-height: 1.4; margin-top: 8px; } .cov small { font-size: 13.5px; color: var(--muted); }
+  .cov .rk { position: absolute; left: 0; bottom: 0; min-width: 34px; padding: 1px 9px 0; border-radius: 0 14px 0 0; background: var(--tone); color: var(--dark); font-size: 20px; line-height: 1.5; text-align: center; font-style: normal; }
+  .cov.loading .im::after, #draw.loading #drawFan .mid::after { content: ""; position: absolute; inset: 0; background: rgba(10,14,40,.55) center / 40px no-repeat; } .cov.loading .im::before, #draw.loading #drawFan .mid::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px; border-radius: 50%; border: 4px solid rgba(255,255,255,.3); border-top-color: #fff; animation: turn .8s linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+  .cov.sk .im { animation: sk 1.2s ease-in-out infinite alternate; } .cov.sk b, .cov.sk small { height: 14px; margin-top: 10px; border-radius: 7px; background: rgba(255,255,255,.09); } .cov.sk small { width: 60%; margin-top: 6px; } @keyframes sk { to { opacity: .55; } }
+  .who { display: flex; flex-wrap: wrap; gap: 10px; } .who button { background: color-mix(in srgb, var(--tone) 24%, #1b2250); } .who button:hover { background: color-mix(in srgb, var(--tone) 40%, #1b2250); }
+  .recBy { text-align: center; margin: 26px 0 0; }
+  @media (min-width: 761px) {
+    #draw { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 10px 28px; padding: 22px 34px 22px 22px; text-align: left; } #drawFan { height: 236px; } #drawFan button { width: 190px; height: 190px; margin-left: -95px; top: 20px; --x: 74px; transform: translateX(calc(var(--p) * 72px)) translateY(calc(var(--a) * 10px)) rotate(calc(var(--p) * 7deg)) scale(calc(1 - var(--a) * .11)); } #draw .row { justify-content: flex-start; } #drawName { font-size: 34px; }
+    .covs.row1 > :nth-child(n+7) { display: none; }
+  }
+  @media (min-width: 1000px) { #recTop:has(#today:not([hidden])) { grid-template-columns: minmax(0, 1fr) 350px; } #recTop:has(#today:not([hidden])) #draw { padding-right: 24px; } #recTop:has(#today:not([hidden])) #drawFan button { width: 168px; height: 168px; margin-left: -84px; top: 30px; transform: translateX(calc(var(--p) * 54px)) translateY(calc(var(--a) * 10px)) rotate(calc(var(--p) * 7deg)) scale(calc(1 - var(--a) * .11)); } #recTop:has(#today:not([hidden])) #draw.deal #drawFan button { transform: rotate(calc(var(--p) * -5deg)) scale(.84); } #recTop:has(#today:not([hidden])) #drawName { font-size: 28px; } }
   .songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 4px 20px; }
   .others { grid-column: 1 / -1; margin-top: 8px; } .others > summary { padding: 12px 8px; color: var(--muted); cursor: pointer; border-top: 1px solid var(--line); }
   .songs > .muted, .songs > .row { grid-column: 1 / -1; text-align: center; justify-content: center; }
@@ -171,9 +208,9 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   @media (max-width: 760px) { #skipBtn .lg { display: none; } #stage:has(#skipBtn:not([hidden])) #cue { right: 78px; } #stage:has(#tapNow:not([hidden])) #cue { right: 92px; }
     #cue { top: 0; height: 24px; font-size: 17px; } #stage:has(#skipBtn:not([hidden])) #cue, #stage:has(#tapNow:not([hidden])) #cue { height: 44px; display: flex; align-items: center; justify-content: center; } #stage:has(#skipBtn:not([hidden])), #stage:has(#tapNow:not([hidden])) { padding-top: 50px !important; } }
   body:has(#tapTip) #tour2 { visibility: hidden; }
-  #modeSeg { display: flex; width: fit-content; max-width: 100%; margin: 12px auto 0; } #modeSeg button { white-space: nowrap; }
+  #modeSeg { display: flex; justify-content: center; gap: 8px; margin: 14px auto 0; background: none; border-radius: 0; } #modeSeg button { white-space: nowrap; border: 0; padding: 8px 20px; background: color-mix(in srgb, var(--tone) 20%, #141a42); color: color-mix(in srgb, var(--tone) 62%, #fff); } #modeSeg button:hover { background: color-mix(in srgb, var(--tone) 34%, #141a42); } #modeSeg button.on { background: var(--tone); color: var(--dark); }
   .modeNote { padding: 2px 4px 8px; } .modeNote button { padding: 4px 10px; margin-left: 6px; }
-  #cFind.quiz > h2, #cFind.quiz #modeSeg, #cFind.quiz .searchBar, #cFind.quiz #findTabs, #cFind.quiz #learnSeg { display: none; }
+  #cFind.quiz #modeSeg, #cFind.quiz .searchBar, #cFind.quiz #findTabs, #cFind.quiz #learnSeg { display: none; }
   #pageBox { display: flex; flex-direction: column; justify-content: center; gap: calc(22px * var(--fs)); }
   .pline { transition: opacity .25s; opacity: .55; cursor: pointer; } .pline > div { transform: scale(.86); }      /* 用縮放不改版面，換句時畫面不會跳 */
   .pline.cur, .pline.soon { opacity: 1; } .pline.cur > div { transform: none; } .pline.done { opacity: .5; }
@@ -325,6 +362,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   .wd .kanas { justify-content: flex-start; margin: 6px 0 0; } .wd .kanas button { min-width: 56px; padding: 6px 8px; } .wx { background: var(--well); border-radius: 14px; padding: 10px 14px; margin-top: 8px; }
   .wd .kanas button.on { border-color: var(--accent); background: #3a4794; } .kd:empty, .tr:empty { display: none; } .kd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding: 6px 6px 6px 14px; background: var(--well); border-radius: 14px; } .kd .pair { font-family: var(--song); font-size: 24px; } .kd .pair small { font-family: var(--ui); font-size: 14px; color: var(--muted); margin-left: 8px; } .kd .tp { flex: 1; min-width: 120px; } .row.tl { justify-content: flex-start; margin: 8px 0 0; }
   #stNote .wx { margin: 8px 0 0; } #stNote .jp { font-family: var(--song); font-size: 18px; }
+  #recDay #today { max-width: none; margin: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; border-radius: 28px; } #recDay #tdSwap { display: none; } #recDay #tdNums:empty { display: none; } #recDay #tdFoot:has(#tdNums:empty) { display: none; } #recDay #tdFoot { padding: 10px 18px; }
   #today { max-width: 640px; margin: 14px auto 18px; border-radius: 20px; background: rgba(38,48,106,.75); } #today #last { background: none; margin: 0; max-width: none; border-radius: 0; border-top: 1px solid var(--line); }
   #tdRow { display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 18px; } #tdMsg { flex: 1; min-width: 0; } #tdMsg b { display: block; font-size: 19px; font-weight: 500; line-height: 1.4; text-wrap: balance; } #tdMsg small { display: block; color: var(--muted); font-size: 14px; } #tdMsg small:empty { display: none; } #tdGo { flex: none; min-height: 48px; padding: 10px 26px; font-size: 17px; }
   #tdFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 8px 6px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; } #tdFoot button { background: none; border: 0; color: var(--text); font-size: 14px; padding: 8px 12px; min-height: 44px; }
@@ -339,16 +377,19 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   .wRow .jp { font-family: var(--song); font-size: 21px; } .wRow .rd { color: var(--muted); font-size: 14px; } .wRow .du { grid-row: 1; grid-column: 3; font-size: 13px; } .wRow .du.now { color: var(--accent); } .wRow .mn, .wRow .fr { grid-column: 1 / -1; } .wRow .fr { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wRow .fr b { font-weight: 400; color: var(--mint); margin-right: 8px; }
   .rv { text-align: center; } .rv .blank { border-bottom: 3px solid var(--accent); margin: 0 4px; } .rv mark { background: none; color: var(--accent); } .rv .kOpt button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; } .rv .kOpt b { font-family: var(--song); font-size: 21px; font-weight: 500; } .rv .kOpt small { color: var(--muted); font-size: 14px; } .rvHd { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0; } .rvHd .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rv .kOpt { margin: 10px 0 0; } #rvMsg { min-height: 60px; margin-top: 12px; line-height: 1.7; } #rvMsg button { margin-top: 10px; }
   .vVol { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 6px auto 0; color: var(--muted); font-size: 14px; } .vVol svg.i { width: 18px; height: 18px; } .vVol input { width: 140px; height: 32px; } .vVol b { min-width: 28px; font-weight: 400; text-align: left; } #kInfo .kFoot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; margin-top: 8px; } #kInfo .vVol { margin: 0; } #kInfo .vVol span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #kInfo .vVol input { width: 90px; } #voiceSet .vVol { margin: 0; justify-content: flex-start; }
-  #learnSeg { display: flex; width: fit-content; margin: 0 auto 14px; } #learnBox { max-width: 620px; margin: 0 auto; } #lnLang, #lnWay { display: flex; width: fit-content; margin: 0 auto; } #lnLang button { background: none; color: var(--muted); } #lnLang button.on { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 8px; } #lnLang { background: none; }
-  .lnNow { text-align: center; margin: 10px 0 18px; padding: 18px 14px; border-radius: 20px; background: rgba(38,48,106,.75); } .lnNow small { color: var(--mint); font-size: 14px; } .lnNow h3 { font-size: 23px; font-weight: 400; margin: 2px 0 4px; } .lnNow .jp { font-family: var(--song); font-size: 19px; color: var(--muted); } #lnGo { margin: 14px 0 18px; min-width: 190px; justify-content: center; } .lnNow .seg + .muted { margin-top: 8px; font-size: 14px; } .lk { background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; margin-top: 6px; }
+  #learnSeg { display: flex; width: fit-content; margin: 0 auto 14px; } #learnBox { max-width: 620px; margin: 0 auto; } #lnWay { display: flex; width: fit-content; margin: 0 auto; }
+  #lnLang { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } #lnLang button { display: block; padding: 10px 4px 12px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--tone) 22%, #171d4a); color: color-mix(in srgb, var(--tone) 70%, #fff); text-align: center; line-height: 1.35; } #lnLang button:hover { background: color-mix(in srgb, var(--tone) 36%, #171d4a); } #lnLang button.on { background: var(--tone); color: var(--dark); }
+  #lnLang b { display: block; font-family: var(--song); font-size: 34px; font-weight: 700; line-height: 1.25; } #lnLang span { display: block; font-size: 17px; } #lnLang small { display: block; font-size: 13px; opacity: .85; } #lnLang i { display: block; height: 5px; margin: 7px 12px 0; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--n), transparent 0), color-mix(in srgb, currentColor 24%, transparent); }
+  .lnNow { text-align: center; margin: 14px 0 18px; padding: 20px 14px; border-radius: 28px; background: color-mix(in srgb, var(--tone) 26%, #1a2152); } .lnNow small { color: color-mix(in srgb, var(--tone) 60%, #fff); font-size: 14px; } .lnNow h3 { font-size: 23px; font-weight: 400; margin: 2px 0 4px; } .lnNow .jp { font-family: var(--song); font-size: 19px; color: var(--muted); } #lnGo { margin: 14px 0 18px; min-width: 190px; justify-content: center; } .lnNow .seg + .muted { margin-top: 8px; font-size: 14px; } .lk { background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; margin-top: 6px; }
   .lnSum { text-align: center; color: var(--muted); margin-bottom: 8px; } .lnSum b { color: var(--text); font-weight: 400; } .lnSongs summary { cursor: pointer; text-align: center; min-height: 44px; line-height: 44px; color: var(--accent); }
-  .lnList button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 8px 10px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; } .lnList button:hover { background: rgba(255,255,255,.05); } .lnList .no { width: 30px; text-align: center; font-size: 20px; color: var(--muted); } .lnList .ok .no, .lnList svg.i { color: var(--mint); } .lnList .tx, .lnSong .tx, .lsEx .tx { flex: 1; min-width: 0; } .lnList b, .lnSong b { display: block; font-weight: 400; font-size: 17px; } .lnList small, .lnSong small { display: block; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lnList button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 8px 10px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; } .lnList button:hover { background: rgba(255,255,255,.05); } .lnList .no { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 18px; background: color-mix(in srgb, var(--tone) 24%, #171d4a); color: color-mix(in srgb, var(--tone) 65%, #fff); } .lnList .ok .no { background: var(--tone); color: var(--dark); } .lnList svg.i { color: var(--tone); } .lnList .tx, .lnSong .tx, .lsEx .tx { flex: 1; min-width: 0; } .lnList b, .lnSong b { display: block; font-weight: 400; font-size: 17px; } .lnList small, .lnSong small { display: block; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lnSong { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line); text-align: left; } .lnSong img, .lnSong .noart { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex: none; } .lnSong .noart { display: grid; place-items: center; background: #26306a; color: var(--muted); } .lnSong b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fv.on { color: #ff8fb0; } .fv.on svg { fill: currentColor; } .lnSong .go { min-height: 44px; }
+  body.lsn #cPrac { background: linear-gradient(color-mix(in srgb, var(--tone) 34%, #171d4a), #171d4a 420px); } body.lsn .kBar i { background: var(--tone); } #cPrac[data-l=nan] .jp, #cPrac[data-l=nan] .lsW b, #learnBox[data-l=nan] .jp { font-family: var(--ui); font-weight: 400; } .lsBy a { color: var(--accent); } .lsEx .romaji { font-size: 15px; line-height: 1.5; }
   .ls h3 { font-size: 20px; font-weight: 400; margin: 14px 0 8px; } .lsW { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding-left: 50px; } .lsW b { font-family: var(--song); font-size: 46px; font-weight: 500; line-height: 1.3; } .lsK { color: var(--muted); font-size: 17px; min-height: 26px; } .lsM { font-size: 21px; color: var(--accent); }
   .lsEx { display: flex; align-items: center; gap: 6px; margin: 12px auto 0; padding: 8px 6px 8px 16px; max-width: 520px; border-radius: 16px; background: var(--panel); text-align: left; } .lsEx .jp { font-family: var(--song); font-size: 20px; line-height: 1.8; } .lsEx .trans { font-size: 15px; } #lsSong { margin-top: 12px; min-height: 172px; } #lsSong > .muted { padding-top: 30px; } @media (max-width: 760px) { #lsSong { margin-top: 6px; } .lsW { margin-top: 2px; } .lsW b { font-size: 38px; } .lsK { font-size: 16px; min-height: 24px; } .lsM { font-size: 19px; } } #lsSong .row { justify-content: center; margin: 8px 0 4px; } #lsSong mark, #lsLine mark { background: none; color: var(--accent); } #lsSong .romaji { font-size: 16px; } .lsBy { font-size: 14px; } .ls .stNav { grid-template-columns: 1fr 1.6fr; }
   .lsAd { font-size: 14px; color: var(--mint); margin: 2px 0 6px; }
   .lsAll { display: grid; gap: 6px; margin: 0 auto; max-width: 520px; } .lsAll button { display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 0 12px; align-items: center; text-align: left; border-radius: 14px; padding: 6px 16px; background: var(--panel); border-color: transparent; } .lsAll b { grid-row: span 2; font-family: var(--song); font-size: 23px; font-weight: 500; } .lsAll small { color: var(--muted); font-size: 14px; } .lsAll span { grid-column: 2; font-size: 16px; } .lsTip { max-width: 520px; margin: 14px auto 0; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--mint); text-align: left; line-height: 1.75; } .lsTip b { display: block; font-weight: 400; color: var(--mint); font-size: 14px; } .lsNew { margin-top: 22px !important; }
-  body.noDeck #deck { display: none !important; } @media (min-width: 900px) { body.study.noDeck #vSing { grid-template-columns: minmax(0, 760px); } body.study.noDeck #cPrac { grid-column: 1 !important; } } body.lsn header .onSing { display: none !important; } body.lsn header h1.onHome { display: block !important; } body.study.lsDeck #deck { display: block; min-height: 200px; } body.lsHold #deck #ytBox { visibility: hidden; } body.lsHold #deck::before { content: '正在準備這首歌…'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+  body.noDeck #deck { display: none !important; } @media (min-width: 900px) { body.study.noDeck #vSing { grid-template-columns: minmax(0, 760px); } body.study.noDeck #cPrac { grid-column: 1 !important; } } body.lsn header .onSing { display: none !important; } body.lsn header h1.onHome { display: flex !important; } body.study.lsDeck #deck { display: block; min-height: 200px; } body.lsHold #deck #ytBox { visibility: hidden; } body.lsHold #deck::before { content: '正在準備這首歌…'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
   #kanaBox { max-width: 620px; margin: 0 auto; } #kanaBox h3 { font-size: 16px; font-weight: 400; margin: 18px 0 8px; } .kTop { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 10px; }
   .kGrid { display: grid; gap: 8px; } .kGrid.c5 { grid-template-columns: repeat(5, 1fr); } .kGrid.c3 { grid-template-columns: repeat(3, 1fr); } .kGrid button { padding: 8px 4px 10px; border-radius: 14px; text-align: center; line-height: 1.3; } .kGrid b { display: block; font-family: var(--song); font-size: 26px; font-weight: 500; } .kGrid small { display: block; color: var(--muted); font-size: 14px; }
   .kGrid i { display: block; height: 4px; border-radius: 2px; margin: 6px 8px 0; background: linear-gradient(to right, var(--mint) calc(var(--n) * 33.4%), var(--line) 0); } .kGrid button.on { border-color: var(--accent); background: #3a4794; }
@@ -421,9 +462,9 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     :root { --lyric: 25px; } body.wide { --lyric: 27px; }
     header { padding: 8px 10px; min-height: 56px; gap: 8px; } header h1 { font-size: 18px; } main { padding: 0 12px 40px; }
     #songTitle { font-size: 15px; }
-    #cFind { padding-top: 3vh; } .searchBar button { padding: 10px 18px; }
-    #modeSeg { width: 100%; } #modeSeg button { flex: 1; min-width: 0; min-height: 44px; padding: 7px 0; font-size: 14.5px; }
-    #findTabs { justify-content: space-between; } #findTabs button { padding: 10px 6px; } #findTabs .x { display: none; } #tour2 { bottom: calc(var(--pbarH, 140px) + 12px); }
+    #cFind { padding-top: 0; } .searchBar button { padding: 10px 18px; }
+    #modeSeg { gap: 6px; margin-top: 10px; } #modeSeg button { flex: 1; min-width: 0; min-height: 44px; padding: 7px 0; font-size: 15px; }
+    #findTabs .x { display: none; } #tour2 { bottom: calc(var(--pbarH, 140px) + 12px); }
     #deck { gap: 10px; }
     body[data-view=sing] header { flex-wrap: wrap; }
     .seg button { padding: 7px 12px; }
@@ -442,7 +483,15 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     #today { margin: 10px 0 12px; } #tdRow { padding: 12px 12px 10px 16px; } #last { grid-template-columns: 48px minmax(0, 1fr) auto; padding: 8px 12px 8px 14px; } #lastArt, #lastArt img, #lastArt .noart { width: 48px; height: 48px; } #lastName { font-size: 16.5px; line-height: 1.4; } #resume { width: 44px; height: 44px; } #tdFoot { padding: 0 6px 0 16px; }
     .song { grid-template-columns: 52px minmax(0, 1fr) auto; padding: 6px; } .song img, .song .noart { width: 52px; height: 52px; } .song .act > .sub { display: none; } .songs { gap: 2px 20px; }
   }
-  @media (max-width: 760px) { .song > div:nth-child(2) > .sub { flex-wrap: wrap; row-gap: 3px; } }
+  @media (max-width: 760px) { .song > div:nth-child(2) > .sub { flex-wrap: wrap; row-gap: 3px; }
+    /* 手機：分頁放在最下面，拇指按得到 */
+    body[data-view=home] #findTabs { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0; padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); background: #10163d; border-top: 1px solid var(--line); } body[data-view=home] #findTabs button { flex-direction: column; gap: 1px; min-height: 54px; padding: 4px 0; border-radius: 16px; font-size: 13.5px; line-height: 1.3; } #findTabs button.on { background: none; color: var(--tone); } #findTabs button.on svg { stroke-width: 2.6; } #findTabs button > svg.i { width: 24px; height: 24px; }
+    body[data-view=home] main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } body[data-view=home] #banner { bottom: calc(80px + env(safe-area-inset-bottom)); } #kInfo { bottom: calc(74px + env(safe-area-inset-bottom)); }
+    #recBox { display: flex; flex-direction: column; margin-top: 12px; } #recTop, #recSh { display: contents; } #recSh > section:first-child { order: 1; } #recDay { order: 2; margin-top: 18px; } #recSh > :not(:first-child) { order: 3; } #recDay:has(#today[hidden]) { display: none; } #recBox .shHd { margin: 14px 0 8px; }
+    #draw { padding: 8px 14px 16px; border-radius: 24px; } #drawFan { height: 160px; } #drawFan button { width: 130px; height: 130px; margin-left: -65px; top: 12px; } #drawName { font-size: 24px; -webkit-line-clamp: 1; } #drawBy { margin-bottom: 10px; } #histSeg, #learnBox, #learnSeg { margin-top: 14px; }
+    .covs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; } .cov b { font-size: 15px; } .cov small { font-size: 13px; }
+    .covs.row1 { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 132px; gap: 12px; margin: 0 -12px; padding: 0 12px 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 12px; } .covs.row1 > * { scroll-snap-align: start; } .covs.row1::-webkit-scrollbar { display: none; }
+  }
   #stage.pre .kdot { opacity: 0 !important; }
   @media (max-width: 760px) {   /* 手機：播放列固定在最下面，歌詞再長、捲到哪裡都按得到 */
     body[data-view=sing].hasSong #pbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #0d1334; border-top: 1px solid var(--line); }
@@ -460,18 +509,18 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   }
   @media (max-width: 760px) and (max-height: 740px) { #deck.small.hasYt #nextLine { display: none; } #deck { gap: 6px; } #stage { padding: 24px 0 0; } body[data-view=sing].hasSong #pbar { padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); } #pbar #speed { height: 30px; } #seek { height: 24px; } #pbtns { margin-top: 0; } }      /* 矮螢幕：影片不能被播放列蓋到 */
   @media (max-height: 430px) { header { padding-top: 2px; padding-bottom: 2px; min-height: 52px; } #nowArt { width: 40px; height: 40px; } body.drl #drl { display: flex; flex-direction: column; } #drlTop { gap: 2px 8px; } #drlBtns { order: 1; } #drlOut { order: 2; } }      /* 手機橫放：練習的按鈕放在結果上面，不會被擠下去 */
-  @media (prefers-reduced-motion: reduce) { #sheet { animation: none; } .rec, .song.loading::after { animation: none; } #bgArt, .pline { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #sheet, .cov.sk .im { animation: none; } #drawFan button, #draw.deal #drawFan button, .cov .im { transition: none; } .rec, .song.loading::after { animation: none; } #bgArt, .pline { transition: none; } }
 </style>
 </head>
 <body data-view="home">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol><symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M14 4a1 1 0 0 1 1-1"/><path d="M15 10a1 1 0 0 1-1-1"/><path d="M21 4a1 1 0 0 0-1-1"/><path d="M21 9a1 1 0 0 1-1 1"/><path d="m3 7 3 3 3-3"/><path d="M6 10V5a2 2 0 0 1 2-2h2"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 21v-7M12 21V4M19 21V10"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.8"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol><symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M14 4a1 1 0 0 1 1-1"/><path d="M15 10a1 1 0 0 1-1-1"/><path d="M21 4a1 1 0 0 0-1-1"/><path d="M21 9a1 1 0 0 1-1 1"/><path d="m3 7 3 3 3-3"/><path d="M6 10V5a2 2 0 0 1 2-2h2"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol></svg>
 <div id="bg" aria-hidden="true"><div id="bgArt"></div></div>
 <header>
   <button id="backBtn" class="ic" title="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="sr">返回上一步</span></button>
   <div id="nowArt" class="onSing"></div>
   <div class="tt onSing"><div id="songTitle">尚未載入歌詞</div><small id="gotN"></small></div>
   <button id="favBtn" class="ic heart onSing" style="display:none" aria-label="加入最愛"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></button>
-  <h1 class="onHome">唱歌學習</h1>
+  <h1 class="onHome"><svg id="logo" viewBox="0 0 30 24" aria-hidden="true"><rect x="0" y="9" width="4.4" height="9" rx="2.2" fill="#ff7d9c"/><rect x="6.4" y="4" width="4.4" height="17" rx="2.2" fill="#ffa04d"/><rect x="12.8" y="1" width="4.4" height="22" rx="2.2" fill="#ffcc4d"/><rect x="19.2" y="5" width="4.4" height="14" rx="2.2" fill="#4fd6a0"/><rect x="25.6" y="8" width="4.4" height="9" rx="2.2" fill="#5cb8ff"/></svg>唱歌學習</h1>
   <span id="engineStatus" role="status"></span>
   <button id="setBtn" class="ic" aria-label="設定" title="設定" aria-expanded="false" aria-controls="sheet"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button>
 </header>
@@ -481,16 +530,25 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
   <!-- 第一頁：找歌 -->
   <div id="vHome">
     <section id="cFind">
-      <h2>今天想唱哪一首？</h2>
+      <h2 class="sr">選一首歌來唱</h2>
       <div class="searchBar">
         <input id="findQ" type="text" aria-label="輸入歌手或歌名" placeholder="歌手或歌名，例如 米津玄師">
         <button id="findBtn" class="primary">搜尋</button>
       </div>
-      <div id="modeSeg" class="seg" role="group" aria-label="想唱哪一種語言"><button data-m="all">全部</button><button data-m="ja">日語</button><button data-m="ko">韓語</button><button data-m="en">英語</button><button data-m="zh">國語</button><button data-m="nan">台語</button></div>
+      <div id="modeSeg" class="seg" role="group" aria-label="想唱哪一種語言"><button data-m="all" data-l="all">全部</button><button data-m="ja" data-l="ja">日語</button><button data-m="ko" data-l="ko">韓語</button><button data-m="en" data-l="en">英語</button><button data-m="zh" data-l="zh">國語</button><button data-m="nan" data-l="nan">台語</button></div>
       <div id="tour1" class="tour in" hidden></div>
-      <div id="today" hidden><div id="tdRow"><div id="tdMsg"><b></b><small></small></div><button id="tdGo" class="primary">開始</button></div><div id="last" hidden><div id="lastArt"></div><div class="tx"><div id="lastName"></div><div id="lastSub" class="muted"></div></div><button id="resume" aria-label="繼續唱"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button></div><div id="tdFoot"><span id="tdNums"></span><button id="tdSwap">換一首</button></div></div>
-      <div id="findTabs"><button data-tab="find">搜尋<span class="x">結果</span></button><button data-tab="hist">最近<span class="x">唱過</span></button><button data-tab="fav">最愛</button><button data-tab="prac"><span class="x">練習</span>紀錄</button><button data-tab="learn">學習</button></div>
+      <div id="findTabs"><button data-tab="rec"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>推薦</button><button data-tab="hist"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>最近</button><button data-tab="fav"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>最愛</button><button data-tab="prac"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span><span class="x">練習</span>紀錄</span></button><button data-tab="learn"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>學習</button></div>
+      <div id="recBox" hidden>
+        <div id="recTop">
+          <section id="draw" aria-label="隨機抽一首"><div id="drawBg" aria-hidden="true"></div><div id="drawFan"></div><div id="drawTx"><div id="drawName" aria-live="polite"></div><div id="drawBy"></div><div class="row"><button id="drawGo" class="primary big"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg>唱這首</button><button id="drawAgain" class="big"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>再抽</button></div></div></section>
+          <div id="recDay"></div>
+        </div>
+        <div id="recSh"></div>
+      </div>
+      <div id="histSeg" class="seg" role="group" aria-label="最近" hidden><button data-tab="hist">唱過的歌</button><button data-tab="find">搜尋過的</button></div>
+      <div id="histDay"><div id="today" hidden><div id="tdRow"><div id="tdMsg"><b></b><small></small></div><button id="tdGo" class="primary">開始</button></div><div id="last" hidden><div id="lastArt"></div><div class="tx"><div id="lastName"></div><div id="lastSub" class="muted"></div></div><button id="resume" aria-label="繼續唱"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button></div><div id="tdFoot"><span id="tdNums"></span><button id="tdSwap">換一首</button></div></div></div>
       <div id="learnSeg" class="seg" role="group" aria-label="學習" hidden><button data-tab="learn">上課</button><button data-tab="words">單字本</button><button data-tab="kana">五十音</button></div>
+      <div id="askBox" hidden></div>
       <div id="findStatus" class="muted" aria-live="polite"></div>
       <div id="songList" class="songs"></div>
       <div id="learnBox" hidden></div>
@@ -692,7 +750,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 <script id="core">
 // ===== 純邏輯（可單獨測試）=====
 const JSL = {};
-JSL.VER = 'v0.50（2026-12-31）';      // 顯示在設定最下面，方便確認線上是哪一版
+JSL.VER = 'v0.51（2026-12-31）';      // 顯示在設定最下面，方便確認線上是哪一版
 
 // 解析 LRC：支援一行多個時間標記、略過 [ar:] 等標籤，保留空行作為間奏
 JSL.parseLRC = function (raw) {
@@ -1969,8 +2027,9 @@ JSL.kanaParts = function (kana) {
 // 日文：統計 675 首歌的歌詞，挑常出現又好懂的（120 個有 100 個是 JLPT N5、N4）；韓文、英文挑歌詞常用的。意思、例句、小重點是自己寫的。
 // 歌只記「哪幾首有這個詞」，不放歌詞：上課時才到歌詞庫載入那首歌，找出那一句。
 // 歌：歌手|歌名|秒數
-JSL.LSONG = { ja: "高橋洋子|残酷な天使のテーゼ|246~スピッツ|チェリー|260~Official髭男dism|Pretender|327~一青窈|ハナミズキ|330~優里|ドライフラワー|286~スピッツ|空も飛べるはず|271~DISH//|猫|276~平井堅|瞳をとじて|343~結束バンド|星座になれたら|258~中島みゆき|糸|307~YOASOBI|夜に駆ける|261~MISIA|Everything|420~森山直太朗|さくら(独唱)|256~Kiroro|未来へ|331~GReeeeN|キセキ|272~松田聖子|赤いスイートピー|221~木村弓|いつも何度でも|216~DREAMS COME TRUE|何度でも|223~秦基博|ひまわりの約束|315~ZARD|負けないで|228~坂本九|上を向いて歩こう|188~Goose house|光るなら|254~中島美嘉|雪の華|342~ヨルシカ|ただ君に晴れ|199~レミオロメン|粉雪|324~夏川りみ|涙そうそう|256~LiSA|炎|274~ゆず|栄光の架橋|327~BUMP OF CHICKEN|天体観測|264~LiSA|紅蓮華|238~レミオロメン|3月9日|263~宇多田ヒカル|First Love|259~米津玄師|Lemon|256~大塚愛|プラネタリウム|308~globe|DEPARTURES|323~スキマスイッチ|奏|329~Kiroro|長い間|282~コブクロ|蕾|364~RADWIMPS|なんでもないや|196~7!!|オレンジ|352~槇原敬之|もう恋なんてしない|273~supercell|君の知らない物語|339~Aimer|カタオモイ|223~いきものがかり|YELL|357~MONGOL800|小さな恋のうた|223~back number|クリスマスソング|340~YOASOBI|群青|248~DREAMS COME TRUE|LOVE LOVE LOVE|204~徳永英明|壊れかけのRadio|366~斉藤和義|歌うたいのバラッド|396~あいみょん|マリーゴールド|307~宇多田ヒカル|花束を君に|280~奥華子|ガーネット|319~手嶌葵|明日への手紙|319", ko: "IU|Through the Night|253~IU|Love wins all|271~TAEYEON|Rain|222~Sung Si Kyung|Every Moment of You|243~BLACKPINK|STAY|230~BTS|Spring Day|275~MAMAMOO|Starry Night|211~IU|Good Day|234~DAY6|You Were Beautiful|283~BOL4|Travel|221~BOL4|Galaxy|214~IU|Palette|217~TAEYEON|Four Seasons|188~BIGBANG|Still Life|188~SEVENTEEN|Don't Wanna Cry|203~2NE1|Missing You|220~Jung Seung Hwan|If It Is You|273~TWICE|What is Love?|208~Girls' Generation|Into The New World|266~Paul Kim|Every day, Every Moment|210~CRUSH|Beautiful|228~IU|eight|168~Davichi|This Love|225~TAEYEON|Fine|209~IU|Strawberry moon|205~AKMU|How can I love the heartbreak, you're the one I love|295~TWICE|TT|213~TWICE|CHEER UP|209~TWICE|Feel Special|207~NewJeans|Hype Boy|179~Busker Busker|Cherry Blossom Ending|261~NewJeans|Ditto|186", en: "Vance Joy|Riptide|202~Adele|Someone Like You|285~Ed Sheeran|Perfect|263~Ed Sheeran|Photograph|259~Carpenters|Yesterday Once More|239~Lukas Graham|7 Years|237~Taylor Swift|Love Story|235~Wiz Khalifa|See You Again|230~Charlie Puth|We Don't Talk Anymore|218~Lewis Capaldi|Someone You Loved|182~Maroon 5|Memories|189~Adele|Hello|296~The Beatles|Yesterday|125~Jason Mraz|I'm Yours|243~Sam Smith|Stay With Me|173~Carpenters|Top of the World|179~Bruno Mars|Talking to the Moon|218~Maroon 5|She Will Be Loved|258~Ed Sheeran|Thinking Out Loud|282~Coldplay|Fix You|295~John Legend|All of Me|270~Bruno Mars|When I Was Your Man|214~OneRepublic|Secrets|225~Westlife|My Love|232~Backstreet Boys|I Want It That Way|213~Oasis|Don't Look Back in Anger|288~Green Day|Wake Me Up When September Ends|286~Harry Styles|As It Was|167~Westlife|I Lay My Love on You|208~Rick Astley|Never Gonna Give You Up|214~Oasis|Wonderwall|259~James Arthur|Say You Won't Let Go|211~Wilson Phillips|Hold On|267~Jason Mraz|I Won't Give Up|240~Daniel Powter|Bad Day|234~Justin Bieber|Lonely|149~Alan Walker|Faded|213~Coldplay|The Scientist|309~Lady Gaga|Shallow|216~Calum Scott|You Are the Reason|204~The Chainsmokers|Something Just Like This|247~Katy Perry|Firework|228~Boyzone|No Matter What|274~Pharrell Williams|Happy|233~Imagine Dragons|Demons|178~Avicii|Wake Me Up|250~Shawn Mendes|Treat You Better|188~The Beatles|Hey Jude|431" };
-// 課：@語言 課名;小重點，下面一行一個詞：詞;讀音;意思;歌詞裡的寫法（! 表示後面不能再接字）;平常的例句;例句中文;哪幾首歌有
+JSL.LSONG = { ja: "高橋洋子|残酷な天使のテーゼ|246~スピッツ|チェリー|260~Official髭男dism|Pretender|327~一青窈|ハナミズキ|330~優里|ドライフラワー|286~スピッツ|空も飛べるはず|271~DISH//|猫|276~平井堅|瞳をとじて|343~結束バンド|星座になれたら|258~中島みゆき|糸|307~YOASOBI|夜に駆ける|261~MISIA|Everything|420~森山直太朗|さくら(独唱)|256~Kiroro|未来へ|331~GReeeeN|キセキ|272~松田聖子|赤いスイートピー|221~木村弓|いつも何度でも|216~DREAMS COME TRUE|何度でも|223~秦基博|ひまわりの約束|315~ZARD|負けないで|228~坂本九|上を向いて歩こう|188~Goose house|光るなら|254~中島美嘉|雪の華|342~ヨルシカ|ただ君に晴れ|199~レミオロメン|粉雪|324~夏川りみ|涙そうそう|256~LiSA|炎|274~ゆず|栄光の架橋|327~BUMP OF CHICKEN|天体観測|264~LiSA|紅蓮華|238~レミオロメン|3月9日|263~宇多田ヒカル|First Love|259~米津玄師|Lemon|256~大塚愛|プラネタリウム|308~globe|DEPARTURES|323~スキマスイッチ|奏|329~Kiroro|長い間|282~コブクロ|蕾|364~RADWIMPS|なんでもないや|196~7!!|オレンジ|352~槇原敬之|もう恋なんてしない|273~supercell|君の知らない物語|339~Aimer|カタオモイ|223~いきものがかり|YELL|357~MONGOL800|小さな恋のうた|223~back number|クリスマスソング|340~YOASOBI|群青|248~DREAMS COME TRUE|LOVE LOVE LOVE|204~徳永英明|壊れかけのRadio|366~斉藤和義|歌うたいのバラッド|396~あいみょん|マリーゴールド|307~宇多田ヒカル|花束を君に|280~奥華子|ガーネット|319~手嶌葵|明日への手紙|319", ko: "IU|Through the Night|253~IU|Love wins all|271~TAEYEON|Rain|222~Sung Si Kyung|Every Moment of You|243~BLACKPINK|STAY|230~BTS|Spring Day|275~MAMAMOO|Starry Night|211~IU|Good Day|234~DAY6|You Were Beautiful|283~BOL4|Travel|221~BOL4|Galaxy|214~IU|Palette|217~TAEYEON|Four Seasons|188~BIGBANG|Still Life|188~SEVENTEEN|Don't Wanna Cry|203~2NE1|Missing You|220~Jung Seung Hwan|If It Is You|273~TWICE|What is Love?|208~Girls' Generation|Into The New World|266~Paul Kim|Every day, Every Moment|210~CRUSH|Beautiful|228~IU|eight|168~Davichi|This Love|225~TAEYEON|Fine|209~IU|Strawberry moon|205~AKMU|How can I love the heartbreak, you're the one I love|295~TWICE|TT|213~TWICE|CHEER UP|209~TWICE|Feel Special|207~NewJeans|Hype Boy|179~Busker Busker|Cherry Blossom Ending|261~NewJeans|Ditto|186", en: "Vance Joy|Riptide|202~Adele|Someone Like You|285~Ed Sheeran|Perfect|263~Ed Sheeran|Photograph|259~Carpenters|Yesterday Once More|239~Lukas Graham|7 Years|237~Taylor Swift|Love Story|235~Wiz Khalifa|See You Again|230~Charlie Puth|We Don't Talk Anymore|218~Lewis Capaldi|Someone You Loved|182~Maroon 5|Memories|189~Adele|Hello|296~The Beatles|Yesterday|125~Jason Mraz|I'm Yours|243~Sam Smith|Stay With Me|173~Carpenters|Top of the World|179~Bruno Mars|Talking to the Moon|218~Maroon 5|She Will Be Loved|258~Ed Sheeran|Thinking Out Loud|282~Coldplay|Fix You|295~John Legend|All of Me|270~Bruno Mars|When I Was Your Man|214~OneRepublic|Secrets|225~Westlife|My Love|232~Backstreet Boys|I Want It That Way|213~Oasis|Don't Look Back in Anger|288~Green Day|Wake Me Up When September Ends|286~Harry Styles|As It Was|167~Westlife|I Lay My Love on You|208~Rick Astley|Never Gonna Give You Up|214~Oasis|Wonderwall|259~James Arthur|Say You Won't Let Go|211~Wilson Phillips|Hold On|267~Jason Mraz|I Won't Give Up|240~Daniel Powter|Bad Day|234~Justin Bieber|Lonely|149~Alan Walker|Faded|213~Coldplay|The Scientist|309~Lady Gaga|Shallow|216~Calum Scott|You Are the Reason|204~The Chainsmokers|Something Just Like This|247~Katy Perry|Firework|228~Boyzone|No Matter What|274~Pharrell Williams|Happy|233~Imagine Dragons|Demons|178~Avicii|Wake Me Up|250~Shawn Mendes|Treat You Better|188~The Beatles|Hey Jude|431", nan: "江蕙|家後|253~茄子蛋|閣愛妳一擺|278~王識賢|只要你越頭|272~江蕙|落雨聲|302~陳雷|往事就是我的安慰|265~陳雷|歡喜就好|208~茄子蛋|浪子回頭|259~伍佰 & China Blue|牽掛|330~茄子蛋|浪流連|254~滅火器|島嶼天光|261~郭桂彬 & 黃乙玲|海波浪|271~蔡秋鳳|快樂的出航|189~玖壹壹|明天再擱來|240~王識賢|無夢無望|246~玖壹壹|鄉下來的|195~蕭煌奇|阿嬤的話|285~江蕙 & 阿杜|夢中的情話|289~黃乙玲|甲你作伴|274~伍佰 & 萬芳|愛情限時批|224~董事長樂團|你袂了解|284~茄子蛋|愛情你比我想的閣較偉大|232~江蕙|秋雨彼一暝|300~盧廣仲|魚仔|281~草屯囝仔|想你的形影|270~詹雅雯|有你的城市|261~陳雷|風真透|201~王識賢|愛到無命不知驚|242~江蕙|酒後的心聲|265~洪榮宏|吃果子拜樹頭|251~江蕙|甲你攬牢牢|282" };
+// 課：@語言 課名;小重點，下面一行一個詞：詞;讀音;意思;歌詞裡的寫法（! 表示後面不能再接字）;平常的例句;例句中文;哪幾首歌有（台語再加：例句的台羅;詞的發音檔;例句的發音檔）
+// 台語的讀音、例句、例句中文和發音：教育部《臺灣台語常用詞辭典》，創用 CC 姓名標示-禁止改作 3.0 臺灣。照原文，沒有改
 JSL.LESSON = String.raw`@ja 我和你;歌裡的「你」幾乎都用「君」。「僕」是男生的說法，但女歌手唱也很常見。
 私;わたし;我;私|わたし;私《わたし》は台湾人《たいわんじん》です。;我是台灣人。;0 31 9
 君;きみ;你（歌裡最常用）;君|きみ|キミ;君《きみ》の声《こえ》が好《す》き。;我喜歡你的聲音。;1 38 42
@@ -2258,24 +2317,96 @@ life;;人生、生活;(life|lives)!;Life is short.;人生很短。;27 25 42
 world;;世界;world;The world is big.;世界很大。;27 28 15
 home;;家;home!;I want to go home.;我想回家。;27 19 7
 place;;地方;places?!;This is a nice place.;這地方不錯。;28 25 23
-love;;愛;lov(e|es|ed|ing|er);I love this song.;我愛這首歌。;28 15 13`;
+love;;愛;lov(e|es|ed|ing|er);I love this song.;我愛這首歌。;28 15 13
+@nan 我和你;「咱」把聽的人也算進去，「阮」沒有算。歌裡女生也常用「阮」說自己。
+我;guá;我;我;你欲揣的人就是我。;你要找的人就是我。;0 1;Lí beh tshuē ê lâng tō sī guá.;3139;48764
+你;lí;你;你|妳|汝;你蹛佇佗位？;你住在哪裡？;0 1;Lí tuà tī tó-uī?;2868;48432
+伊;i;他、她;伊;伊是啥人？;他是誰？;1 2;I sī siánn-lâng?;2047;47553
+咱;lán;我們（連你一起）;咱;咱攏來讀冊。;我們都來讀書。;0 1;Lán lóng lâi tha̍k-tsheh.;4776;50619
+阮;guán;我們（不含你）；我;阮;阮欲走矣，你咧？;我們要走了，你呢？;0 3;Guán beh tsáu--ah, lí--leh?;3401;49135
+@nan 心情;「疼」是痛，也是疼愛。歌裡的「疼你」多半是「很愛你」。
+心;sim;心;心(?!情|愛|肝|酸);有喙無心;有口無心;4 0;ū-tshuì-bô-sim;792;46392
+歡喜;huann-hí;高興;歡喜;伊毋知咧歡喜啥物？;不知道他在高興些什麼？;5 4;I m̄ tsai teh huann-hí siánn-mih?;13206;59327
+愛;ài;愛、喜歡；想要;愛(?!情|人);想著就愛笑。;一想到就覺得想笑。;4 6;Siūnn--tio̍h tō ài tshiò.;9427;55347
+孤單;koo-tuann;孤單;孤單;無你佇我的身邊，我加誠孤單。;沒有你在我身邊，我倍感孤單。;4 3;Bô lí tī guá ê sin-pinn, guá ke tsiânn koo-tuann.;3849;49607
+疼;thiànn;疼愛；痛;疼|痛;心疼;心痛;3 7;sim thiànn;6340;52238
+@nan 說「不」;「毋」是不要，「袂」是不會，「無」是沒有。歌詞常寫成不、未、沒，聽聲音才準。
+毋;m̄;不（不願意）;毋(?!通)|嘸(?!通)|唔(?!通);我毋去。;我不去。;3 1;Guá m̄ khì.;809;46447
+袂;bē;不會、不能;袂|昧|未(?!來);袂曉;不會;3 1;bē-hiáu;6632;52479
+無;bô;沒有;無(?!奈|情|緣|言|論);無錢;沒錢;3 1;bô tsînn;8563;54490
+莫;mài;別、不要;莫(?!名)|嘜|麥(?!克);好膽莫走！;有膽就不要逃跑！;1 8;Hó-tánn mài tsáu!;7813;49092
+毋通;m̄-thang;不要、不可以（勸人）;毋通|嘸通|唔通|不通|毋湯;你毋通傷晏轉來。;你別太晚回來。;3 9;Lí m̄-thang siunn uànn tńg--lâi.;1060;46642
+@nan 時間;「明仔載」歌詞也寫成「明仔再」，唸起來一樣。
+今仔日;kin-á-ji̍t;今天;今[仔阿啊]日|今日;今仔日是我的生日。;今天是我的生日。;10 11 12;Kin-á-ji̍t sī guá ê senn-ji̍t.;629;46243
+明仔載;bîn-á-tsài;明天;明[仔阿啊][載再早];明仔載的代誌明仔載才閣講。;明天的事情明天再說。;13;Bîn-á-tsài ê tāi-tsì bîn-á-tsài tsiah-koh kóng.;4208;50083
+這馬;tsit-má;現在;這[馬嘛碼]|即馬;這馬的人攏罕得寫批矣。;現在的人都很少寫信了。;1;Tsit-má ê lâng lóng hán-tit siá phue--ah.;7957;53926
+日子;ji̍t-tsí;日子、時間;日子;日子過了真緊。;時間過得真快。;14 11;Ji̍t-tsí kuè liáu tsin kín.;828;46474
+時陣;sî-tsūn;時候;時[陣準拵];你啥物時陣欲轉來？;你什麼時候要回來？;0 15;Lí siánn-mih sî-tsūn beh tńg--lâi?;6036;52010
+@nan 天空和海;下雨是「落雨」，風很大是「風真透」。
+天;thinn;天空;(?:^|[^今明昨春每])(?<w>天)(?!氣|堂);人咧做，天咧看。;人在做，天在看。;9 16;Lâng teh tsò, thinn teh khuànn.;784;46373
+日頭;ji̍t-thâu;太陽;日頭;今仔日的日頭真猛。;今天的太陽真大。;9 12;Kin-á-ji̍t ê ji̍t-thâu tsin mé.;1168;46720
+風;hong;風;風(?!景|騷);風真透;風很大;17 18;hong tsin thàu;5567;51442
+雨;hōo;雨;雨;落雨天;下雨天;17 3;lo̍h-hōo-thinn;4497;46374
+海;hái;海;海;海水;海水;17 16;hái-tsuí;6155;52128
+@nan 人和家;「某」是太太，「阮某」就是我太太。先生叫「翁」。
+人;lâng;人；別人;人(?!生);莫共人講！;不要跟別人說！;5 3;Mài kā lâng kóng!;46;45619
+囡仔;gín-á;小孩;[囡囝]仔;伊的囡仔真古錐。;他的小孩真可愛。;3 14;I ê gín-á tsin kóo-tsui.;2142;47741
+查埔;tsa-poo;男生、男人;查[埔甫脯];查埔的請徛佇這爿檢查。;男性請站在這邊檢查。;12 19;Tsa-poo--ê tshiánn khiā tī tsit pîng kiám-tsa.;5105;50956
+某;bóo;太太;(?:^|[^查])(?<w>某);你當時欲娶某？;你何時要娶老婆？;5 6;Lí tang-sî beh tshuā-bóo?;5067;50919
+故鄉;kòo-hiong;故鄉;故鄉;我是一个出外人，我的故鄉佇臺東。;我是一個出外人，我的故鄉在台東。;3 20;Guá sī tsi̍t ê tshut-guā-lâng, guá ê kòo-hiong tī Tâi-tang.;5041;50901
+@nan 每天做的事;「行」是走路，「走」是跑，和國語剛好不一樣。
+看;khuànn;看;看;你看彼隻狗。;你看那隻狗。;0 8;Lí khuànn hit tsiah káu.;5308;61496
+聽;thiann;聽;聽;這條歌有聽過無？;這首歌有聽過嗎？;0 15;Tsit tiâu kua ū thiann--kuè--bô?;13225;59369
+講;kóng;說;講;我共你講。;我跟你說。;0 8;Guá kā lí kóng.;12369;58419
+行;kiânn;走路;行(?!李);你行路愛小心。;你走路要小心。;21 1;Lí kiânn-lōo ài sió-sim.;2607;55348
+食;tsia̍h;吃;食|吃;食果子;吃水果;0 8;tsia̍h kué-tsí;5570;51451
+@nan 來來去去;回去是「轉去」，回來是「轉來」，都是「轉」加上方向。
+來;lâi;來;(?:^|[^未原將])(?<w>來);今仔日伊閣來矣。;今天他又來了。;22 3;Kin-á-ji̍t i koh lâi--ah.;3529;56926
+去;khì;去;去(?!年);去日本;去日本;22 0;khì Ji̍t-pún;1395;46948
+等;tán;等;等;佇火車頭等火車。;在火車站等火車。;22 3;Tī hué-tshia-thâu tán hué-tshia.;8817;54753
+走;tsáu;跑；離開;走;緊走！;快跑！;22 3;Kín tsáu!;3390;49090
+離開;lī-khui;離開;離開;離開教室愛會記得關電火。;離開教室要記得關電燈。;23 3;Lī-khui kàu-sik ài ē-kì-tit kuainn tiān-hué.;12711;58836
+@nan 問問題;「敢」放在句子中間不是勇敢，是「難道、是不是」。
+啥物;siánn-mih;什麼;啥物|啥咪|啥米|啥麼|甚麼|什麼|啥(?!人|郎);啥物人佇遐咧唱歌？;什麼人在那裡唱歌？;3 15;Siánn-mih-lâng tī hia teh tshiùnn-kua?;7101;52974
+啥人;siánn-lâng;誰;啥人|啥郎|誰人|誰;是啥人共你講我欲嫁伊？;是誰跟你說我要嫁給他？;3 24;Sī siánn-lâng kā lí kóng guá beh kè--i?;7082;52961
+佗位;tó-uī;哪裡;佗位|叨位|佗|叨|何位|兜位;恁欲去佗位？;你們要去哪裡？;15 23;Lín beh khì tó-uī?;2894;51880
+按怎;án-tsuánn;怎麼、怎樣;按怎|安怎|按咋;到底著愛按怎做，你才會相信？;到底要怎麼做，你才會相信？;21 18;Tàu-té tio̍h-ài án-tsuánn tsò, lí tsiah ē siong-sìn?;5022;50890
+敢;kám;難道、是不是;敢(?!若);這敢是你的？;這是你的嗎？;3 8;Tse kám-sī lí ê?;8414;54340
+@nan 眼睛和臉;歌詞裡「目睭」也寫成「目珠」，「喙」常寫成「嘴」。
+目睭;ba̍k-tsiu;眼睛;目[睭珠周];伊目睭真大蕊。;他眼睛很大顆。;4;I ba̍k-tsiu tsin tuā luí.;1975;47494
+目屎;ba̍k-sái;眼淚;目屎|眼淚;欲哭無目屎;欲哭無淚;21 0;beh khàu bô ba̍k-sái;1918;47468
+面;bīn;臉;面(?!前|對);伊的面真圓。;他的臉很圓。;25 26;I ê bīn tsin înn.;5563;51436
+喙;tshuì;嘴巴;喙|嘴;囡仔人有耳無喙。;小孩子有耳朵沒嘴巴。;27 21;Gín-á-lâng ū-hīnn-bô-tshuì.;8174;54116
+頭;thâu;頭;頭(?!前|家|路);挵著頭;撞到頭;27 6;lòng-tio̍h thâu;12031;58093
+@nan 人生;命好是「好命」，命苦是「歹命」。
+人生;jîn-sing;人生;人生;人生短短仔;人生苦短;6 5;jîn-sing té-té--á;87;45674
+命;miā;命、命運;(?:^|[^生運性])(?<w>命)(?!運);伊實在有夠好命。;他的命真的很好。;6 8;I si̍t-tsāi ū-kàu hó-miā.;3694;49430
+夢;bāng;夢;夢;昨暗我夢著中大獎。;昨晚我夢見中大獎。;13 4;Tsa-àm guá bāng-tio̍h tiòng tuā tsióng.;10415;56402
+路;lōo;路;路;細條路;小路;6 21;sè tiâu lōo;10136;56097
+幸福;hīng-hok;幸福;幸福;日子過甲誠幸福。;生活過得很幸福。;0 28;Ji̍t-tsí kuè kah tsiânn hīng-hok.;3862;49617
+@nan 歌裡的小字;歌詞常借別的字來寫：「欲」寫成「要、卜」，「佇」寫成「在、置」，「予」寫成「乎、給」。
+攏;lóng;都、全部;攏|隴|籠;衫攏洗好矣。;衣服都洗好了。;8 20;Sann lóng sé-hó--ah.;12772;58891
+閣;koh;又、再、還;閣|擱|各(?!位|自|種);伊講明仔載欲閣來。;他說明天要再來。;8 20;I kóng bîn-á-tsài beh koh lâi.;10907;56927
+欲;beh;要、想；快要;欲|卜;你欲去無？;你要去嗎？;8 29;Lí beh khì--bô?;7469;53397
+佇;tī;在;佇|置;伊這馬佇厝裡咧睏。;他現在在家睡覺。;8 20;I tsit-má tī tshù--lí teh khùn.;2858;48400
+予;hōo;給；被、讓;予|乎;予伊去啦！莫插伊。;讓他去啦！別理他。;20 29;Hōo i khì--lah! Mài tshap--i.;564;46142`;
 JSL.lessons = function () {
   if (this._les) return this._les; const out = {}, song = Object.fromEntries(Object.entries(this.LSONG).map(([L, x]) => [L, x.split('~').map(y => { const [a, t, d] = y.split('|'); return { trackName: t, artistName: a, trackTimeMillis: d * 1000 }; })])); let L = '';
   for (const ln of this.LESSON.split('\n')) {
-    if (ln[0] === '@') { L = ln.slice(1, 3); const [n, tip] = ln.slice(4).split(';'), l = out[L] = out[L] || []; l.push({ id: L + (l.length + 1), L, no: l.length + 1, n, tip, w: [] }); continue; }
-    const [s, k, m, re, ex, zh, at] = ln.split(';'); out[L][out[L].length - 1].w.push({ s, k: k || s, m, re, ex, zh, songs: at.split(' ').map(i => song[L][+i]) });
+    if (ln[0] === '@') { L = /^@(\w+)/.exec(ln)[1]; const [n, tip] = ln.slice(L.length + 2).split(';'), l = out[L] = out[L] || []; l.push({ id: L + (l.length + 1), L, no: l.length + 1, n, tip, w: [] }); continue; }
+    const [s, k, m, re, ex, zh, at, exk, wa, xa] = ln.split(';'); out[L][out[L].length - 1].w.push({ s, k: k || s, m, re, ex, zh, ...(wa ? { exk, wa: 'subak/' + Math.floor(wa / 1000) + '/' + wa, xa: 'leku/' + Math.floor(xa / 1000) + '/' + xa } : {}), songs: at.split(' ').map(i => song[L][+i]) });
   }
   return this._les = out;
 };
 JSL.lessonOf = function (id) { return Object.values(this.lessons()).flat().find(x => x.id === id) || null; };
 // 這個詞在一句歌詞裡的位置 [開始, 結束]，沒有就是 null。韓文、英文要從一個字的開頭算起
 JSL.wordAt = function (text, w, L) {
-  const [b, e] = L === 'ko' ? ['[^가-힣]', '(?![가-힣])'] : ["[^a-z'’]", "(?![a-z'’])"], r = w.rx = w.rx || new RegExp(L === 'ja' ? (w.re.includes('(?<w>') ? w.re : `(?<w>${w.re})`) : `(?:^|${b})(?<w>${w.re.replace(/!/g, e)})`, 'i');
+  const [b, e] = L === 'ko' ? ['[^가-힣]', '(?![가-힣])'] : ["[^a-z'’]", "(?![a-z'’])"], r = w.rx = w.rx || new RegExp(L === 'ja' || L === 'nan' ? (w.re.includes('(?<w>') ? w.re : `(?<w>${w.re})`) : `(?:^|${b})(?<w>${w.re.replace(/!/g, e)})`, 'i');
   const m = r.exec(String(text || '')); return m ? [m.index + m[0].length - m.groups.w.length, m.index + m[0].length] : null;
 };
 // 挑一句適合拿來學的：有這個詞、有時間、不要太長太短，也盡量不和前面的詞用同一句
 JSL.pickLine = function (lines, w, L, used = new Set()) {
-  const [good, max] = { ja: [12, 34], ko: [14, 36], en: [28, 72] }[L]; let best = -1, low = Infinity;
+  const [good, max] = { ja: [12, 34], ko: [14, 36], en: [28, 72], nan: [11, 26] }[L]; let best = -1, low = Infinity;
   lines.forEach((l, i) => { const n = [...(l.text || '')].length; if (n < 4 || n > max || !this.wordAt(l.text, w, L)) return; const v = Math.abs(n - good) / good + (used.has(l.text) ? 1 : 0) + (l.t >= this.UNK ? 3 : 0) + i * 1e-4; if (v < low) { low = v; best = i; } });
   return best;
 };
@@ -2288,11 +2419,19 @@ JSL.markOkuri = function (okuri, a, b) {
 JSL.plainOkuri = t => String(t || '').replace(JSL.rubyRe(), '$1');
 // 上課進度：也用來檢查匯入的備份
 JSL.cleanLearn = function (o) {
-  const O = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, T = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', N = (x, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(0, Math.round(x))) : 0, ln = x => /^(ja|ko|en)$/.test(x) ? x : 'ja'; o = O(o);
-  return { L: ln(o.L), way: [0, 1, 2].includes(o.way) ? o.way : 2, at: N(o.at, 1e14), done: Object.fromEntries(Object.entries(O(o.done)).filter(([k, v]) => /^(ja|ko|en)\d{1,2}$/.test(k) && Number.isFinite(v)).slice(0, 100).map(([k, v]) => [k, N(v, 1e14)])),
+  const O = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, T = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', N = (x, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(0, Math.round(x))) : 0, ln = x => /^(ja|ko|en|nan)$/.test(x) ? x : 'ja'; o = O(o);
+  return { L: ln(o.L), way: [0, 1, 2].includes(o.way) ? o.way : 2, at: N(o.at, 1e14), done: Object.fromEntries(Object.entries(O(o.done)).filter(([k, v]) => /^(ja|ko|en|nan)\d{1,2}$/.test(k) && Number.isFinite(v)).slice(0, 100).map(([k, v]) => [k, N(v, 1e14)])),
     songs: Object.fromEntries(Object.entries(O(o.songs)).filter(([k, v]) => k !== '__proto__' && k.length <= 400 && T(O(v).t, 300)).slice(-400).map(([k, v]) => [k, { t: T(v.t, 300), a: T(v.a, 300), d: N(v.d, 36000), L: ln(v.L), at: N(v.at, 1e14), w: (Array.isArray(v.w) ? v.w : []).filter(x => typeof x === 'string').slice(0, 40).map(x => x.slice(0, 60)) }])) };
 };
 /*LESSON END*/
+/*POOL*/
+// 首頁「隨機抽」和「大家常唱」用的歌，都確認過歌詞庫有附時間的歌詞。日、韓、英和上課用同一份歌單，這裡只記 Apple 的歌曲編號（拿封面用）
+JSL.POOL = { ja: JSL.LSONG.ja.split('~').map((x, i) => x + '|' + '258926790 1440747285 1479397873 1442405764 1548846009 1440863470 1537750619 1536100668 1657316198 1654000188 1490256995 1536002900 1440740339 1332985966 1440780922 1536759785 1672894959 1444842510 1445016747 1792823194 1465042017 1537451763 1535484288 1648876333 1873845982 120975164 1531847485 424185595 1465863819 6836768473 1857509406 1440759359 1537460612 972569249 75073758 1445037956 106845100 291873807 0 1536272040 284522040 1778995642 1657310042 1538140876 273169347 1451577755 1542182767 1536204693 0 1384418917 1693783302 1444898469 262741525 1078169317'.split(' ')[i]).join('~'), ko: JSL.LSONG.ko.split('~').map((x, i) => x + '|' + '1229073406 1726888402 1080296146 1859800991 1313151081 1645166590 1676209349 1489367529 1689329128 1550539052 1446837995 1229073310 1457283876 1616762366 1239346065 1318621166 1570577417 1555390083 854905973 1790109747 1569280565 1511885178 1265780708 1209885620 1505627030 1521972947 1242967505 1242967504 6812504332 1635469851 525326826 1657231962'.split(' ')[i]).join('~'), en: JSL.LSONG.en.split('~').map((x, i) => x + '|' + '1022164261 1544491998 1193701400 1050204626 1434887442 1081573445 1440924808 966411602 1031416185 1452619054 1571176664 1544494392 1440833891 277635828 1759497986 1440959309 576655100 1440851722 1050204631 1123076826 1441844542 573962555 6776896699 255641254 283567164 1517447336 1295797527 1615585008 286436507 1773293184 1517447333 1635636587 723895262 509536631 63816165 1556170113 1196294581 1122776155 1434371887 1428795499 1207120448 716192625 1413122440 1027167644 1440873339 1440872929 1440904109 1441133277'.split(' ')[i]).join('~'),
+  zh: "周杰倫|晴天|270|535824738~周杰倫|稻香|223|1624001324~周杰倫|七里香|297|536115195~周杰倫|告白氣球|216|1118757877~周杰倫|青花瓷|239|536030695~五月天|倔強|262|183919743~五月天|突然好想你|266|1081381266~五月天|如果我們不曾相遇|202|1158763991~五月天|後來的我們|346|1158763996~鄧紫棋|泡沫|259|6775779188~鄧紫棋|光年之外|236|1190070744~林俊傑|修煉愛情|287|1694849138~林俊傑|江南|268|1071753628~林俊傑|可惜沒如果|298|1788007696~林俊傑|她說|319|1071506929~張惠妹|聽海|318|1854824118~張惠妹|記得|286|263948505~蔡依林|倒帶|266|339414579~蔡依林|日不落|227|1725226209~孫燕姿|遇見|210|541857030~孫燕姿|天黑黑|236|541857036~孫燕姿|我懷念的|289|905226305~陳奕迅|十年|205|542922095~陳奕迅|愛情轉移|260|1443352465~陳奕迅|孤勇者|256|1596938779~田馥甄|小幸運|266|1017697311~田馥甄|你就不要想起我|281|744963040~告五人|愛人錯過|292|1546062805~告五人|披星戴月的想你|349|1487071753~周興哲|怎麼了|321|1448253831~周興哲|以後別做朋友|259|903273144~王力宏|你不知道的事|279|1528146380~王力宏|大城小愛|225|1134353955~韋禮安|如果可以|274|1592498330~蕭敬騰|王妃|222|1834583378~梁靜茹|勇氣|239|1692291089~梁靜茹|寧夏|210|558471479~梁靜茹|可惜不是你|286|151338480~伍佰|挪威的森林|392|379810432~伍佰|浪人情歌|269|379402109~張學友|吻別|302|1443431915~張學友|如果這都不算愛|216|1442385570~鄧麗君|月亮代表我的心|211|1417131975~鄧麗君|甜蜜蜜|212|1443280320~鄧麗君|我只在乎你|252|1443272208~王菲|紅豆|256|965771855~陶喆|普通朋友|255|905206479~盧廣仲|刻在我心底的名字|320|1528149435~盧廣仲|幾分之幾|229|1342141668~蘇打綠|小情歌|274|1461046348~徐佳瑩|身騎白馬|313|672648896~劉若英|後來|341|162143617~楊丞琳|雨愛|262|347295290~楊丞琳|曖昧|250|321101766~莫文蔚|慢慢喜歡你|221|1865433521~李宗盛|山丘|406|1087283788~理想混蛋|行星|323|1533410293~理想混蛋|不是因為天氣晴朗才愛你|241|1533697835~八三夭|想見你想見你想見你|240|1486136137~A-Lin|給我一個理由忘記|284|802843181",
+  nan: "江蕙|落雨聲|302|1524231249~江蕙|甲你攬牢牢|282|1445521955~江蕙|家後|253|1689528098~江蕙|酒後的心聲|265|908194987~江蕙 & 阿杜|夢中的情話|289|1444575653~江蕙|秋雨彼一暝|300|905206337~江蕙|當時欲嫁|294|1445521666~茄子蛋|閣愛妳一擺|278|1726970401~茄子蛋|浪子回頭|259|1726978526~茄子蛋|浪流連|254|1726979962~茄子蛋|愛情你比我想的閣較偉大|232|1726977153~茄子蛋|這款自作多情|293|1726967725~伍佰|心愛的再會啦|333|379810435~伍佰 & 萬芳|愛情限時批|224|379810345~伍佰 & China Blue|牽掛|330|151377160~郭桂彬 & 黃乙玲|海波浪|271|1726142851~黃乙玲|甲你作伴|274|1446260714~蔡秋鳳|快樂的出航|189|6781319033~蔡秋鳳|巷仔口|259|1486144537~蔡秋鳳|算命|217|835472623~陳雷|歡喜就好|208|1580892101~陳雷|風真透|201|1580859753~陳雷|往事就是我的安慰|265|1580859751~陳雷|有影無|249|1580697193~王識賢|愛到無命不知驚|242|1851115080~玖壹壹|癡情男子漢|282|1498569577~玖壹壹|明天再擱來|240|1064846812~玖壹壹|再會中港路|210|1498569581~滅火器|島嶼天光|261|850327770~滅火器|晚安台灣|216|375431240~滅火器|繼續向前行|250|1547228248~董事長樂團|你袂了解|284|645453254~葉啟田|愛拼才會贏|222|1516634313~葉啟田|內山姑娘要出嫁|200|1143617129~洪榮宏|思慕的人|233|1622169041~洪榮宏|若是我回頭來牽你的手|248|1173781848~蕭煌奇|末班車|289|441717633~蕭煌奇|阿嬤的話|285|1494258598~蕭煌奇|上水的花|307|870361601~蕭煌奇|銀角仔|289|870361604~蔡小虎|一生只有你|279|1048868298~蔡小虎|望月想你|261|994481123~陳一郎|行船人的純情曲|240|1144545092~張秀卿|車站|247|718073097~張秀卿 & 王建傑|雪中紅|239|1144543149~盧廣仲|魚仔|281|1238558518~草屯囝仔|想你的形影|270|1619919231~草屯囝仔|遙遠的路途|229|1581390486~曹雅雯|感謝|314|1305043650~沈文程 & 曾心梅|雨綿綿情綿綿|286|1144543064~沈文程 & 陳盈潔|一條手巾仔|222|1144542559~謝金燕|姐姐|200|1322327812~謝金燕|含淚跳恰恰|204|1108743803~謝金燕|苦酒落喉|259|1108743813~龍千玉|男人情女人心|248|1756075190~龍千玉 & 翁立友|今生今世|272|1048872614~五月天|志明與春嬌|282|162130094" };
+// 12/31 榜上的歌先查過歌詞庫：ok 有附時間的歌詞，no 沒有（day 是查的那天）
+JSL.LYR = { day: 20818, ok: '73245032 73255043 77295564 81902612 156141673 275765378 379402095 379810345 379810442 400946435 430514893 536030695 554111448 705786930 705786931 705786932 705786946 705786994 799266022 836464175 844604690 854928929 870361600 870361601 870361604 903273144 903770033 905198565 910096984 914651688 955772483 1017697311 1048868298 1049581783 1055074639 1077738044 1096524980 1097016182 1108743803 1190468778 1193701400 1226034393 1342141668 1342141669 1416149931 1422648513 1423335465 1440813515 1440848810 1442810074 1443309350 1444048750 1444575653 1445144527 1445521605 1492392346 1494258598 1497303505 1503482663 1505959699 1524231249 1530316117 1574659250 1579439168 1580041494 1587649590 1596529066 1596529383 1596532204 1596532400 1596532481 1596532550 1598730619 1599172213 1619919231 1627575769 1627575774 1627575780 1639174482 1674995298 1675173768 1688656028 1691699836 1692508528 1694798014 1710644832 1712077932 1717533942 1724488124 1726970401 1734500896 1746679989 1751773093 1752739619 1762656732 1764880790 1773452221 1793026654 1793663645 1794066813 1797383525 1807959956 1811464273 1817609507 1817609509 1820264142 1821087731 1826530261 1831676531 1837658529 1838737598 1838810951 1838810953 1840081736 1841823360 1844327943 1846559996 1846753946 1851115080 1858840773 1864853981 1866732797 1866732800 1868481906 1868481909 1868481914 1868482073 1868482085 1868482091 1869537742 1870067585 1870984045 1871086036 1878548880 1879525016 1886663515 1887194026 1887671067 1888276097 1889361602 1889992113 1889992115 1891924257 1893742010 6763656725 6770401926 6774039202 6776381901 6777857413 6779608168 6781074080 6781607876 6781607879 6781751957 6794168373 6799944400 6811888323 6812477282 6813022243 6814997425 6815636619 6816830926 6817260751 6817668876 6818511627 6818511629 6819227477 6819587772 6820428730 6822204112 6822390426 6822497774 6825805202 6834199103 6836383560 6836633819 6837211884 6838484084 6838556084 6841269754 6841816541 6843905102 6844465767 6852807340', no: '369655510 379810436 650710716 650712573 650712583 650743824 650745679 717096767 990169319 994494038 1048869748 1048871280 1221249492 1444711771 1444722766 1445875932 1445875933 1447845529 1471086121 1499496606 1512923631 1520370919 1524231120 1547404778 1667021895 1669636133 1674995141 1686869262 1691657373 1694805229 1709935978 1716695124 1719595774 1775889908 1794499543 1797171250 1801202282 1805784797 1814854436 1851115081 1865104394 1874483475 1892350885 6762737233 6764039229 6764870467 6777027010 6785734870 6785801848 6789628968 6803798494 6808174432 6810964422 6812263861 6824399888 6830027544 6830581290 6831421656 6834904721 6840405516 6842235320 6850194525 6850515051 6850959161 6851257347 6851257593 6851257662 6851257812 6851259484 6851259594 6851259718 6851259746 6851260091 6852065795 6852540240 6853065441 6853069025 6853166996 6854070579' };
+/*POOL END*/
 // 格式：假名|中文近似音|例詞=意思,…。例詞的讀音和意思都用 JMdict 核對過
 JSL.KANA = Object.fromEntries(`あ|像「阿」|あさ=早上,あめ=雨,アイス=冰淇淋
 い|像「衣」|いぬ=狗,いま=現在,イヤホン=耳機
@@ -2765,7 +2904,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   for (const [n, v, f] of [['@fontsource/huninn', '5.3.2', '400.css'], ['@fontsource/m-plus-rounded-1c', '5.3.1', '700.css']]) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = libUrl(n, v, f); seal(l, l.href); document.head.appendChild(l); }   // 字型：只下載用到的字，載入前先用系統字型
 
   // ===== 兩個頁面：找歌、唱歌 =====
-  // 返回一次只退一步（對話框 → 設定 → 練習中 → 學這句 → 成績 → 唱歌 → 搜尋結果 → 首頁）。
+  // 返回一次只退一步（對話框 → 設定 → 練習中 → 學這句 → 成績 → 唱歌 → 搜尋結果 → 推薦）。
   // 每進一層就多一筆瀏覽紀錄，手機的返回鍵和左上角的 ‹ 走同一條路，也不會離開網站
   let view = 'home', homeY = 0, singY = 0, pracStack = [];      // pracStack：練習面板裡走過的頁 { key, fn, y, pl }
   function setView(v) {
@@ -2776,7 +2915,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       if (P.ready() && P.playing()) P.pause();          // 影片看不到時不播放
     } else homeY = scrollY;
     view = v; document.body.dataset.view = v;
-    document.querySelectorAll('.song.loading').forEach(e => e.classList.remove('loading'));
+    document.querySelectorAll('.loading').forEach(e => e.classList.remove('loading'));
     closeSheet(); closeMenu(); Pop.close();
     if (v === 'home') { vidNote(); if (/^(可以開始了|歌詞已載入|「.*還沒有同步歌詞|載入「)/.test($('findStatus').textContent)) $('findStatus').textContent = searched && foundList.length ? foundSay() : ''; fresh = false; renderLast(); showTab(tab); }      // 搜尋結果留著，回來接著挑
     window.scrollTo(0, v === 'home' ? homeY : 0); watchStage(); Dot.dirty = true;
@@ -2784,7 +2923,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   const Nav = {
     d: 0, going: 0,
     layers() {
-      let n = (tab === 'find' ? (searched || homeTab !== 'find' ? 1 : 0) : tab === homeTab ? 0 : searched ? 2 : 1) + (tab === 'kana' && Kana.quiz ? 1 : 0);
+      let n = (tab === homeTab ? 0 : searched && tab !== 'find' ? 2 : 1) + (tab === 'kana' && Kana.quiz ? 1 : 0);
       if (view === 'sing' && !(pracOpen && pracFrom === 'home')) n++;
       if (pracOpen) n += Math.max(1, pracStack.length);
       return n + (Drl.on || sing || Ktv.on ? 1 : 0) + ($('sheet').hidden ? 0 : 1) + (Pop.el ? 1 : 0) + ($('modal').classList.contains('show') ? 1 : 0);
@@ -2801,13 +2940,13 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
       if (view === 'sing') { setView('home'); return; }
       if (tab === 'kana' && Kana.quiz) { Kana.end(); return; }
       if (tab !== 'find') { if (tab !== homeTab) showTab(searched ? 'find' : homeTab); return; }
-      if (searched) { $('findQ').value = ''; searched = fresh = false; foundList = []; $('findStatus').textContent = ''; }
+      if (searched) { $('findQ').value = ''; searched = fresh = false; }      // 結果留在「最近 → 搜尋過的」
       showTab(homeTab); window.scrollTo(0, 0);
     },
     // 畫面的層數變了，就讓瀏覽紀錄跟上
     sync() {
       if (this.going && performance.now() - this.going < 800) return; this.going = 0;
-      const n = this.layers(); if (n === this.d) return; document.body.classList.toggle('canBack', n > 0);
+      const n = this.layers(); document.body.classList.toggle('canBack', n > 0); if (n === this.d) return;
       try { if (n > this.d) while (this.d < n) history.pushState({ d: ++this.d }, ''); else { const k = this.d - n; this.d = n; this.going = performance.now(); history.go(-k); } } catch (e) { this.d = n; }
     },
     pop(e) {
@@ -3486,12 +3625,12 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   function foundSay() { if (!foundBy && !foundList.length) return ''; const n = foundList.filter(x => inMode(x, foundList)).length, all = foundList.length, nm = mode === 'all' ? '' : MODES[mode] + '歌', by = foundBy ? `${foundBy} 的歌曲` : ''; return mode !== 'all' && !n ? `${by || '搜尋結果'}：沒有找到${nm}（其他語言 ${all} 首）` : by ? `${by}（${nm ? nm + ' ' : ''}${mode === 'all' ? all : n} 首），點一首開始練習：` : `找到${nm ? nm + ' ' : ' '}${mode === 'all' ? all : n} 首，點一首開始練習：`; }
   function setMode(m, quiet) {
     if (!Object.hasOwn(MODES, m)) m = 'all'; const was = mode; mode = m; store.set('jsl.mode', m);
-    document.querySelectorAll('#modeSeg button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.body.dataset.mode = m; document.querySelectorAll('#modeSeg button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('findQ').placeholder = HINT[m]; const k = document.querySelector('#learnSeg [data-tab=kana]'), ja = m === 'all' || m === 'ja'; k.hidden = !ja;      // 五十音只有日語用得到
     if (quiet) return; if (!ja && tab === 'kana') { showTab('learn'); return; }
     if (was !== m && m !== 'all' && tab === 'find' && searched && $('findQ').value.trim() && !findBusy && foundList.filter(x => inMode(x, foundList)).length < 3) { findSongs($('findQ').value); return; }      // 這種語言的太少：到對應的地區再找一次
     if (searched && foundList.length && /\d+ 首/.test($('findStatus').textContent) && !/忙線/.test($('findStatus').textContent)) $('findStatus').textContent = foundSay();
-    if (tab === 'find' || tab === 'hist' || tab === 'fav' || tab === 'learn') showTab(tab);
+    if (/^(rec|find|hist|fav|learn)$/.test(tab)) showTab(tab);
   }
   const hasHan = x => /[\u3400-\u9fff]/.test(x || ''), hasKana = x => /[\u3041-\u3096\u30A1-\u30FA]/.test(x || ''), hasHangul = x => /[\uAC00-\uD7AF]/.test(x || '');
   // 選了語言時，這首算不算。台語歌目錄多半標成國語，沒打開過的不知道，兩邊都列
@@ -3543,7 +3682,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     if (!ok.length) throw rs[0].reason;
     return ok.flatMap(r => r.value);
   }
-  let lastList = [], foundList = [], tab = 'find', homeTab = 'find', searched = false, fresh = false;      // fresh：剛搜尋完，先把「繼續上次」收起來
+  let lastList = [], foundList = [], tab = 'rec', homeTab = 'rec', searched = false, fresh = false;      // fresh：剛搜尋完，先把「繼續上次」收起來
   // ---------- 歷史紀錄與最愛（存在這台裝置的瀏覽器） ----------
   const HIST_MAX = 100;
   const listOf = k => store.get('jsl.' + k, []);   // k：hist、fav
@@ -3576,7 +3715,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
     const key = songKeyOf(it), f = listOf('fav'), on = !f.some(x => x.key === key);
     store.set('jsl.fav', on ? [entryOf(it), ...f] : f.filter(x => x.key !== key));
     updateFavBtn();
-    if (tab !== 'prac' && lastList.length) renderSongs(lastList);
+    if (/^(find|hist|fav)$/.test(tab) && lastList.length) renderSongs(lastList);
     return on;
   }
   function updateFavBtn() {
@@ -3607,22 +3746,25 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   }
   function showTab(t) {
     tab = t;
-    const study = /^(learn|words|kana)$/.test(t); document.querySelectorAll('#findTabs button, #learnSeg button').forEach(b => { const on = b.dataset.tab === t || (study && b.dataset.tab === 'learn' && !!b.closest('#findTabs')); b.classList.toggle('on', on); if (b.closest('#learnSeg')) b.setAttribute('aria-pressed', on); }); $('learnSeg').hidden = !study;
-    showLast(lastSong()); $('findStatus').classList.toggle('off', t !== 'find' && /\d+ 首/.test($('findStatus').textContent));      // 「共幾首」只屬於搜尋結果
+    const study = /^(learn|words|kana)$/.test(t), past = t === 'hist' || t === 'find'; document.querySelectorAll('#findTabs button, #learnSeg button, #histSeg button').forEach(b => { const main = !!b.closest('#findTabs'), on = b.dataset.tab === t || (main && b.dataset.tab === (study ? 'learn' : past ? 'hist' : '')); b.classList.toggle('on', on); b.setAttribute(main ? 'aria-current' : 'aria-pressed', main ? (on ? 'page' : 'false') : on); }); $('learnSeg').hidden = !study; $('histSeg').hidden = !past;
+    Finds.show(t === 'find'); $('recBox').hidden = t !== 'rec'; $(t === 'rec' ? 'recDay' : 'histDay').append($('today'));      // 「接著學」這張卡：推薦頁和最近共用
+    showLast(lastSong()); $('findStatus').classList.toggle('off', t === 'rec' || (t !== 'find' && /\d+ 首/.test($('findStatus').textContent)));      // 「共幾首」只屬於搜尋結果
     $('wordBox').hidden = t !== 'words';
-    $('kanaBox').hidden = t !== 'kana'; $('songList').hidden = study; $('learnBox').hidden = t !== 'learn'; if (t === 'kana') { $('findStatus').classList.add('off'); Kana.show(); return; } Kana.quiz = null; $('cFind').classList.remove('quiz');
+    $('kanaBox').hidden = t !== 'kana'; $('songList').hidden = study || t === 'rec'; $('learnBox').hidden = t !== 'learn'; if (t !== 'kana') { Kana.quiz = null; $('cFind').classList.remove('quiz'); } if (t === 'rec') { Rec.show(); return; } if (t === 'kana') { $('findStatus').classList.add('off'); Kana.show(); return; }
     if (t === 'words') { $('findStatus').classList.add('off'); Words.show(); return; }
     if (t === 'learn') { $('findStatus').classList.add('off'); Learn.show(); return; }
     if (t === 'prac') { renderPrac(); return; }
     renderSongs(t === 'find' ? foundList : listOf(t));
   }
+  // 搜尋過的字：最近 12 個，只存在這台裝置
+  const Finds = { show(on) { const l = on ? this.all() : []; $('askBox').hidden = !l.length; $('askBox').innerHTML = l.map(q => `<button data-q="${JSL.esc(q)}">${JSL.esc(q)}</button>`).join('') + '<button class="clr" data-askclr>清掉</button>'; }, all: () => { const l = store.get('jsl.finds', []); return Array.isArray(l) ? l.filter(x => typeof x === 'string' && x).slice(0, 12) : []; }, add(q) { q = q.slice(0, 80); store.set('jsl.finds', [q, ...this.all().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 12)); } };
   const artHTML = u => u ? `<img alt="" loading="lazy" src="${JSL.esc(bigArt(u, 120))}">` : '<div class="noart">♪</div>';
   function renderSongs(list) {
     // 紀錄和最愛：只列選的那種語言
     let note = ''; if (mode !== 'all' && (tab === 'hist' || tab === 'fav') && list.length) { const all = list; list = all.filter(x => langOfEntry(x) === mode); if (list.length < all.length) note = `<div class="muted modeNote">${list.length ? `只列${MODES[mode]}歌 ${list.length} 首` : `還沒有${MODES[mode]}歌`}<button data-all>看全部 ${all.length} 首</button></div>`; }
     let more = 0; if (tab === 'find' && mode !== 'all' && list.length) { const yes = list.filter(x => inMode(x, list)), no = list.filter(x => !yes.includes(x)); more = no.length; list = yes.concat(no); if (more && !yes.length) note = `<div class="muted modeNote">沒有找到${MODES[mode]}歌。</div>`; }      // 選的語言在前，其他的收起來
     lastList = list; const cutAt = list.length - more, got = store.get('jsl.got', {});
-    const favs = new Set(listOf('fav').map(x => x.key)), empty = { find: foundList.length || $('findQ').value.trim() ? '' : (mode === 'all' ? '不知道唱什麼？先試試這幾個' : `想唱${MODES[mode]}歌？先試試這幾個`) + '<div class="try">' + TRY[mode].map(x => `<button data-q="${x}">${x}</button>`).join('') + '</div>', hist: '還沒有紀錄，練過的歌會自動出現在這裡。', fav: '還沒有最愛。按歌曲右邊的「⋯」就能加入。' }[tab];
+    const favs = new Set(listOf('fav').map(x => x.key)), empty = { find: foundList.length || $('findQ').value.trim() || Finds.all().length ? '' : '還沒有搜尋過。在上面打歌名或歌手，找到的歌會留在這裡。', hist: '還沒有紀錄，練過的歌會自動出現在這裡。', fav: '還沒有最愛。按歌曲右邊的「⋯」就能加入。' }[tab];
     const best = new Map(); for (const e of listOf('prac')) { const b = best.get(e.key) || { n: 0, top: null }; b.n++; if (scoreOf(e) !== null && e.mode !== 'line') b.top = Math.max(b.top === null ? 0 : b.top, +e.score || 0); best.set(e.key, b); }
     $('songList').innerHTML = note + (!list.length ? (empty && !note ? `<div class="muted" style="padding:10px 4px">${empty}</div>` : '') : list.map((it, i) => {
       const key = songKeyOf(it), nm = JSL.esc(it.trackName), pr = best.get(key), gc = got[key] && Got.of(key), kind = /\bremix\b|リミックス/i.test(it.trackName) ? 'Remix' : /[-(（\[\s]live\b|ライブ|現場/i.test(it.trackName) ? 'Live' : '';
@@ -3686,7 +3828,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
   }
   async function findSongsInner(q) {
     const st = $('findStatus');
-    foundList = []; searched = fresh = true; showTab('find'); st.textContent = '搜尋中…';
+    foundList = []; foundBy = ''; searched = fresh = true; Finds.add(q); showTab('find'); st.textContent = '搜尋中…'; st.classList.remove('off');
     const libPromise = MUSIC_API ? musicApi('/library?' + new URLSearchParams({ q })).then(d => (d.songs || []).map(x => ({ trackName: x.track, artistName: x.artist, trackTimeMillis: (x.duration || 0) * 1000, _lib: 'shared' }))).catch(() => []) : Promise.resolve([]);
     let list, busy = false, spare = false;
     try {
@@ -3937,7 +4079,7 @@ const id = ytCurrentId, s0 = song, want = P.req && (view === 'sing' || !!pracOpe
         const s = n * LRC_WAIT * 5 / 1000; st.textContent = `${e.message}，${Math.round(s)} 秒後自動再試一次…`; if (n === 1) toast(st.textContent);
         await sleep(s * 1000); if (live()) await pickSong(Object.assign({}, it, { _again: n })); return;
       }
-      st.textContent = e.message + '，請再點一次這首歌。'; toast(st.textContent, true); document.querySelectorAll('.song.loading').forEach(x => x.classList.remove('loading')); return;
+      st.textContent = e.message + '，請再點一次這首歌。'; toast(st.textContent, true); document.querySelectorAll('.loading').forEach(x => x.classList.remove('loading')); return;
     }
     if (!live()) return;
     // 切換到新歌時，先停掉上一首的影片，避免配錯
@@ -5654,7 +5796,20 @@ onmessage = async e => { const d = e.data; try {
   document.addEventListener('input', e => { const x = e.target.closest && e.target.closest('.vVol input'); if (!x) return; store.set('jsl.voice', +x.value); document.querySelectorAll('.vVol').forEach(l => { l.querySelector('input').value = x.value; l.querySelector('b').textContent = x.value; }); });
   document.addEventListener('change', e => { if (e.target.closest && e.target.closest('.vVol input')) say('こんにちは', 0.8); });      // 放開就唸一聲，聽聽看大小
   $('voiceSet').innerHTML = voiceBar();
+  // 台語沒有內建的聲音：放教育部辭典的真人錄音
+  const Moe = {
+    a: null, busy: false, map: null,
+    file(t) { this.map = this.map || new Map(JSL.lessons().nan.flatMap(l => l.w.flatMap(w => [[w.ex, w.xa], [w.s, w.wa]]))); return this.map.get(t) || ''; },
+    stop() { if (this.a) this.a.pause(); this.busy = false; },
+    play(f) {
+      if (P.ready() && !P.paused()) P.pause(); if (self.speechSynthesis) speechSynthesis.cancel(); const a = this.a = this.a || new Audio(), n = this.n = (this.n || 0) + 1, off = () => { if (this.n === n) this.busy = false; };
+      a.pause(); a.src = (dev('moe') || 'https://sutian.moe.edu.tw/media/senn/mp3/imtong') + '/' + f + '.mp3'; a.volume = (voiceV() / 100) ** 1.5; this.busy = true; a.onended = off; a.onerror = () => { if (this.n !== n) return; off(); toast('發音載不到，請檢查網路後再按一次。'); };
+      const p = a.play(); if (p) p.catch(e => { off(); if (e && e.name === 'NotAllowedError' && this.n === n) toast('按一下喇叭，就會唸給你聽。'); });
+    },
+  };
+  const speaking = () => Moe.busy || !!(self.speechSynthesis && speechSynthesis.speaking);
   function say(text, rate, lang) {
+    if (lang === 'nan') { const f = Moe.file(text); if (f) Moe.play(f); else toast('台語只有課本裡的詞有發音，這句請聽原唱。'); return; } Moe.stop();
     if (!self.speechSynthesis) { toast('這個瀏覽器沒有發音功能。'); return; }
     if (P.ready() && !P.paused()) P.pause();
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = SR_LANG[lang] || 'ja-JP'; u.rate = rate || 0.8; u.volume = (voiceV() / 100) ** 2;
@@ -5914,7 +6069,7 @@ onmessage = async e => { const d = e.data; try {
       let i = x.i; if (!song.lines[i] || song.lines[i].text !== x.text) i = song.lines.findIndex(l => l.text === x.text); if (i < 0) { toast('這首歌的歌詞換過了，找不到這一句。'); setView('sing'); return; }
       pracFrom = 'home'; study(i); if (pracOpen === 'study') await playOrig(i);
     },
-    row(x) { const t = JSL.dayNo(); return `<div class="wRow" data-id="${JSL.esc(x.id)}"><button class="go" aria-label="打開「${JSL.esc(x.s)}」出現的那一句"><span class="jp">${JSL.esc(x.s)}</span><span class="rd">${x.lang === 'ja' ? JSL.esc(JSL.readK(x)) + (v => /[a-z]/i.test(v) ? '　' + JSL.esc(v) : '')(wordRoma(x)) : ''}</span><span class="mn">${JSL.esc(x.m) || '<span class="muted">還沒查到意思</span>'}</span><span class="fr muted"><b>回到原句</b>${JSL.esc(x.title)}：${JSL.esc(x.text)}</span><span class="du ${x.due <= t ? 'now' : 'muted'}">${x.due <= t ? '要複習' : x.due - t === 1 ? '明天複習' : `${x.due - t} 天後複習`}</span></button><button class="ic say" aria-label="唸「${JSL.esc(x.s)}」">${icon('sound')}</button><button class="ic del" aria-label="把「${JSL.esc(x.s)}」拿掉">${icon('x')}</button></div>`; },
+    row(x) { const t = JSL.dayNo(); return `<div class="wRow" data-id="${JSL.esc(x.id)}"><button class="go" aria-label="打開「${JSL.esc(x.s)}」出現的那一句"><span class="jp">${JSL.esc(x.s)}</span><span class="rd">${x.lang === 'nan' ? JSL.esc(x.k) : x.lang === 'ja' ? JSL.esc(JSL.readK(x)) + (v => /[a-z]/i.test(v) ? '　' + JSL.esc(v) : '')(wordRoma(x)) : ''}</span><span class="mn">${JSL.esc(x.m) || '<span class="muted">還沒查到意思</span>'}</span><span class="fr muted"><b>回到原句</b>${JSL.esc(x.title)}：${JSL.esc(x.text)}</span><span class="du ${x.due <= t ? 'now' : 'muted'}">${x.due <= t ? '要複習' : x.due - t === 1 ? '明天複習' : `${x.due - t} 天後複習`}</span></button><button class="ic say" aria-label="唸「${JSL.esc(x.s)}」">${icon('sound')}</button><button class="ic del" aria-label="把「${JSL.esc(x.s)}」拿掉">${icon('x')}</button></div>`; },
     show() {
       const l = this.all().slice().sort((a, b) => a.due - b.due || b.at - a.at), due = this.due().length, box = $('wordBox');
       if (!l.length) { box.innerHTML = '<div class="muted" style="text-align:center;padding:16px 8px">還沒有單字。<br>上完一課，或在「學這句」按詞下面的「收藏」，就會出現在這裡。</div>'; return; }
@@ -5924,7 +6079,7 @@ onmessage = async e => { const d = e.data; try {
       box.querySelectorAll('.del').forEach(b => { b.onclick = async () => { const x = of(b); if (!await ask(`要把「${x.s}」拿掉嗎？`, '複習進度會一起刪掉。之後可以再到「學這句」收藏。', '拿掉', '留著')) return; this.save(this.all().filter(y => y.id !== x.id)); this.show(); }; });
       if (!this.busy) { this.busy = true; (async () => { let n = 0; for (const x of l.filter(y => !y.m).slice(0, 5)) if (await this.fill(x)) n++; this.busy = false; if (n && view === 'home' && tab === 'words') { const y = scrollY; this.show(); window.scrollTo({ top: y, behavior: 'instant' }); } })(); }
     },
-    say(x) { if (!self.speechSynthesis) { toast('這個瀏覽器沒有發音功能。'); return; } say(x.lang === 'ja' ? (/[一-龠々]/.test(x.s) ? x.k : x.s) : x.s, 0.75, x.lang); },
+    say(x) { if (x.lang === 'nan') { say(Moe.file(x.s) ? x.s : x.b, 0, 'nan'); return; } if (!self.speechSynthesis) { toast('這個瀏覽器沒有發音功能。'); return; } say(x.lang === 'ja' ? (/[一-龠々]/.test(x.s) ? x.k : x.s) : x.s, 0.75, x.lang); },
     // 複習：播原句，挖掉收藏的詞，四選一。一輪最多 5 個（約一分鐘）；都還沒到期就拿最近收藏的先練，不動複習日期
     async start() {
       const d = this.due(), l = (d.length ? d : this.all()).slice(0, 5); if (!l.length || sing) return; if (Drl.on) Drl.stop(); l.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);      // 同一首的排在一起，少換幾次影片
@@ -5980,7 +6135,7 @@ onmessage = async e => { const d = e.data; try {
   // ---------- 今天練了多少 ----------
   // 有在播歌、練習，或 1 分鐘內有動作的學習畫面才算時間；切到別的分頁不算
   const Today = {
-    n: 0, seen: 0, alt: null, first: null, looked: '', go: null,
+    n: 0, seen: 0, alt: null, go: null,
     tick() {
       if (document.hidden) { this.flush(); return; } const busy = Date.now() - this.seen < 60000;
       if (!((view === 'sing' && P.ready() && P.playing()) || sing || (busy && (Drl.on || pracOpen || (view === 'home' && tab === 'kana' && (Kana.quiz || Kana.sel)))))) return;
@@ -5995,19 +6150,19 @@ onmessage = async e => { const d = e.data; try {
     did(ids) { const d = JSL.dayNo(), was = store.get('jsl.did', 0) === d, b = store.get('jsl.didBy', null), o = b && b.d === d ? b : { d, w: was, g: [] }; if (ids) o.g = [...new Set([...o.g, ...ids])].slice(-500); else o.w = true; store.set('jsl.didBy', o); store.set('jsl.did', d); if (view === 'home') this.paint(); },
     // 「這句會了」取消後，今天沒有別的句子、也沒複習過：回到「接著學…」
     undo(ids) { const o = store.get('jsl.didBy', null); if (!o || o.d !== JSL.dayNo()) return; o.g = o.g.filter(x => !ids.includes(x)); store.set('jsl.didBy', o); if (!o.w && !o.g.length) store.set('jsl.did', 0); },
-    // 今天卡一次只給一件一分鐘的事：換的歌 → 要複習的詞 → 接著學上次那首 → 第一次來先試一首
+    // 今天卡一次只給一件一分鐘的事：換的歌 → 要複習的詞 → 接著學上次那首
     job() {
       const l = lastSong(), due = Words.due().length, go = (b, s, btn, f) => ({ b, s, btn, f });
       if (this.alt) return go(`換這首：${this.alt.trackName}`, showBy(this.alt) + '・秒開', '開始', () => { const a = this.alt; this.alt = null; pickSong(a); });
       if (store.get('jsl.did', 0) === JSL.dayNo()) return go('今天夠了，想唱再唱', '', '', null);
       if (due) return go(`${Math.min(due, 5)} 個詞該複習了`, '聽原句，選出漏掉的詞', '開始', () => Words.start());
       { const o = Learn.st(), nx = o.at && o.at > ((l && l.s0.opened) || 0) ? Learn.sum(Learn.lang(), o).next : null; if (nx) return go(`上第 ${nx.no} 課：${nx.n}`, nx.w.map(w => w.s).join('・'), '開始', () => Learn.start(nx.id)); }      // 最近一次是在上課：接下一課
-      if (!l) return this.first ? go(`先試這首：${this.first.trackName}`, showBy(this.first) + '・一按就能唱', '開始', () => pickSong(this.first)) : null;
+      if (!l) return null;
       const [n, m] = Got.count(l.s0), nm = `「${l.s0.title}」`, half = Math.ceil(m / 2), at = Got.next(l.s0, l.i); if (!m) return null; if (at < 0) return go(`${nm}整首都會了！`, '', '換一首', () => this.swap());
       return go(n < half && half - n <= 5 ? `${nm}再 ${half - n} 句就過半` : m - n <= 5 ? `${nm}再 ${m - n} 句就整首都會` : `接著學${nm}的下一句`, l.s0.lines[at].text, '開始', async () => { await resumeLast(true); if (song && song.key === l.s0.key) study(at); });
     },
     paint() {
-      const hide = tab === 'kana' || tab === 'words' || tab === 'learn' || (tab === 'find' && fresh && !!$('findQ').value.trim()), j = hide ? null : this.job(); $('today').hidden = !j; if (!j) { if (!hide) this.look(); return; }
+      const j = tab === 'rec' || tab === 'hist' || (tab === 'find' && !(fresh && $('findQ').value.trim())) ? this.job() : null; $('today').hidden = !j; if (!j) return;
       this.go = j.f; $('tdMsg').firstChild.textContent = j.b; $('tdMsg').lastChild.textContent = j.s; $('tdGo').hidden = !j.f; $('tdGo').textContent = j.btn;
       const sec = (store.get('jsl.days', {})[JSL.ymd()] || 0) + this.n, m = this.month(); $('tdNums').textContent = [m ? `這個月唱了 ${m} 天` : '', sec >= 60 ? `今天 ${Math.floor(sec / 60)} 分鐘` : ''].filter(Boolean).join('・'); $('tdSwap').hidden = !lastSong() || !MUSIC_API;
     },
@@ -6016,8 +6171,6 @@ onmessage = async e => { const d = e.data; try {
       for (const q of names) { let l = []; try { l = (await musicApi('/library?' + new URLSearchParams({ q }))).songs || []; } catch (e) { return null; } l = l.filter(x => JSL.normName(x.artist).includes(JSL.normName(q)) && !not(x)); if (l.length) { const x = l[Math.floor(Math.random() * l.length)]; return { trackName: x.track, artistName: x.artist, trackTimeMillis: (x.duration || 0) * 1000, _lib: 'shared' }; } }
       return null;
     },
-    // 完全沒有紀錄的人：先給一首一按就能唱的
-    async look() { if (this.looked === mode || !MUSIC_API || lastSong()) return; this.looked = mode; const x = await this.quick(TRY[mode].slice(0, 3), () => false); if (x && !lastSong()) { this.first = x; if (view === 'home') this.paint(); } },
     async swap() {
       const b = $('tdSwap'); b.disabled = true; const h = listOf('hist').filter(x => mode === 'all' || langOfEntry(x) === mode), c = {}; for (const x of h) c[x.artistName] = (c[x.artistName] || 0) + 1;
       const mine = Object.keys(c).sort((x, y) => c[y] - c[x]).slice(0, 3).sort(() => Math.random() - 0.5), sung = new Set(listOf('hist').map(x => x.key)), was = this.alt && songKeyOf(this.alt), x = await this.quick([...mine, ...TRY[mode].filter(y => !c[y])].slice(0, 6), y => { const k = songKeyOf({ trackName: y.track, artistName: y.artist }); return sung.has(k) || k === was; });
@@ -6034,29 +6187,131 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
     paint() {
       const n = this.at, box = (k, t, b) => `<b>${k}／3</b><span>${t}</span><span class="bt">${b}<button data-t="end">跳過</button></span>`, a = $('tour1'), z = $('tour2');
       a.hidden = n !== 1; z.hidden = !(n === 2 || n === 3); document.body.dataset.tour = n || '';
-      if (n === 1) a.innerHTML = box(1, '先選一首歌：打歌名或歌手，也可以點下面的歌手。', '');
+      if (n === 1) a.innerHTML = box(1, '先選一首歌：點下面的封面，或打歌名、歌手來找。', '');
       if (n === 2) z.innerHTML = box(2, '點一句歌詞，就只播那一句。', '<button data-t="line" class="primary">試試看</button>');
       if (n === 3) z.innerHTML = box(3, '按「學這句」，看每個詞的意思、每個假名怎麼唸。', '<button data-t="study" class="primary">學這句</button>');
       for (const e of [a, z]) e.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { const t = b.dataset.t; if (t === 'end') this.end(); else if (!song) return; else { const f = song.lines.findIndex(l => l.text); if (t === 'line') { tapLine(curIdx >= 0 && song.lines[curIdx].text ? curIdx : f); this.go(3); } else study(curIdx >= 0 && song.lines[curIdx].text ? curIdx : f); } }; });
     },
   };
+  // ---------- 首頁推薦：抽一首、各語言的人氣歌 ----------
+  // 人氣歌：Apple 公開的排行（不用金鑰，也不花找影片的次數），半天抓一次；抓不到就用上次的，再沒有就用內建的歌單
+  const Rec = {
+    LS: ['ja', 'ko', 'en', 'zh', 'nan'], SRC: { ja: ['jp', 27, 'ja_jp'], ko: ['us', 51, 'en_us'], en: ['us', 14, 'en_us'], zh: ['tw', 1253, 'zh_tw'], nan: ['tw', 1254, 'zh_tw'] }, HALF: 432e5,
+    reg: [], decks: {}, seen: new Set(), open: {}, busy: {}, asked: {}, pads: {}, pick6: {}, run: 0,
+    // 內建的歌單：都確認過有附時間的歌詞
+    pool(L) { this._p = this._p || {}; return this._p[L] = this._p[L] || (JSL.POOL[L] || '').split('~').filter(Boolean).map(x => { const [a, t, d, id] = x.split('|'), A = store.get('jsl.arts', {}) || {}; return { trackName: t, artistName: a, trackTimeMillis: d * 1000, artworkUrl60: A[id] || '', trackId: +id || 0, _L: L }; }).filter(x => x.trackId); },
+    // 內建歌單的封面：一種語言問一次，記在這台裝置
+    async arts(L) {
+      const need = this.pool(L).filter(x => x.trackId && !x.artworkUrl60); if (!need.length || this.asked[L]) return false; this.asked[L] = true;
+      try { const [cc, , lang] = this.SRC[L], d = await jsonp(ITUNES + '/lookup?' + new URLSearchParams({ id: need.map(x => x.trackId).join(','), country: cc.toUpperCase(), lang }), 9000), A = store.get('jsl.arts', {}) || {}; let n = 0; for (const x of (d && d.results) || []) { const it = need.find(y => y.trackId === x.trackId); if (it && this.safe(x.artworkUrl60)) { it.artworkUrl60 = A[x.trackId] = x.artworkUrl60; n++; } } this.keep('jsl.arts', A); return n > 0; } catch (e) { this.asked[L] = false; return false; }
+    },
+    keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },      // 排行和封面只是暫存：空間滿了就不存，不用問
+    safe: u => /^https:/.test(u || '') || (DEV && /^http:\/\/127\.0\.0\.1:/.test(u || '')),
+    saved(L) { const c = (store.get('jsl.chart', null) || {})[L]; return c && Array.isArray(c.l) && c.l.length ? c : null; },
+    // 不推薦：現場、混音、伴奏、純音樂、太短太長、一長串合唱名單
+    clean(l, L) {
+      const names = new Set(), out = [];
+      for (const x of l) {
+        const t = String(x.trackName || ''), a = String(x.artistName || ''), n = JSL.normName(JSL.baseTrack(t)), s = (x.trackTimeMillis || 0) / 1000;
+        if (!n || !a || a.length > 36 || s < 100 || s > 480 || names.has(n) || /純音樂|伴奏|演奏|instrumental|\(inst|main theme|メドレー|medley|interlude|\bver(sion)?\b|remaster/i.test(t) || /soundtrack|サウンドトラック|原聲|classical|古典|new age|新世紀|christmas/i.test(x.primaryGenreName || '') || JSL.isAltVersion(t + ' ' + (x.collectionName || ''), '')) continue;
+        names.add(n); out.push({ trackName: t, artistName: a, trackTimeMillis: x.trackTimeMillis, artworkUrl60: this.safe(x.artworkUrl60) ? x.artworkUrl60 : '', collectionName: x.collectionName || '', primaryGenreName: x.primaryGenreName || '', trackId: x.trackId, _L: L });
+      } return out.slice(0, 75);
+    },
+    // ----- 有沒有歌詞：國語、台語的新歌常常還沒有，先問過歌詞庫才推薦。JSL.LYR 是先查好的，之後新上榜的自己慢慢查 -----
+    lyr(it) {
+      if (!this.L) { this.L = {}; const d = JSL.LYR.day; for (const x of JSL.LYR.ok.split(' ')) this.L[x] = 1; for (const x of JSL.LYR.no.split(' ')) this.L[x] = -d; Object.assign(this.L, store.get('jsl.lyr', {}) || {}); }
+      const v = this.L[it.trackId]; return v > 0 ? 1 : v < 0 && JSL.dayNo() + v < 7 ? 0 : undefined;      // 沒有歌詞的，過七天再查一次
+    },
+    // 榜上可以推薦的：有歌詞、沒點過發現沒有的，同一位歌手最多兩首。日、韓、英幾乎都有，還沒查的也先列
+    top(l, L) { const by = {}, loose = L === 'ja' || L === 'ko' || L === 'en'; return l.filter(x => { const v = this.lyr(x), k = JSL.normName(x.artistName); if (!(v === 1 || (loose && v === undefined)) || !this.fine(x) || (by[k] || 0) > 1) return false; by[k] = (by[k] || 0) + 1; return true; }).slice(0, 30); },
+    // 在推薦頁閒著的時候一首一首查，一次最多 8 首；離開或換頁就停
+    line: Promise.resolve(),
+    check(L, l, me, again) {
+      this.line = this.line.then(async () => {
+        const todo = l.filter(x => x.trackId && this.lyr(x) === undefined).slice(0, 8), here = () => this.run === me && view === 'home' && tab === 'rec' && !document.hidden && navigator.onLine !== false; if (!todo.length) return; const was = this.top(l, L).length, got = store.get('jsl.lyr', {}) || {};
+        for (const x of todo) {
+          await sleep(1200); if (!here()) break; const t = JSL.baseTrack(x.trackName), a = x.artistName.split(/\s*[&＆,、×]\s*/)[0], s = x.trackTimeMillis / 1000;
+          const ask = async (t, a) => { const r = await fetchT(LRCLIB + '/api/search?' + new URLSearchParams({ track_name: t, artist_name: a }), {}, 15000); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).some(y => y.syncedLyrics && Math.abs(y.duration - s) <= 6); };
+          try { let ok = await ask(t, a); if (!ok && (L === 'zh' || L === 'nan')) { const [t2, a2] = [await toSimp(t), await toSimp(a)]; if (t2 + a2 !== t + a) ok = await ask(t2, a2); } this.L[x.trackId] = got[x.trackId] = ok ? 1 : -JSL.dayNo(); } catch (e) { break; }
+        }
+        this.keep('jsl.lyr', got); if (here() && this.top(l, L).length !== was) again();
+      }).catch(() => {});
+    },
+    async chart(L) {
+      const c = this.saved(L); if (c && Date.now() - c.at < this.HALF) return c.l;
+      this.busy[L] = this.busy[L] || (async () => {
+        const [cc, g, lang] = this.SRC[L], r = await fetchT(`${ITUNES}/${cc}/rss/topsongs/limit=100/genre=${g}/json`, {}, 8000); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const ids = [].concat(((await r.json()).feed || {}).entry || []).map(x => ((x.id || {}).attributes || {})['im:id']).filter(x => /^\d+$/.test(x)); if (!ids.length) throw new Error('沒有資料');
+        const d = await jsonp(ITUNES + '/lookup?' + new URLSearchParams({ id: ids.join(','), country: cc.toUpperCase(), lang }), 8000), m = new Map(((d && d.results) || []).map(x => [String(x.trackId), x])), l = this.clean(ids.map(i => m.get(i)).filter(Boolean), L); if (l.length < 6) throw new Error('太少');
+        this.keep('jsl.chart', Object.assign(store.get('jsl.chart', null) || {}, { [L]: { at: Date.now(), l } })); return l;
+      })().finally(() => { delete this.busy[L]; });
+      if (c) { this.busy[L].catch(() => {}); return c.l; }      // 有上次的就先用，新的下次打開再換
+      try { return await this.busy[L]; } catch (e) { return []; }
+    },
+    fine(it) { const s0 = store.get('jsl.song.' + songKeyOf(it), null); return !(s0 && s0.nolyrics); },      // 上次點過、沒有歌詞的不再推薦
+    // 隨機抽：內建歌單加上人氣榜，抽過的先不重複；「全部」每種語言輪流出
+    mix(L, n, own) {      // own：只從內建歌單抽，不和上面的人氣榜重複
+      const lately = new Set(listOf('hist').slice(0, 12).map(x => x.key)), bag = l => { const top = this.top((this.saved(l) || { l: [] }).l, l), all = new Map((own ? this.pool(l) : this.pool(l).concat(top)).map(x => [songKeyOf(x), x])); if (own) for (const x of top) all.delete(songKeyOf(x)); let a = [...all].filter(([k, x]) => !this.seen.has(k) && !lately.has(k) && this.fine(x)); if (a.length < n) { for (const k of all.keys()) this.seen.delete(k); a = [...all].filter(([k, x]) => !lately.has(k) && this.fine(x)); } return JSL.shuffle(a.map(x => x[1])); };
+      const bags = JSL.shuffle(L === 'all' ? this.LS.slice() : [L]).map(bag), out = []; for (let i = 0; out.length < n && bags.some(b => b[i]); i++) for (const b of bags) if (b[i] && out.length < n) out.push(b[i]);
+      for (const x of out) this.seen.add(songKeyOf(x)); return out;
+    },
+    img: (u, n) => u ? `<img alt="" loading="lazy" src="${JSL.esc(bigArt(u, n))}">` : '<span class="noart">♪</span>',
+    cov(it, rk) { return `<button class="cov" data-cov="${this.reg.push(it) - 1}"><span class="im">${this.img(it.artworkUrl60, 300)}${rk ? `<i class="rk">${rk}</i>` : ''}</span><b>${JSL.esc(JSL.baseTrack(it.trackName) || it.trackName)}</b><small>${JSL.esc(showBy(it))}</small></button>`; },
+    // ----- 抽歌：一疊封面，中間那首是抽到的，點旁邊的就換成那首 -----
+    deck() { return this.decks[mode] = this.decks[mode] || { l: this.mix(mode, 5), at: 0 }; },
+    paint(fresh) {
+      const d = this.deck(), it = d.l[d.at]; $('draw').hidden = !it; if (!it) return; const n = d.l.length, half = Math.floor(n / 2);
+      if (fresh) $('drawFan').innerHTML = d.l.map((x, i) => `<button data-fan="${i}">${this.img(x.artworkUrl60, 300)}</button>`).join('');
+      [...$('drawFan').children].forEach((b, i) => { const x = d.l[i], p = ((i - d.at + half + n) % n) - half; b.style.setProperty('--p', p); b.classList.toggle('mid', !p); b.setAttribute('aria-label', (p ? '換成' : '唱') + `「${x.trackName}」`); });
+      $('draw').dataset.l = it._L; $('drawBg').style.backgroundImage = it.artworkUrl60 ? `url("${bigArt(it.artworkUrl60, 300).replace(/["\\\n]/g, '')}")` : ''; $('drawName').textContent = JSL.baseTrack(it.trackName) || it.trackName; $('drawBy').innerHTML = (mode === 'all' ? `<span class="lt">${MODES[it._L]}</span>` : '') + JSL.esc(showBy(it));
+    },
+    async again() {
+      const b = $('drawAgain'), m = mode, d = { l: this.mix(m, 5), at: 0 }; if (!d.l.length) return; b.disabled = true; $('draw').classList.add('deal');
+      const all = Promise.all(d.l.filter(x => x.artworkUrl60).map(x => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = bigArt(x.artworkUrl60, 300); }))); await sleep(240); await Promise.race([all, sleep(1200)]);      // 封面先載好再攤開
+      this.decks[m] = d; if (mode === m) this.paint(true); await sleep(30); $('draw').classList.remove('deal'); b.disabled = false;
+    },
+    go(it, el) { document.querySelectorAll('.loading').forEach(x => x.classList.remove('loading')); el.classList.add('loading'); pickSong(Object.assign({}, it)); },
+    // ----- 一排一排的歌 -----
+    sk: n => Array.from({ length: n }, () => '<div class="cov sk"><span class="im"></span><b></b><small></small></div>').join(''),
+    show() {
+      const me = ++this.run, one = mode !== 'all', Ls = one ? [mode] : this.LS; this.reg = []; this.paint(true);
+      $('recSh').innerHTML = Ls.map(L => `<section data-l="${L}" data-sh="${L}"><div class="shHd"><h3>${MODES[L]}人氣歌</h3>${one ? '' : `<button data-go-l="${L}">看更多</button>`}</div><div class="covs${one ? '' : ' row1'}">${this.sk(one ? 6 : 6)}</div></section>`).join('')
+        + (one ? `<section id="recMix"><div class="shHd"><h3>大家常唱的${MODES[mode]}歌</h3><button id="mixAgain">換一批</button></div><div class="covs"></div></section>` : '') + `<section><div class="shHd"><h3>找歌手</h3></div><div class="who">${TRY[mode].map(x => `<button data-q="${JSL.esc(x)}">${JSL.esc(x)}</button>`).join('')}</div></section><div class="recBy muted" hidden>人氣歌照 Apple 的歌曲排行（日本、美國、台灣），半天更新一次，只列有歌詞的</div>`;
+      if (one) { this.mixed(!this.pick6[mode]); $('mixAgain').onclick = () => this.mixed(true); }
+      for (const L of Ls) { this.chart(L).then(l => { if (this.run !== me) return; this.shelf(L, l, one); this.check(L, l, me, () => this.shelf(L, l, one)); }); this.arts(L).then(y => { if (y && this.run === me) { if (this.deck().l.some(x => x._L === L)) this.paint(true); if (one) this.mixed(); } }); }
+    },
+    pad(L, n, not) { const k = L + n, has = new Set(not.map(songKeyOf)); return this.pads[k] = this.pads[k] || this.mix(L, n + 6, true).filter(x => !has.has(songKeyOf(x))).slice(0, n); },
+    mixed(fresh) { if (fresh) this.pick6[mode] = this.mix(mode, 6, true); document.querySelector('#recMix .covs').innerHTML = this.pick6[mode].map(x => this.cov(x)).join(''); },
+    shelf(L, l, one) {
+      const box = document.querySelector(`[data-sh="${L}"]`), n = one && !this.open[L] ? 12 : one ? 30 : 10; if (!box) return; let real = this.top(l, L); if (real.length < 4) real = []; const room = one ? 12 : 10, list = real.length >= room ? real : real.concat(this.pad(L, room - real.length, real));      // 有歌詞的不夠一排：用內建歌單補滿，不寫名次
+      box.querySelector('h3').textContent = real.length ? `${MODES[L]}人氣歌` : `大家常唱的${MODES[L]}歌`; if (real.length) document.querySelector('.recBy').hidden = false; if (one && $('recMix')) $('recMix').hidden = !real.length;
+      box.querySelector('.covs').innerHTML = list.slice(0, n).map((x, i) => this.cov(x, i < real.length ? i + 1 : 0)).join('');
+      if (one && list.length > n) { const b = document.createElement('button'); b.textContent = '看更多'; b.onclick = () => { this.open[L] = true; this.shelf(L, l, one); }; box.querySelector('.shHd button')?.remove(); box.querySelector('.shHd').append(b); } else if (one) box.querySelector('.shHd button')?.remove();
+    },
+  };
+  $('drawFan').onclick = e => { const b = e.target.closest('[data-fan]'); if (!b) return; const d = Rec.deck(), i = +b.dataset.fan; if (i === d.at) { Rec.go(d.l[i], $('draw')); return; } d.at = i; Rec.paint(); };
+  $('drawGo').onclick = () => { const d = Rec.deck(); if (d.l[d.at]) Rec.go(d.l[d.at], $('draw')); }; $('drawAgain').onclick = () => Rec.again();
+  $('recSh').onclick = e => { const c = e.target.closest('[data-cov]'), m = e.target.closest('[data-go-l]'), q = e.target.closest('[data-q]'); if (c) Rec.go(Rec.reg[+c.dataset.cov], c); else if (m) { setMode(m.dataset.goL); window.scrollTo(0, 0); } else if (q) { $('findQ').value = q.dataset.q; $('findBtn').click(); } };
+  $('askBox').onclick = e => { const q = e.target.closest('[data-q]'); if (q) { $('findQ').value = q.dataset.q; $('findBtn').click(); } else if (e.target.closest('[data-askclr]')) { store.set('jsl.finds', []); if (!searched) { foundList = []; foundBy = ''; $('findStatus').textContent = ''; } showTab('find'); } };
+  $('recBox').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.outerHTML = '<span class="noart">♪</span>'; }, true);
   // ---------- 上課：五張字卡 → 小重點 → 小測驗。例句可以只看平常的，也可以加上真的歌詞、放那一句給你聽 ----------
   const Learn = {
-    on: null, keep: {}, ld: null, NAME: { ja: '日語', ko: '韓語', en: '英語' },
+    on: null, keep: {}, ld: null, NAME: { ja: '日語', ko: '韓語', en: '英語', nan: '台語' }, FACE: { ja: 'あ', ko: '가', en: 'A', nan: '台' },
     WAY: [['只學單字', '字卡和平常的例句，最快。'], ['加歌詞', '再看這個詞在一首歌裡怎麼用。'], ['加歌詞和歌', '看歌詞，也放那一句給你聽，順便認識新歌。']],
     st: () => JSL.cleanLearn(store.get('jsl.learn', null)), put(f) { const o = this.st(); f(o); store.set('jsl.learn', o); },
-    lang() { return /^(ja|ko|en)$/.test(mode) ? mode : this.st().L; },
+    lang() { return this.NAME[mode] ? mode : this.st().L; },
     sum(L, o = this.st()) { const l = JSL.lessons()[L], d = l.filter(x => o.done[x.id]); return { all: l.length * 5, n: d.length * 5, next: l.find(x => !o.done[x.id]) || null, songs: Object.entries(o.songs).filter(x => x[1].L === L).sort((a, b) => b[1].at - a[1].at).map(([key, x]) => ({ key, w: x.w, trackName: x.t, artistName: x.a, trackTimeMillis: x.d * 1000 })) }; },
     show() {
       const o = this.st(), L = this.lang(), s = this.sum(L, o), nx = s.next, box = $('learnBox'), names = x => x.w.map(w => JSL.esc(w.s)).join('・'), seg = (id, lab, l, on) => `<div class="seg" id="${id}" role="group" aria-label="${lab}">${l.map(([v, t]) => `<button data-v="${v}" class="${v === on ? 'on' : ''}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`;
-      box.innerHTML = `${mode === L ? '' : seg('lnLang', '學哪一種語言', Object.entries(this.NAME), L)}
+      box.dataset.l = L; document.querySelector('#learnSeg [data-tab=kana]').hidden = L !== 'ja';
+      box.innerHTML = `<div id="lnLang" role="group" aria-label="學哪一種語言">${Object.entries(this.NAME).map(([v, t]) => { const y = v === L ? s : this.sum(v, o); return `<button data-v="${v}" data-l="${v}" class="${v === L ? 'on' : ''}" aria-pressed="${v === L}"><b aria-hidden="true">${this.FACE[v]}</b><span>${t}</span><small>${y.n ? `${y.n}／${y.all} 字` : `${y.all} 個字`}</small><i style="--n:${y.n / y.all * 100}%"></i></button>`; }).join('')}</div>${mode === 'zh' ? '<div class="muted" style="text-align:center;margin-top:10px">國語歌直接唱就好。想學別種語言，選上面一種。</div>' : ''}
         <div class="lnNow">${nx ? `<small>${s.n ? '下一課' : '從這裡開始'}</small><h3>第 ${nx.no} 課　${JSL.esc(nx.n)}</h3><div class="jp">${names(nx)}</div><button id="lnGo" class="primary big">${this.keep[nx.id] ? '接著上' : '開始上課'}</button>` : `<h3>${this.NAME[L]}的課都上完了！</h3><div class="muted">單字本會提醒你複習，下面每一課都可以再上一次。</div>`}
           ${seg('lnWay', '上課要不要配歌', this.WAY.map((x, i) => [i, x[0]]), o.way)}<div class="muted">${this.WAY[o.way][1]}</div>${L === 'ja' && !s.n ? '<button id="lnKana" class="lk">還不會看假名？先練五十音</button>' : ''}</div>
         <div class="lnSum">學了 <b>${s.n}</b>／${s.all} 個字${s.songs.length ? `，認識 <b>${s.songs.length}</b> 首歌` : ''}</div>
         ${s.songs.length ? `<details class="lnSongs"><summary>認識的歌</summary>${this.rows(s.songs)}</details>` : ''}
         <div class="lnList">${JSL.lessons()[L].map(x => `<button data-id="${x.id}" class="${o.done[x.id] ? 'ok' : ''}"><span class="no">${x.no}</span><span class="tx"><b>${JSL.esc(x.n)}</b><small class="jp">${names(x)}</small></span>${o.done[x.id] ? `<span class="sr">上過了</span>${icon('check')}` : ''}</button>`).join('')}</div>`;
       const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }, set = (id, f) => on(id, e => { const b = e.target.closest('[data-v]'); if (!b) return; this.put(y => f(y, b.dataset.v)); const y = scrollY; this.show(); window.scrollTo({ top: y, behavior: 'instant' }); });
-      set('lnLang', (y, v) => { y.L = v; }); set('lnWay', (y, v) => { y.way = +v; }); on('lnGo', () => this.start(nx.id)); on('lnKana', () => showTab('kana'));
+      set('lnLang', (y, v) => { y.L = v; if (mode !== 'all' && mode !== v) setMode(v, true); }); set('lnWay', (y, v) => { y.way = +v; }); on('lnGo', () => this.start(nx.id)); on('lnKana', () => showTab('kana'));
       box.querySelectorAll('.lnList [data-id]').forEach(b => { b.onclick = () => this.start(b.dataset.id); }); this.wire(box, s.songs);
     },
     // 認識的歌：一列一首，可以去唱、加到最愛
@@ -6069,20 +6324,20 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
       this.on = { les, L: les.L, way: this.st().way, at: this.keep[id] || 0, hits: new Map(), used: new Set(), bad: new Set(), said: new Set(), Q: null }; this.put(o => { o.L = les.L; }); if (view === 'home') pracFrom = 'home'; pracGo('lesson', () => this.paint()); this.paint();
     },
     // 離開：記住上到第幾個詞，等一下可以接著上
-    stop() { const R = this.on; this.on = null; this.ld = null; document.body.classList.remove('lsn', 'lsDeck', 'lsHold', 'noDeck'); if (R && !R.end) this.keep[R.les.id] = Math.min(R.at, 5); },
+    stop() { const R = this.on; this.on = null; Moe.stop(); this.ld = null; document.body.classList.remove('lsn', 'lsDeck', 'lsHold', 'noDeck'); if (R && !R.end) this.keep[R.les.id] = Math.min(R.at, 5); },
     deck(x) { const c = document.body.classList; c.toggle('noDeck', !x); c.toggle('lsDeck', !!x); c.toggle('lsHold', x === 'wait'); },      // 影片：不用、準備中（先留位置，畫面才不會跳）、可以看
     paint() { const R = this.on; if (!R) return; if (P.ready() && P.playing()) P.pause(); segEnd = null; if (R.end) this.end(); else if (R.Q) this.ask(); else if (R.at < 5) this.card(); else this.tip(); },
-    frame(html, k, deck) { const R = this.on; setHd(); openPrac('lesson', `第 ${R.les.no} 課　${R.les.n}`, `<div class="kQ rv ls"><div class="kBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k * 100)}"><i style="width:${k * 100}%"></i></div>${html}</div>`); this.deck(deck); window.scrollTo(0, 0); },
-    say(w) { say(this.on && this.on.L === 'ja' ? w.k : w.s, 0.75, this.on ? this.on.L : 'ja'); }, exSay(w) { say(JSL.okuriToKana(w.ex), 0.75, this.on.L); },
-    read(w, L) { return [L === 'ja' && w.k !== w.s ? w.k : '', L === 'ja' ? toRomaji(w.k) : L === 'ko' && koRoma ? koRoma(w.s) : ''].filter(Boolean).map(JSL.esc).join('　'); },
+    frame(html, k, deck) { const R = this.on; setHd(); openPrac('lesson', `第 ${R.les.no} 課　${R.les.n}`, `<div class="kQ rv ls"><div class="kBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k * 100)}"><i style="width:${k * 100}%"></i></div>${html}</div>`); $('cPrac').dataset.l = R.L; this.deck(deck); window.scrollTo(0, 0); },
+    say(w) { say(this.on && this.on.L === 'ja' ? w.k : w.s, 0.75, this.on ? this.on.L : 'ja'); }, exSay(w) { say(this.on.L === 'nan' ? w.ex : JSL.okuriToKana(w.ex), 0.75, this.on.L); },
+    read(w, L) { if (L === 'nan') return JSL.esc(w.k); return [L === 'ja' && w.k !== w.s ? w.k : '', L === 'ja' ? toRomaji(w.k) : L === 'ko' && koRoma ? koRoma(w.s) : ''].filter(Boolean).map(JSL.esc).join('　'); },
     async tools(L) { if (L === 'ja' && !KuroUtil) await needEngine(); if (L === 'ko' && !koRoma) await loadKo().catch(() => {}); },
     card() {
       const R = this.on, w = R.les.w[R.at], live = () => this.on === R && !R.Q && R.les.w[R.at] === w && pracOpen === 'lesson';
       this.frame(`<div class="lsW"><b class="jp">${JSL.esc(w.s)}</b><button id="lsSay" class="ic" aria-label="唸「${JSL.esc(w.s)}」">${icon('sound')}</button></div><div id="lsK" class="lsK">${this.read(w, R.L)}</div><div class="lsM">${JSL.esc(w.m)}</div>
-        ${R.way ? '<div id="lsSong"></div>' : ''}<div class="lsEx"><div class="tx"><div class="jp">${JSL.renderOkuri(w.ex, 0, 0)}</div><div class="trans">${JSL.esc(w.zh)}</div></div><button id="lsExSay" class="ic" aria-label="唸例句">${icon('sound')}</button></div>${voiceBar()}
+        ${R.way ? '<div id="lsSong"></div>' : ''}<div class="lsEx"><div class="tx"><div class="jp">${JSL.renderOkuri(w.ex, 0, 0)}</div>${w.exk ? `<div class="romaji">${JSL.esc(w.exk)}</div>` : ''}<div class="trans">${JSL.esc(w.zh)}</div></div><button id="lsExSay" class="ic" aria-label="唸例句">${icon('sound')}</button></div>${voiceBar()}${w.wa ? '<div class="lsBy muted">讀音、例句和發音：<a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部臺灣台語常用詞辭典</a>（CC BY-ND 3.0 臺灣）</div>' : ''}
         <div class="stNav"><button id="lsPrev"${R.at ? '' : ' disabled'}>上一個</button><button id="lsNext" class="primary">${R.at < 4 ? '下一個' : '看小重點'}</button></div>`, R.at / 11, R.way === 2 && 'wait');
-      const go = d => { if (self.speechSynthesis) speechSynthesis.cancel(); R.at += d; this.paint(); }; $('lsPrev').onclick = () => go(-1); $('lsNext').onclick = () => go(1); $('lsSay').onclick = () => this.say(w); $('lsExSay').onclick = () => this.exSay(w);
-      if (!R.said.has(w) && self.speechSynthesis) this.say(w); this.tools(R.L).then(() => { if (live()) $('lsK').innerHTML = this.read(w, R.L); }); if (R.way) this.sung(R, w, live); R.said.add(w);
+      const go = d => { Moe.stop(); if (self.speechSynthesis) speechSynthesis.cancel(); R.at += d; this.paint(); }; $('lsPrev').onclick = () => go(-1); $('lsNext').onclick = () => go(1); $('lsSay').onclick = () => this.say(w); $('lsExSay').onclick = () => this.exSay(w);
+      if (!R.said.has(w) && (w.wa || self.speechSynthesis)) this.say(w); this.tools(R.L).then(() => { if (live()) $('lsK').innerHTML = this.read(w, R.L); }); if (R.way) this.sung(R, w, live); R.said.add(w);
     },
     // 是不是這首歌（歌手可能換成大家認得的寫法）
     is(it) { const n = JSL.normName; return !!song && song.lines.some(l => l.text) && n(song.title) === n(it.trackName) && [song.artist, song.apiArtist].some(a => a && [it.artistName, showBy(it)].some(b => n(a) === n(b))); },
@@ -6111,11 +6366,11 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
       const draw = () => {
         const ln = song.lines[h.i], d = derived[h.i] || {}, can = mv(), no = none(), now = [d.okuri, d.romaji, (d.said || []).length, ln.trans, aiOff(), can, no].join('|'); if (now === was) return; was = now; this.deck(R.way === 2 && (can ? 'on' : no ? '' : 'wait'));
         box.innerHTML = `<div class="stL">${this.line(h, w, R.L)}</div>${d.romaji && R.L !== 'en' ? `<div class="romaji">${JSL.esc(romaView(d.romaji))}</div>` : ''}<div class="stT trans">${transHTML(h.i) || `<span class="muted">${aiOff() === 'quota' ? '今天的 AI 翻譯用完了，早上 8 點後會補上中文。' : '中文準備中…'}</span>`}</div>
-          <div class="row"><button id="lsPlay" class="primary"${R.way === 2 && !can && !no ? ' disabled' : ''}>${icon(can ? 'play' : 'sound', can ? 'f' : '')}${R.way === 2 && !can && !no ? '音樂準備中…' : can ? '聽這一句' : '唸這一句'}</button></div><div class="lsBy">♪ ${JSL.esc(song.title)}　<span class="muted">${JSL.esc(song.artist || '')}${no ? '（音樂現在放不了，改用唸的）' : ''}・歌詞來自 LRCLIB</span></div>`;
+          <div class="row"><button id="lsPlay" class="primary"${R.way === 2 && !can && !no ? ' disabled' : ''}>${icon(can ? 'play' : 'sound', can ? 'f' : '')}${R.way === 2 && !can && !no ? '音樂準備中…' : can ? '聽這一句' : R.L === 'nan' ? '唸這個詞' : '唸這一句'}</button></div><div class="lsBy">♪ ${JSL.esc(song.title)}　<span class="muted">${JSL.esc(song.artist || '')}${no ? '（音樂現在放不了，改用唸的）' : ''}・歌詞來自 LRCLIB</span></div>`;
         $('lsPlay').onclick = () => this.play(h);
       };
       draw(); lineReady(h.i, live).catch(() => {}).then(() => { if (live()) draw(); }); let t = 0;
-      for (let q = 0; q < 240 && live() && song.key === h.key; q++) { draw(); if (!R.said.has(h.text) && mv()) { if (!(self.speechSynthesis && speechSynthesis.speaking) || ++t > 12) { R.said.add(h.text); this.play(h); } } if (mv() && song.lines[h.i].trans && (derived[h.i] || {}).romaji && R.said.has(h.text)) break; await sleep(250); }
+      for (let q = 0; q < 240 && live() && song.key === h.key; q++) { draw(); if (!R.said.has(h.text) && mv()) { if (!speaking() || ++t > 12) { R.said.add(h.text); this.play(h); } } if (mv() && song.lines[h.i].trans && (derived[h.i] || {}).romaji && R.said.has(h.text)) break; await sleep(250); }
       if (live() && song.key === h.key && !song.lines[h.i].trans && aiOff() !== 'quota') { const e = box.querySelector('.stT'); if (e) e.innerHTML = ''; }
     },
     // 先播廣告時畫面看起來像卡住：寫一句說明，播完就拿掉
@@ -6125,20 +6380,20 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
     },
     // 音樂可以放了嗎：要等播放器真的換到這首歌的影片，不然會叫舊影片跳，新的就從頭開始播
     mv: () => P.ready() && !vidDead() && !!vidOf(song) && (P.mode !== 'yt' || ytCurrentId === vidOf(song)),
-    play(h) { if (this.on.way === 2 && this.mv() && !noTime(h.i)) { this.adHint(h); return playOrig(h.i); } say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
+    play(h) { if (this.on.way === 2 && this.mv() && !noTime(h.i)) { this.adHint(h); return playOrig(h.i); } if (this.on.L === 'nan') { this.say(this.on.Q ? this.on.Q.l[this.on.Q.at].w : this.on.les.w[this.on.at]); return; } say(this.on.L === 'ja' ? sayText(lineWords(h.i)) : h.text, 0.7, this.on.L); },
     tip() {
       const R = this.on, L = R.L; this.frame(`<h3>這一課的 5 個詞</h3><div class="lsAll">${R.les.w.map((w, i) => `<button data-w="${i}"><b class="jp">${JSL.esc(w.s)}</b><small>${this.read(w, L)}</small><span>${JSL.esc(w.m)}</span></button>`).join('')}</div><div class="lsTip"><b>小重點</b>${JSL.esc(R.les.tip)}</div><div class="stNav"><button id="lsPrev">上一個</button><button id="lsNext" class="primary">開始小測驗</button></div>`, 5 / 11);
       $('pracBox').querySelectorAll('[data-w]').forEach(b => { b.onclick = () => this.say(R.les.w[+b.dataset.w]); }); $('lsPrev').onclick = () => { R.at = 4; this.paint(); };
       $('lsNext').onclick = () => {      // 剛才最後那首歌還開著：先考那首的聽歌填空，其他的考聽和看
-        const inSong = R.way ? R.les.w.filter(w => R.hits.has(w) && song && R.hits.get(w).key === song.key).slice(0, 3) : [], rest = JSL.shuffle(R.les.w.filter(w => !inSong.includes(w))), ear = !!self.speechSynthesis;
-        R.Q = { l: [...inSong.map(w => ({ w, t: 'song' })), ...rest.map((w, i) => ({ w, t: ear && i % 2 === 0 ? 'ear' : 'eye' }))], at: 0, good: 0, miss: new Set() }; this.paint(); };
+        const inSong = R.way && !(L === 'nan' && !(R.way === 2 && this.mv())) ? R.les.w.filter(w => R.hits.has(w) && song && R.hits.get(w).key === song.key).slice(0, 3) : [], rest = JSL.shuffle(R.les.w.filter(w => !inSong.includes(w))), ear = !!self.speechSynthesis, nan = L === 'nan';
+        R.Q = { l: [...inSong.map(w => ({ w, t: 'song' })), ...rest.map((w, i) => ({ w, t: nan || (ear && i % 2 === 0) ? 'ear' : 'eye' }))], at: 0, good: 0, miss: new Set() }; this.paint(); };
     },
     ask() {
       const R = this.on, Q = R.Q, x = Q.l[Q.at], L = R.L; if (!x) { this.done(); return; } const w = x.w, h = x.t === 'song' && R.hits.get(w), sung = h && song && song.key === h.key, t = sung ? 'song' : x.t === 'song' ? 'eye' : x.t;
       if (!x.o) { const ok = y => y !== w && y.m !== w.m && y.s !== w.s && !(h && JSL.wordAt(h.text, y, L)), all = JSL.lessons()[L].flatMap(l => l.w), near = JSL.shuffle(R.les.w.filter(ok)), far = JSL.shuffle(all.filter(y => ok(y) && !R.les.w.includes(y))), seen = new Set(); x.o = JSL.shuffle([w, ...near.concat(far).filter(y => !seen.has(y.m) && seen.add(y.m)).slice(0, 3)]); }
       const play = () => t === 'song' ? this.play(h) : this.say(w), head = { ear: '聽聽看，是什麼意思？', eye: `「${JSL.esc(w.m)}」是哪一個？`, song: '聽歌，選出漏掉的詞' }[t];
       this.frame(`<h3>${head}</h3>${t === 'ear' ? `<button id="lsPlay" class="primary kBig" aria-label="再聽一次">${icon('sound')}</button>` : t === 'song' ? `<div class="stL" id="lsLine">${this.line(h, w, L, true)}</div><div class="rvHd"><button id="lsPlay">${icon('sound')}再聽一次</button><span class="muted">${JSL.esc(song.title)}</span></div>` : ''}
-        <div class="kOpt">${x.o.map((o, i) => `<button data-o="${i}">${t === 'ear' ? `<b>${JSL.esc(o.m)}</b>` : `<b class="jp">${JSL.esc(o.s)}</b>${L === 'ja' && o.k !== o.s ? `<small>${JSL.esc(o.k)}</small>` : ''}`}</button>`).join('')}</div><div id="rvMsg" aria-live="assertive"></div>${t === 'eye' ? '' : voiceBar()}`, (6 + Math.min(Q.at, 5)) / 11, t === 'song' && R.way === 2 && this.mv() && 'on');
+        <div class="kOpt">${x.o.map((o, i) => `<button data-o="${i}">${t === 'ear' ? `<b>${JSL.esc(o.m)}</b>` : `<b class="jp">${JSL.esc(o.s)}</b>${(L === 'ja' && o.k !== o.s) || L === 'nan' ? `<small>${JSL.esc(o.k)}</small>` : ''}`}</button>`).join('')}</div><div id="rvMsg" aria-live="assertive"></div>${t === 'eye' ? '' : voiceBar()}`, (6 + Math.min(Q.at, 5)) / 11, t === 'song' && R.way === 2 && this.mv() && 'on');
       if ($('lsPlay')) { $('lsPlay').onclick = play; play(); } const bs = [...$('pracBox').querySelectorAll('[data-o]')];
       bs.forEach((b, i) => { b.onclick = () => {
         const ok = x.o[i] === w; bs.forEach((y, k) => { y.disabled = true; if (x.o[k] === w) y.classList.add('ok'); }); if (!ok) { b.classList.add('ng'); if (!Q.miss.has(w)) Q.l.push({ w, t: x.t }); Q.miss.add(w); if (t === 'eye') this.say(w); else play(); } else if (!Q.miss.has(w)) Q.good++; if (ok && t === 'eye') this.say(w);
@@ -6149,7 +6404,7 @@ start() { closeSheet(); this.at = view === 'sing' && song ? 2 : 1; this.paint();
     done() {
       const R = this.on, L = R.L, now = Date.now(), t = JSL.dayNo(), l = Words.all(), have = new Set(l.map(x => x.id)), by = new Map(), add = [];
       for (const w of R.les.w) {
-        const h = R.hits.get(w), ex = JSL.plainOkuri(w.ex), r = JSL.wordAt(ex, w, L), s = h && h.tok ? h.tok.s : L === 'ja' ? w.s : r ? ex.slice(...r) : w.s, s0 = h ? store.get('jsl.song.' + h.key, null) || {} : {}, k = L === 'ja' ? (h && h.tok && h.tok.k) || w.k : L === 'en' ? JSL.enFold(s) : s.normalize('NFD');
+        const h = R.hits.get(w), ex = JSL.plainOkuri(w.ex), r = JSL.wordAt(ex, w, L), s = h && h.tok ? h.tok.s : L === 'ja' ? w.s : r ? ex.slice(...r) : w.s, s0 = h ? store.get('jsl.song.' + h.key, null) || {} : {}, k = L === 'ja' ? (h && h.tok && h.tok.k) || w.k : L === 'nan' ? w.k : L === 'en' ? JSL.enFold(s) : s.normalize('NFD');
         const x = JSL.cleanWord({ s, k, b: w.s, p: (h && h.tok && h.tok.p) || '', m: w.m, lang: L, key: h ? h.key : 'lesson:' + R.les.id, title: h ? s0.title || h.it.trackName : `第 ${R.les.no} 課`, artist: h ? s0.artist || h.it.artistName : '', i: h ? h.i : 0, text: h ? h.text : ex, trans: h ? ((s0.lines || [])[h.i] || {}).trans || '' : w.zh, at: now, ...(Q => Q.miss.has(w) ? { box: 0, due: t + 1 } : { box: 1, due: t + JSL.GAPS[1] })(R.Q) }); if (x && !have.has(x.id)) { have.add(x.id); add.push(x); }
         if (h) { const y = by.get(h.key) || { t: s0.title || h.it.trackName, a: s0.artist || h.it.artistName, d: Math.round(h.it.trackTimeMillis / 1000), L, at: now, w: [] }; y.w.push(w.s); by.set(h.key, y); }
       }
@@ -7095,7 +7350,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // 通知放在不會壓到按鈕和影片的地方：從下面往上找第一個空位，都沒有就照原本的位置
   function placeToast() {
     const b = $('banner'); b.style.bottom = b.style.top = ''; if (document.body.classList.contains('drl')) return; const r = b.getBoundingClientRect(), H = innerHeight; if (!r.height) return;
-    const busy = [...document.querySelectorAll('button, a[href], input, select, summary, iframe, #ytBox')].filter(e => !b.contains(e) && !e.closest('[hidden]')).map(e => Object.assign(e.getBoundingClientRect(), { w: /^(IFRAME|DIV)$/.test(e.tagName) ? 50 : e.closest('#pbar, #dock, .stNav, header, .rvHd') ? 9 : 1 })).filter(x => x.width > 0 && x.height > 0 && x.bottom > 0 && x.top < H && x.right > r.left - 4 && x.left < r.right + 4);
+    const busy = [...document.querySelectorAll('button, a[href], input, select, summary, iframe, #ytBox')].filter(e => !b.contains(e) && !e.closest('[hidden]')).map(e => Object.assign(e.getBoundingClientRect(), { w: /^(IFRAME|DIV)$/.test(e.tagName) ? 50 : e.closest('#pbar, #dock, .stNav, header, .rvHd, #findTabs') ? 9 : 1 })).filter(x => x.width > 0 && x.height > 0 && x.bottom > 0 && x.top < H && x.right > r.left - 4 && x.left < r.right + 4);
     const cost = t => busy.reduce((n, x) => n + (x.bottom <= t - 2 || x.top >= t + r.height + 2 ? 0 : x.w), 0); let best = r.top, c = cost(best); if (!c) return;
     for (let t = H - r.height - 8; t >= 8 && c; t -= 6) { const v = cost(t); if (v < c) { c = v; best = t; } }      // 整頁都是按鈕時，挑壓到最少、最不重要的地方
     b.style.top = best + 'px'; b.style.bottom = 'auto';
@@ -7224,7 +7479,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   // 封面載入失敗時改顯示 ♪，不出現破圖
   $('songList').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.outerHTML = artHTML(''); }, true);
   $('findQ').addEventListener('input', () => showLast(lastSong()));
-  $('findTabs').onclick = $('learnSeg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
+  $('findTabs').onclick = $('learnSeg').onclick = $('histSeg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
   $('favBtn').onclick = () => { if (!song) return; toggleFav(songEntry(song)); if (tab === 'fav') showTab('fav'); };
   // 金鑰一律只放在後端：清除舊版可能存在瀏覽器裡的金鑰
   try { localStorage.removeItem('jsl.ytkey'); } catch (e) {}
@@ -7251,7 +7506,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     a.download = String(name).replace(/[\\/:*?"<>|]/g, '_') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   $('exportBtn').onclick = () => { if (!song) { toast('請先選一首歌。'); return; } saveFile(song, song.title || 'song'); };
-  $('exportAll').onclick = () => { const songs = songKeys().map(k => store.get(k, null)).filter(Boolean), words = Words.all(); if (!songs.length && !words.length) { toast('還沒有存過歌。'); return; } saveFile({ songs, words, days: store.get('jsl.days', {}), kana: store.get('jsl.kana', {}), got: store.get('jsl.got', {}), learn: Learn.st(), tune: Tune.all(), zhRoma: store.get('jsl.zhRoma', false) }, '唱歌學習備份_' + new Date().toLocaleDateString('sv')); };
+  $('exportAll').onclick = () => { const songs = songKeys().map(k => store.get(k, null)).filter(Boolean), words = Words.all(); if (!songs.length && !words.length) { toast('還沒有存過歌。'); return; } saveFile({ songs, words, days: store.get('jsl.days', {}), kana: store.get('jsl.kana', {}), got: store.get('jsl.got', {}), learn: Learn.st(), tune: Tune.all(), finds: Finds.all(), zhRoma: store.get('jsl.zhRoma', false) }, '唱歌學習備份_' + new Date().toLocaleDateString('sv')); };
   // 管理已存的歌：看每首佔多少、多久沒開，可以刪
   function renderStore() {
     const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB', size = k => ((localStorage.getItem(k) || '').length + k.length) * 2;
@@ -7282,6 +7537,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     { const K = store.get('jsl.kana', {}), n = d && d.kana && typeof d.kana === 'object' ? d.kana : {}; for (const h of Kana.all()) for (const f of [h, Kana.toK(h)]) if (Number.isFinite(n[f])) K[f] = Math.max(K[f] || 0, Math.min(3, Math.max(0, Math.round(n[f])))); store.set('jsl.kana', K); }
     { const G = store.get('jsl.got', {}), n = JSL.cleanGot(d && d.got); for (const k in n) G[k] = Object.assign(G[k] || {}, n[k]); store.set('jsl.got', G); }      // 會唱的句子：兩邊合起來，不會變少
     if (d && d.tune) { const n = JSL.cleanTune(d.tune), o = Tune.all(); for (const k in n) if (!o[k] || o[k].at < n[k].at) o[k] = n[k]; store.set('jsl.tune', JSL.cleanTune(o)); }
+    if (d && Array.isArray(d.finds)) for (const q of d.finds.filter(x => typeof x === 'string' && x.trim()).slice(0, 12).reverse()) if (!Finds.all().includes(q)) Finds.add(q);
     if (d && d.learn) { const n = JSL.cleanLearn(d.learn); Learn.put(o => { o.done = Object.assign(n.done, o.done); o.songs = Object.assign(n.songs, o.songs); o.at = Math.max(o.at, n.at); }); }
     if (list.length === 1 && !words.length) { openSaved(list[0]); return; }
     const idx = store.get('jsl.index', []); let n = 0;
@@ -7412,7 +7668,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
   updateABBtn();
   applyStage(2, false);
   document.querySelectorAll('#modeSeg button').forEach(b => { b.onclick = () => setMode(b.dataset.m); }); setMode(mode, true);
-  homeTab = listOf('fav').length ? 'fav' : listOf('hist').length ? 'hist' : 'find'; showTab(homeTab);
+  showTab(homeTab);
   requestAnimationFrame(tick);
   if (LIB && !dev('lazy')) needEngine();      // 本機測試：先載好
   async function fetchLyricsFirst(it) { await pickSong(it); return song && song.key === songKeyOf({ trackName: it.trackName, artistName: it.artistName }) ? song : null; }
@@ -7443,7 +7699,7 @@ const top = $('pageBox').getBoundingClientRect().top + scrollY, small = $('deck'
     }
     say('\n== 總結 ==\n' + Object.entries(sum).map(([k, v]) => `${k} ${v}`).join('、') + '\n\n== 找不到的 ==\n' + (miss.join('\n') || '沒有')); box.dataset.done = '1';
   })();
-  if (DEV || params.get('debug') === '1') window.__jsl = { get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, Drl, wordRoma, cardRoma, sayText, study, Ktv, Keep, Tune, segsOf, PITCH_NET, PITCH: [PITCH_W, PITCH_S, PITCH_C], micOpt, instFits, fetchInst, Words, Today, Tour, newWords, showSum, JSLdays: () => Today.days(), romaView, prepTaigi, store, songLang, setVer, nextVideo, vidOf, offNow, Learn, pick: pickSong, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
+  if (DEV || params.get('debug') === '1') window.__jsl = { Rec, Moe, Finds, get view() { return view; }, get flipped() { return !!flipped; }, UI, Fill, pagesOf, setView, get song() { return song; }, get derived() { return derived; }, get kuro() { return kuro; }, drill, seekLine, P, parseYouTubeId, playSegment, JSL, get MUSIC_API() { return MUSIC_API; }, Dot, Tape, recDb, Ear, prepLang, heardToks, lineWords, get sing() { return sing; }, rejudge, Cloud, Drl, wordRoma, cardRoma, sayText, study, Ktv, Keep, Tune, segsOf, PITCH_NET, PITCH: [PITCH_W, PITCH_S, PITCH_C], micOpt, instFits, fetchInst, Words, Today, Tour, newWords, showSum, JSLdays: () => Today.days(), romaView, prepTaigi, store, songLang, setVer, nextVideo, vidOf, offNow, Learn, pick: pickSong, get transJob() { return transJob; }, readUnits, readTokens, openSong: s0 => { song = s0; return afterSongLoaded(); } };
 })();
 </script>
 </body>
