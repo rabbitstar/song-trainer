@@ -37,7 +37,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     --night: #f4efe4; --bg: #f4efe4; --panel: #fffdf8; --well: #e9e2d4; --line: #d8cfbe; --text: #2d2838; --muted: #655f6e; --edge: #3a3446;
     --accent: #ecca78; --ink: #2d2838; --mint: #a5cfb6; --good: #276b4b; --bad: #a83a48; --warn: #855200; --pink: #b8455f; --coral: #e39a86;
     --accT: #a34a34; --mintT: #276b4b; --link: #2a5f82; --sh: 3px 3px 0 var(--edge); --sh4: 4px 4px 0 var(--edge);
-    --white: #fff; --hov: #f1e9da; --accH: #f3d995; --accL: #f6e7c4; --accD: #8f3a26; --corH: #ebad9c; --mintH: #b9dcc7; --okL: #cde5d6; --ngL: #f2d3d2; --today: #bfdccb; --onTone: #463f50; --onToday: #544d5f; --edgeH: #524a60; --mask: #cbc1b0; --rmj: #5b5566; --trn: #35606f; --range: #b5543c; --ov: 58,52,70; --lsn: 50%; --art: .28; color-scheme: light;
+    --white: #fff; --hov: #f1e9da; --accH: #f3d995; --accL: #f6e7c4; --accD: #8f3a26; --corH: #ebad9c; --mintH: #b9dcc7; --okL: #cde5d6; --ngL: #f2d3d2; --today: #bfdccb; --onTone: #463f50; --onToday: #544d5f; --edgeH: #524a60; --mask: #cbc1b0; --rmj: #5b5566; --trn: #35606f; --range: #b5543c; --ov: 58,52,70; --lsn: 50%; --art: .45; --artM: color; color-scheme: light;
     --sung: #b84226; --fs: 1; --lyric: 34px;
     --ui: "Huninn", "M PLUS Rounded 1c", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
     --song: "M PLUS Rounded 1c", "Huninn", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -56,7 +56,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
 
   /* 背景：找歌頁是舞台燈光，唱歌頁是專輯封面的色光。永遠在最底層，不會蓋到影片 */
   #bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 11px 11px, rgba(var(--ov),.07) 1.2px, transparent 1.7px) 0 0 / 22px 22px, var(--night); }
-  #bgArt { position: absolute; inset: -80px; background: center / cover no-repeat; filter: blur(60px) saturate(.9) brightness(var(--artB, 1.15)); opacity: 0; transition: opacity .6s; }
+  #bgArt { position: absolute; inset: -80px; background: center / cover no-repeat; filter: blur(60px) saturate(.9) brightness(var(--artB, 1.15)); mix-blend-mode: var(--artM); opacity: 0; transition: opacity .6s; }
   body[data-view=sing] #bgArt.on { opacity: var(--art); }
 
   header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px 12px; padding: 10px 20px; min-height: 60px; }
@@ -563,7 +563,7 @@ if (!window.JSL_DEV) { const m = document.createElement('meta'); m.httpEquiv = '
     --night: #17111f; --bg: #17111f; --panel: #231b2f; --well: #302540; --line: #463858; --text: #f4eff7; --muted: #b9adc8; --edge: #75649a; --edgeH: #8a78b0;
     --accent: #ee8fba; --ink: #1c1426; --dark: #1c1426; --mint: #83d6b4; --good: #8be0bd; --bad: #ff9fab; --warn: #f0c983; --pink: #f79ec4; --coral: #7ccfd9;
     --accT: #f5a3c7; --accD: #f5a3c7; --mintT: #8be0bd; --link: #8fd3ee; --sh: 0 0 9px rgba(238,143,186,.22); --sh4: 0 0 16px rgba(238,143,186,.24);
-    --white: #302540; --hov: #3a2e4c; --accH: #f5abcc; --accL: #46304a; --corH: #9adde5; --mintH: #a0e2c8; --okL: #21483f; --ngL: #54293a; --today: #1f2c39; --onTone: #cabfd6; --onToday: #b9c6d2; --mask: #54456c; --rmj: #cbc0d8; --trn: #a5d5e2; --range: #ee8fba; --ov: 255,255,255; --lsn: 24%; --art: .5; --artB: .4; color-scheme: dark;
+    --white: #302540; --hov: #3a2e4c; --accH: #f5abcc; --accL: #46304a; --corH: #9adde5; --mintH: #a0e2c8; --okL: #21483f; --ngL: #54293a; --today: #1f2c39; --onTone: #cabfd6; --onToday: #b9c6d2; --mask: #54456c; --rmj: #cbc0d8; --trn: #a5d5e2; --range: #ee8fba; --ov: 255,255,255; --lsn: 24%; --art: .5; --artB: .4; --artM: normal; color-scheme: dark;
     --c-all: #ee8fba; --c-ja: #f3a0b0; --c-ko: #c1acf0; --c-en: #8cc6ec; --c-zh: #f0c583; --c-nan: #86d6ae; --t-all: #f5a3c7; --t-ja: #f7afbd; --t-ko: #cdbcf5; --t-en: #9dd0f1; --t-zh: #f3cf98; --t-nan: #98dfbc; }
   [data-skin=neon] #bg { background: radial-gradient(90vw 40vh at 50% -12vh, rgba(238,143,186,.16), transparent 100%), radial-gradient(70vw 40vh at 100% 106%, rgba(124,207,217,.12), transparent 100%), var(--night); }
   [data-skin=neon] header h1.onHome { border-color: transparent; background: none; box-shadow: none; transform: none; padding-left: 4px; color: #ffe3f0; text-shadow: 0 0 10px rgba(238,143,186,.75); }
